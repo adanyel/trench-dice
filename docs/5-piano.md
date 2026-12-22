@@ -14,17 +14,17 @@ Fasi 1-4 costruite e provate in Chrome il 22 dicembre 2026, con i temi. Restano 
 | 4. Offline | Icona, manifest, `sw.js` | In locale, l'app si riapre e lancia senza rete |
 | 5. Pubblicazione | Repository e GitHub Pages | Installata sull'iPhone dal link pubblico, funziona in modalità aereo; PDF assente dal repository |
 
-La fase 5 richiede un account GitHub e una conferma esplicita prima di pubblicare.
+Fase 5: pubblicata il 22 dicembre 2026 su <https://adanyel.github.io/trench-dice/>, provata in Chrome anche senza rete. Resta la prova sull'iPhone in modalità aereo. Ogni invio sul ramo `main` ripubblica l'app.
 
 ## Versione 2
 
-Bloodbath, menu unico, `Keep after roll` e tema fotorealistico: costruiti e provati in Chrome il 22 dicembre 2026. Usciranno insieme alla versione 1, che non è ancora pubblicata.
+Bloodbath, menu unico, `Keep after roll` e tema fotorealistico: costruiti e provati in Chrome il 22 dicembre 2026. Pubblicati insieme alla versione 1.
 
 ## Da valutare dopo qualche partita
 
 - App nativa con Capacitor.
 
-Esclusi dall'utente il 22 dicembre 2026: annulla ultimo tiro, etichette sui tiri, esportazione del log, cronologia git. Il log serve solo a capire la fortuna nei tiri.
+Esclusi dall'utente il 22 dicembre 2026: annulla ultimo tiro, etichette sui tiri, esportazione del log. Il log serve solo a capire la fortuna nei tiri.
 
 ## Rischi
 
