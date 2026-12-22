@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MAX_MOD, average, keep, odds, roll, rollDice } from '../app/js/dice.js';
+
+const total = (dice, mod, base = 2) => keep(dice, base, mod).reduce((s, i) => s + dice[i], 0);
+
+test('rulebook examples', () => {
+  assert.equal(total([4, 3], 0), 7);
+  assert.equal(total([5, 1, 4], 1), 9);
+  assert.equal(total([5, 5, 1], -1), 6);
+});
+
+test('ties keep one position each, first rolled first', () => {
+  assert.deepEqual(keep([5, 5, 1], 2, -1), [0, 2]);
+  assert.deepEqual(keep([6, 6, 6, 6], 2, 2), [0, 1]);
+  assert.deepEqual(keep([2, 2, 2, 2], 3, -1), [0, 1, 2]);
+});
+
+test('every modifier rolls the right number of dice and keeps the right ones', () => {
+  for (const base of [2, 3, 4]) {
+    for (let mod = -MAX_MOD; mod <= MAX_MOD; mod++) {
+      const r = roll({ base, mod });
+      const sorted = [...r.dice].sort((a, b) => a - b);
+      const expected = mod < 0 ? sorted.slice(0, base) : sorted.slice(-base);
+      assert.equal(r.dice.length, base + Math.abs(mod));
+      assert.equal(new Set(r.kept).size, base);
+      assert.equal(r.total, expected.reduce((a, b) => a + b, 0));
+    }
+  }
+});
+
+test('the injury modifier changes the total only', () => {
+  const sixes = () => [5, 5, 5, 5];
+  assert.equal(roll({ base: 3, injury: -2 }, sixes).total, 16);
+  assert.equal(roll({ base: 4, injury: 1 }, sixes).total, 25);
+  assert.equal(roll({ base: 3, mod: 1, injury: 1 }, sixes).dice.length, 4);
+});
+
+test('averages match the reference table', () => {
+  const table = {
+    2: [4.07, 4.656, 5.542, 7, 8.458, 9.344, 9.93],
+    3: [6.726, 7.57, 8.755, 10.5, 12.245, 13.43, 14.274],
+  };
+  for (const base of [2, 3]) {
+    table[base].forEach((value, i) => {
+      assert.ok(Math.abs(average(base, i - 3) - value) < 0.0006, `${base}D, mod ${i - 3}`);
+    });
+  }
+  assert.ok(Math.abs(average(2, 8) - 11.22) < 0.0006);
+});
+
+test('odds match the reference table and always add up to 1', () => {
+  const from = (base, mod, total) => odds(base, mod).reduce((s, [t, p]) => (t >= total ? s + p : s), 0);
+  const seven = [0.094, 0.174, 0.319, 0.583, 0.806, 0.91, 0.958];
+  const twelve = [0.0001, 0.0008, 0.0046, 0.0278, 0.0741, 0.1319, 0.1962];
+  seven.forEach((p, i) => assert.ok(Math.abs(from(2, i - 3, 7) - p) < 0.0006));
+  twelve.forEach((p, i) => assert.ok(Math.abs(from(2, i - 3, 12) - p) < 0.00006));
+  assert.equal(from(3, 0, 18), 1 / 216);
+  for (const base of [2, 3, 4]) for (let mod = -MAX_MOD; mod <= MAX_MOD; mod++) {
+    assert.ok(Math.abs(from(base, mod, 0) - 1) < 1e-9);
+    assert.equal(odds(base, mod).length, 5 * base + 1);
+  }
+});
+
+test('bytes from 252 to 255 are thrown away', () => {
+  const batches = [[252, 253], [254, 255], [0, 251]];
+  assert.deepEqual(rollDice(2, () => batches.shift()), [1, 6]);
+});
+
+test('every face comes up equally often', () => {
+  const counts = Array(7).fill(0);
+  for (let i = 0; i < 600; i++) for (const d of rollDice(1000)) counts[d]++;
+  for (let face = 1; face <= 6; face++) {
+    assert.ok(Math.abs(counts[face] - 100000) < 1000, `face ${face}: ${counts[face]}`);
+  }
+});

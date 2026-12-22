@@ -1,0 +1,76 @@
+/* The surfaces of the dice. Pictures come from assets/pieces.py. */
+
+[data-skin] .face {
+  background-size: 190%;
+  background-position: 0 0;
+  box-shadow:
+    inset 0 0 calc(var(--die) * 0.16) rgb(0 0 0 / 0.6),
+    inset 0 calc(var(--die) * 0.03) calc(var(--die) * 0.04) rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+/* Each face shows another part of the picture, so no two look alike. */
+[data-skin] .f2, [data-skin] .die:nth-child(3n + 2) .front { background-position: 100% 0; }
+[data-skin] .f3, [data-skin] .die:nth-child(3n) .front { background-position: 50% 50%; }
+[data-skin] .f4 { background-position: 0 100%; }
+[data-skin] .f5 { background-position: 100% 100%; }
+[data-skin] .f6 { background-position: 50% 0; }
+[data-skin] .face circle { stroke: var(--groove, rgb(0 0 0 / 0.5)); stroke-width: 3.5; }
+
+[data-skin="iron"] { --pip: #f1e6cf; }
+[data-skin="iron"] .face { background-image: url(pieces/iron.webp); }
+[data-skin="brass"] { --pip: #150c05; --groove: rgb(255 214 140 / 0.35); }
+[data-skin="brass"] .face { background-image: url(pieces/brass.webp); }
+[data-skin="obsidian"] { --pip: #f0e9dc; --groove: rgb(0 0 0 / 0.85); }
+[data-skin="obsidian"] .face { background-image: url(pieces/obsidian.webp); }
+[data-skin="marble"] { --pip: #7d1210; --groove: rgb(60 20 10 / 0.35); }
+[data-skin="marble"] .face { background-image: url(pieces/marble.webp); }
+[data-skin="plague"] { --pip: #14100a; --groove: rgb(214 220 130 / 0.35); }
+[data-skin="plague"] .face { background-image: url(pieces/plague.webp); }
+[data-skin="lapis"] { --pip: #efc566; }
+[data-skin="lapis"] .face { background-image: url(pieces/lapis.webp); }
+[data-skin="ember"] { --pip: #fff0d2; --groove: rgb(0 0 0 / 0.9); }
+[data-skin="ember"] .face { background-image: url(pieces/ember.webp); }
+[data-skin="plain"] { --pip: var(--dice-ink); --groove: transparent; }
+[data-skin="plain"] .face {
+  background: var(--dice-colour);
+  box-shadow: inset 0 0 calc(var(--die) * 0.1) rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+
+/* The scene takes the colour of the dice, so they need their own light, a pale edge and a dark pool behind them. */
+.dice { position: relative; isolation: isolate; }
+.dice[data-skin]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -34px -30px;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.78) 35%, transparent);
+}
+[data-theme="plain"] .dice::before { display: none; }
+[data-theme] .tray [data-skin] .die:not(.out) {
+  filter: brightness(1.32) saturate(1.2) drop-shadow(0 0 1px rgb(255 240 215 / 0.95)) drop-shadow(0 0 5px rgb(255 240 215 / 0.3)) drop-shadow(0 6px 6px rgb(0 0 0 / 0.8));
+}
+[data-theme="plain"] .tray [data-skin] .die:not(.out) { filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.4)); }
+
+/* Discarded dice shrink as well: on dark surfaces a darker shade alone would not be enough. */
+.die.out { scale: 0.86; }
+[data-theme] .tray [data-skin] .die.out { filter: brightness(0.5) saturate(0.25) opacity(0.82); }
+
+/* Picking them */
+
+.skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 18px 8px; }
+.pages > .skins { margin-top: 18px; }
+.skin { font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
+.sample { --die: 52px; position: relative; width: 52px; height: 52px; margin: 0 auto 8px; border-radius: 15%; }
+.skin[aria-pressed="true"] .sample { outline: 3px solid var(--bone); outline-offset: 4px; }
+
+.pages > .colours { margin-top: 20px; }
+.colours fieldset { border: 0; padding: 0; margin-top: 14px; min-width: 0; }
+.colours legend { padding: 0 0 8px; font-weight: 600; font-size: 1.1875rem; }
+.swatches { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+.swatch, .custom { display: grid; place-items: center; width: 44px; max-width: 12.5%; height: 44px; cursor: pointer; }
+.swatch::before, .custom::before { content: ""; width: 32px; height: 32px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgb(255 235 205 / 0.35); }
+.swatch[aria-pressed="true"]::before, .custom.on::before { outline: 3px solid var(--bone); outline-offset: 3px; }
+.custom { position: relative; }
+.custom::before { background: conic-gradient(#c22, #ca2, #3a3, #2aa, #33c, #a3a, #c22); }
+.custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.custom:focus-within::before { outline: 3px solid var(--bone); outline-offset: 3px; }

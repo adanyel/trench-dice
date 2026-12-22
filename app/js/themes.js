@@ -1,0 +1,122 @@
+// Which look is on, and keeping its background fitted to the screen.
+
+import { createFire } from './fire.js';
+import { currentLook, currentTint } from './looks.js';
+import { fieldGun, gauge, noMansLand, stainedGlass } from './scenes.js';
+
+const KEY = 'trench-dice-theme';
+
+export const THEMES = [
+  { id: 'front', name: 'Front Line', colour: '#0d0808', animated: true, photos: ['photo/light.jpg', 'photo/shape.jpg'] },
+  { id: 'fire', name: 'Trench Fire', colour: '#1a0807', animated: true },
+  { id: 'land', name: "No Man's Land", colour: '#120809', draw: noMansLand },
+  { id: 'glass', name: 'Stained Glass', colour: '#141218', draw: stainedGlass },
+  { id: 'gun', name: 'Field Gun', colour: '#1d2017', draw: fieldGun },
+  { id: 'plain', name: 'Plain Colours' }, // its colours are picked by the player: see looks.js
+];
+
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+let theme = null;
+let fire = null;
+let heat = 0;
+let blood = false;
+let covered = false;
+
+const box = (node) => {
+  const r = node.getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, top: r.top, bottom: r.bottom };
+};
+
+function fit() {
+  if (!theme) return;
+  const screen = box($('screen')), sky = box($('sky'));
+  const m = { w: screen.w, h: screen.h, sky, halo: box($('halo')), total: box($('total')) };
+  const sideways = sky.w < screen.w - 1;
+  m.horizon = sideways ? sky.h * 0.92 : box($('ground')).top;
+  if (theme.draw) $('scene').innerHTML = theme.draw(m);
+  else fire?.layout(m.w, m.h, m.halo.bottom + (box($('dice')).top - m.halo.bottom) * 0.72, sky.x, sky.w);
+}
+
+function breathe() {
+  if (!fire) return;
+  if (document.hidden || covered || calm.matches) fire.pause();
+  else fire.play();
+}
+
+// As bright as the light it replaces, whatever the colour.
+function lightOf(colour) {
+  const rgb = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255 + 0.02);
+  const grey = rgb[0] * 0.4 + rgb[1] * 0.45 + rgb[2] * 0.15;
+  return rgb.map((v) => Math.min(2.2, v / grey));
+}
+
+// Call after the dice or the colours change.
+export function refreshLook() {
+  document.querySelector('meta[name="theme-color"]').content = theme.colour ?? currentLook().screen;
+  const tint = currentTint();
+  if (blood) fire?.tint([1.75, 0.07, 0.05], 0.82);
+  else fire?.tint(tint ? lightOf(tint.colour) : null, tint?.strength ?? 0);
+}
+
+export function setTheme(id) {
+  const next = THEMES.find((t) => t.id === id) ?? THEMES[0];
+  if (next === theme) return;
+  theme = next;
+  fire?.destroy();
+  fire = null;
+  document.documentElement.dataset.theme = theme.id;
+  document.documentElement.toggleAttribute('data-animated', !!theme.animated);
+  $('scene').replaceChildren();
+  $('gauge').innerHTML = theme.id === 'gun' ? gauge() : '';
+  if (theme.animated) {
+    const canvas = document.createElement('canvas');
+    $('scene').append(canvas);
+    fire = createFire(canvas, theme.photos); // without WebGL the plain backdrop in the styles remains
+  }
+  fit();
+  setHeat(heat);
+  refreshLook();
+  breathe();
+  try { localStorage.setItem(KEY, theme.id); } catch { /* the choice lasts until closing */ }
+}
+
+export function startThemes() {
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch { /* use the first theme */ }
+  setTheme(saved);
+  new ResizeObserver(fit).observe($('screen'));
+  document.fonts.ready.then(fit);
+  document.addEventListener('visibilitychange', breathe);
+  calm.addEventListener('change', breathe);
+}
+
+export const currentTheme = () => theme;
+
+export function setHeat(value) {
+  heat = value;
+  fire?.heat(value);
+  const needle = document.querySelector('.needle');
+  if (needle) needle.style.transform = `rotate(${value * 80}deg)`;
+}
+
+// The drawn themes change colour in the styles; the animated ones in their own light.
+export function setBlood(value) {
+  blood = value;
+  refreshLook();
+}
+
+// Stops drawing while the log or the theme list hides the scene.
+export function coverScene(value) {
+  covered = value;
+  breathe();
+}
+
+export function impact() {
+  if (!theme.animated) return;
+  fire?.blast();
+  $('screen').animate(
+    [[0, 0], [-7, 5], [6, -4], [-4, -3], [3, 2], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` })),
+    { duration: 320, easing: 'ease-out' });
+}

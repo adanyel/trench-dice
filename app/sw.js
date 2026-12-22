@@ -1,0 +1,64 @@
+// Keeps a full copy of the app on the device.
+// VERSION must change with every publication; the new copy takes over at the next opening.
+const VERSION = 'dev';
+const PREFIX = 'trench-dice-';
+const CACHE = PREFIX + VERSION;
+
+const FILES = [
+  './',
+  'index.html',
+  'style.css',
+  'themes.css',
+  'dice.css',
+  'manifest.webmanifest',
+  'js/awake.js',
+  'js/dice.js',
+  'js/fire.js',
+  'js/log.js',
+  'js/looks.js',
+  'js/odds.js',
+  'js/main.js',
+  'js/scenes.js',
+  'js/themes.js',
+  'js/throw.js',
+  'fonts/grenze.woff2',
+  'fonts/grenze-gotisch.woff2',
+  'icons/icon-180.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'pieces/knob.webp',
+  'pieces/roll.webp',
+  'pieces/blood.webp',
+  'pieces/iron.webp',
+  'pieces/brass.webp',
+  'pieces/obsidian.webp',
+  'pieces/marble.webp',
+  'pieces/plague.webp',
+  'pieces/lapis.webp',
+  'pieces/ember.webp',
+  'photo/light.jpg',
+  'photo/shape.jpg',
+  'previews/front.jpg',
+  'previews/fire.jpg',
+  'previews/land.jpg',
+  'previews/glass.jpg',
+  'previews/gun.jpg',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) =>
+    cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))));
+});
+
+// GitHub Pages shares one address between projects: only remove our own old copies.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(
+    keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE).map((key) => caches.delete(key)))));
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(caches.open(CACHE)
+    .then((cache) => cache.match(event.request, { ignoreSearch: true }))
+    .then((hit) => hit ?? fetch(event.request)));
+});

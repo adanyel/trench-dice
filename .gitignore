@@ -1,0 +1,7 @@
+# Il manuale e i materiali del gioco non vanno mai pubblicati
+*.pdf
+.DS_Store
+node_modules/
+# Bozze e impostazioni locali
+design/
+.claude/

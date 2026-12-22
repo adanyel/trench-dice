@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trench Dice</title>
+  <meta name="description" content="Rolls 2D6 with bonus or penalty dice and keeps a log of the game.">
+  <meta name="theme-color" content="#0d0808">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trench Dice">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preload" href="fonts/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="dice.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main id="screen">
+    <div class="scene" id="scene" aria-hidden="true"></div>
+
+    <section class="sky" id="sky" aria-label="Last roll">
+      <header class="bar">
+        <button class="plain blood" id="bloodbath" type="button" aria-pressed="false">Bloodbath<span aria-hidden="true"> on</span></button>
+        <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </header>
+
+      <div class="panel left" id="options" role="group" aria-label="Bloodbath options" hidden>
+        <button class="switch" id="deadly" type="button" role="switch" aria-checked="false">
+          <span>Deadly weapon<small>Adds 4 dice instead of 3</small></span>
+        </button>
+        <div class="injury">
+          <span>Injury modifier</span>
+          <button id="injury-minus" type="button" aria-label="Lower the injury modifier">−</button>
+          <output id="injury">0</output>
+          <button id="injury-plus" type="button" aria-label="Raise the injury modifier">+</button>
+        </div>
+        <p>Costs 6 Blood Markers, or 3 if the target is Down.</p>
+      </div>
+
+      <div class="panel right" id="menu" role="group" aria-label="Menu" hidden>
+        <button class="item" id="open-log" type="button">Log</button>
+        <button class="item" id="open-odds" type="button">Odds</button>
+        <button class="item" id="open-themes" type="button">Themes and dice</button>
+        <button class="switch" id="keep" type="button" role="switch" aria-checked="false">
+          <span>Keep after roll<small>Off: the next roll starts from 2 dice</small></span>
+        </button>
+        <a class="item" id="coffee" target="_blank" rel="noopener noreferrer" hidden>Buy me a coffee</a>
+      </div>
+      <p class="warning" id="warning" hidden>Rolls can't be saved on this device. Turn off Private Browsing to keep a log.</p>
+      <div class="result" id="result" aria-hidden="true">
+        <div class="halo" id="halo">
+          <p class="total" id="total"></p>
+          <p class="made" id="made"></p>
+        </div>
+        <div class="tray"><div class="dice" id="dice"></div></div>
+      </div>
+      <div class="odds" id="odds" role="region" aria-label="Odds" hidden>
+        <header>
+          <div class="tabs" role="group" aria-label="Kind of roll">
+            <button id="odds-hit" type="button" aria-pressed="true">To hit</button>
+            <button id="odds-injury" type="button" aria-pressed="false">Injury</button>
+          </div>
+          <button class="plain" id="close-odds" type="button">Close</button>
+        </header>
+        <div class="armour" hidden>
+          <span>Enemy armour<small>Only for these odds</small></span>
+          <button id="armour-less" type="button" aria-label="Less armour">−</button>
+          <output id="armour">0</output>
+          <button id="armour-more" type="button" aria-label="More armour">+</button>
+        </div>
+        <svg role="img"></svg>
+        <p class="note" role="status"></p>
+        <p class="key" hidden><span></span>Same dice with no modifiers</p>
+        <dl class="stats"></dl>
+        <table class="spoken"></table>
+      </div>
+      <p class="spoken" id="spoken" role="status"></p>
+    </section>
+
+    <section class="ground" id="ground" aria-label="Next roll">
+      <div class="stepper">
+        <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
+        <div class="dial">
+          <div class="gauge" id="gauge" aria-hidden="true"></div>
+          <output id="mod" aria-label="Modifier">0</output>
+        </div>
+        <button id="plus" type="button" aria-label="Add one die, plus 1D">+</button>
+      </div>
+      <p class="next" id="next"></p>
+      <button class="roll" id="roll" type="button"><span>Roll</span></button>
+    </section>
+  </main>
+
+  <dialog class="log" id="log" aria-label="Log">
+    <header>
+      <button class="plain" id="close-log" type="button">Close</button>
+      <button class="plain" id="new-game" type="button">New game</button>
+    </header>
+    <div class="pages">
+      <div id="current"></div>
+      <div id="previous"></div>
+    </div>
+  </dialog>
+
+  <dialog class="log" id="themes" aria-label="Themes and dice">
+    <header>
+      <button class="plain" id="close-themes" type="button">Close</button>
+    </header>
+    <div class="pages">
+      <h2>Theme</h2>
+      <div class="choices" id="choices"></div>
+      <div class="colours" id="theme-colours"></div>
+      <h2 class="past">Dice</h2>
+      <div class="skins" id="skins"></div>
+      <div class="colours" id="dice-colours"></div>
+    </div>
+  </dialog>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="question">
+    <p id="question"></p>
+    <div>
+      <button id="no" type="button"></button>
+      <button id="yes" type="button"></button>
+    </div>
+  </dialog>
+</body>
+</html>
