@@ -44,7 +44,7 @@ Rules on pages 11, 22 and 25.
 | Bloodbath with a DEADLY weapon | 4 | 4 dice |
 
 - +1D and -1D add dice as usual: the 3 (or 4) highest or lowest are kept.
-- The `Injury modifier` is added to the total and does not change the dice. The minimum is -3, as in the rulebook; the rulebook sets no maximum, the app stops at +6.
+- The `Injury modifier` is added to the total and does not change the dice. The minimum is -3, as in the rulebook; the rulebook sets no maximum, but its bonuses rarely add up to more than +2, so the app stops at +3.
 - A normal injury roll with a DEADLY weapon adds 3 dice together: for the app it is the same as a Bloodbath.
 
 ## Shape of the data

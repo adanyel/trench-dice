@@ -51,7 +51,7 @@ The panel recalls the cost in Blood Markers, but the app does not count them. Th
 - Red from 7 up, grey below. With a modifier, a dotted curve shows the same dice without modifiers.
 - `To hit` shows the roll to hit: success (7+) and critical success (12+).
 - `Injury` shows the injury roll: Out of Action (9+), Down (7-8), Minor Hit (2-6) and, when possible, No Effect (1 or less). It is the only view with a Bloodbath.
-- `Injury modifier`, only in `Injury`, goes from -3 to +6. On a normal roll it only moves the chart. With a Bloodbath it is the same modifier as in the Bloodbath panel, so it changes the roll too.
+- `Injury modifier`, only in `Injury`, goes from -3 to +3. On a normal roll it only moves the chart. With a Bloodbath it is the same modifier as in the Bloodbath panel, so it changes the roll too.
 - `Enemy armour`, only in `Injury`, goes from 0 to -3 and is added to `Injury modifier`, never below -3 in all (pages 10 and 22). It only counts in the chart and never changes a roll. With ARMOUR PIERCING set it one point lower, with IGNORE ARMOUR set it to 0.
 - Tapping a bar shows the probability of that exact total and of that total or more.
 - `Roll` closes the chart and rolls.

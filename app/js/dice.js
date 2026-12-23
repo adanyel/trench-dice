@@ -1,7 +1,7 @@
 // Dice maths only: nothing here touches the page.
 
 export const MAX_MOD = 8;
-export const INJURY = { min: -3, max: 6 }; // the rulebook caps the penalty at -3
+export const INJURY = { min: -3, max: 3 }; // the rulebook caps the penalty at -3; its bonuses rarely pass +2
 
 const cryptoBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
 
