@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { atLeast, forecast, netInjury, outcome, summary } from '../app/js/rules.js';
+import { atLeast, forecast, netInjury, outcome, shares, summary } from '../app/js/rules.js';
 import { describe, isBloodbath, remark } from '../app/js/words.js';
 
 test('results change exactly at the thresholds of the rulebook', () => {
@@ -37,4 +37,13 @@ test('three dice are a Bloodbath unless they come from a DEADLY weapon', () => {
   assert.equal(remark({ base: 2, mod: 1, dice }), '');
   assert.equal(remark({ base: 2, mod: 1, dice, kind: 'hit' }), 'To hit');
   assert.equal(remark({ base: 2, mod: 1, dice, kind: 'injury', injury: -2 }), 'Injury −2');
+});
+
+test('the shares of the results always fill the whole strip', () => {
+  for (const kind of ['hit', 'injury']) for (let mod = -8; mod <= 8; mod++) for (let shift = kind === 'hit' ? 0 : -3; shift <= (kind === 'hit' ? 0 : 3); shift++) {
+    const parts = shares(forecast({ kind, base: 2, mod, shift }));
+    assert.ok(Math.abs(parts.reduce((sum, { p }) => sum + p, 0) - 1) < 1e-9);
+  }
+  const hit = shares(forecast({ kind: 'hit', base: 2, mod: 0, shift: 0 }));
+  assert.deepEqual(hit.map(({ name, p }) => [name, Math.round(p * 36)]), [['Failure', 15], ['Success', 20], ['Critical success', 1]]);
 });

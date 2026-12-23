@@ -3,7 +3,7 @@
 
 import { createChart } from './chart.js';
 import { INJURY, MAX_MOD, percent } from './dice.js';
-import { forecast, netInjury, outcome, summary } from './rules.js';
+import { forecast, netInjury, outcome, shares, summary } from './rules.js';
 import { flat, isBloodbath, minus } from './words.js';
 
 const MOST_ARMOUR = -INJURY.min;
@@ -20,13 +20,13 @@ export function createAdvanced(onChange) {
 
   // Fills the whole screen, but the bars stand on the line of figures under them.
   const chart = createChart($('backdrop'), () => {
-    const screen = $('screen').getBoundingClientRect(), stats = $('chances').getBoundingClientRect();
+    const screen = $('screen').getBoundingClientRect(), stats = $('shares').getBoundingClientRect();
     if (!stats.width) return null;
     const top = $('result').getBoundingClientRect().bottom - screen.top + 8;
     return { left: stats.left - screen.left + 16, right: stats.right - screen.left + 8, top, floor: Math.max(top + 20, stats.top - screen.top - 28), deep: screen.height };
   });
   const watch = new ResizeObserver(chart.draw);
-  for (const id of ['screen', 'chances', 'result']) watch.observe($(id));
+  for (const id of ['screen', 'shares', 'result']) watch.observe($(id));
 
   // What Roll will throw.
   const plan = () => {
@@ -46,8 +46,13 @@ export function createAdvanced(onChange) {
     chart.show(drawn, total);
     const rows = summary(drawn);
     const lit = total === null ? null : outcome(drawn.kind, total).name;
+    const parts = shares(drawn);
+    $('shares').innerHTML = parts.map(({ name, tone, p }) => `<i class="${tone}${name === lit ? ' lit' : ''}" style="flex-grow:${p}"></i>`).join('');
     // Same order as the bars above: worst on the left, best on the right.
-    $('chances').innerHTML = (drawn.kind === 'injury' ? [...rows].reverse() : rows).map(([range, name, p, tone]) =>
+    const [worst] = parts;
+    const figures = drawn.kind === 'injury' ? [...rows].reverse()
+      : [...(worst.name === 'Failure' ? [['2–6', 'Failure', percent(worst.p), 'miss']] : []), ...rows];
+    $('chances').innerHTML = figures.map(([range, name, p, tone]) =>
       `<div class="${tone}${name === lit ? ' lit' : ''}"><dt>${name}<b>${range}</b></dt><dd>${p}</dd></div>`).join('');
     $('backdrop').setAttribute('aria-label', `Odds of each total. ${rows.map(([range, name, p]) => `${name}, ${range}: ${p}`).join('. ')}`);
     $('every-chance').innerHTML = `<tr><th>Total</th><th>Odds</th></tr>${drawn.chances.map(([t, p]) => `<tr><td>${minus(t)}</td><td>${percent(p)}</td></tr>`).join('')}`;

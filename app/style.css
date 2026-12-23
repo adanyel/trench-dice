@@ -374,7 +374,7 @@ details[open] { padding-bottom: 20px; }
 .chart text { font-size: 12px; fill: var(--ash); }
 .chart .grid path { stroke: #3a302a; stroke-width: 1; }
 .chart .good, .chart .best { fill: #b5402c; }
-.chart .miss { fill: #75685b; }
+.chart .miss, .chart .none { fill: #75685b; }
 .chart path.picked { fill: var(--bone); }
 .chart text.picked { fill: var(--bone); font-weight: 600; }
 .chart .bell, .chart .plain-curve { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }

@@ -32,12 +32,14 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Advanced mode
 
-- The bars rise behind the dice and go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
-- Three tones, from dark to light: failure or minor hit, success or Down, critical or Out of Action. The order of lightness keeps them apart for colour-blind players, and the same tones mark the figures under the chart.
+- The dice come first. They and the total take all the height the chart leaves; the chart stays low and muted, and steps back further once the dice are thrown.
+- The bars go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
+- Tones go from dark to light: No Effect, failure or minor hit, success or Down, critical or Out of Action. The order of lightness keeps them apart for colour-blind players, and the same tones mark the figures under the chart.
+- Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `To hit`, `7+` includes the critical successes, which are the last piece of the strip.
 - The middle tone comes from the chosen dice; a Bloodbath turns everything red.
-- The bar of the last total is almost white and glows.
+- The bar of the last total is almost white and glows. In the strip the other results fade.
 - Dice waiting to be thrown are blank and faded: pips would look like a result.
-- On phones shorter than 600 px, and on their side, the dice shrink to leave room for the chart.
+- On phones shorter than 600 px, and on their side, dice, total and chart all shrink together.
 
 ## Dice
 

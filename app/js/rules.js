@@ -13,7 +13,7 @@ const RESULTS = {
     { from: 9, name: 'Out of Action', tone: 'best' },
     { from: 7, name: 'Down', tone: 'good' },
     { from: 2, name: 'Minor Hit', tone: 'miss' },
-    { from: -Infinity, name: 'No Effect', tone: 'miss' },
+    { from: -Infinity, name: 'No Effect', tone: 'none' },
   ],
 };
 
@@ -40,12 +40,19 @@ export function forecast({ kind, base, mod, shift }) {
   };
 }
 
+// How the results share out the whole 100%, worst first, without the impossible ones.
+export function shares({ kind, chances }) {
+  return RESULTS[kind].map(({ name, tone }) => ({
+    name, tone, p: chances.reduce((sum, [t, p]) => (outcome(kind, t).name === name ? sum + p : sum), 0),
+  })).filter(({ p }) => p > 1e-12).reverse();
+}
+
 // The lines under the chart: [range, name, probability as text, colour].
 export function summary({ kind, chances }) {
   const reach = (total) => atLeast(chances, total);
   const rows = kind === 'hit'
     ? [['7+', 'Success', reach(7), 'good'], ['12+', 'Critical success', reach(12), 'best']]
     : [['9+', 'Out of Action', reach(9), 'best'], ['7–8', 'Down', reach(7) - reach(9), 'good'], ['2–6', 'Minor Hit', reach(2) - reach(7), 'miss']];
-  if (kind === 'injury' && 1 - reach(2) > 1e-9) rows.push(['≤1', 'No Effect', 1 - reach(2), 'miss']);
+  if (kind === 'injury' && 1 - reach(2) > 1e-9) rows.push(['≤1', 'No Effect', 1 - reach(2), 'none']);
   return rows.map(([range, name, p, tone]) => [range, name, percent(p), tone]);
 }

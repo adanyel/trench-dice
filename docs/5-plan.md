@@ -26,6 +26,8 @@ On 23 December 2026 `Injury modifier` was added to the odds of normal injury rol
 
 Advanced mode: To hit and Injury as separate rolls, with the odds as background. Built, tried in Chrome and published on 23 December 2026, together with the `About` page. Still to be tried on a real iPhone.
 
+The strip shared out in proportion and the larger dice came the same day, after the first look at it.
+
 ## To consider after a few games
 
 - Native app with Capacitor.
