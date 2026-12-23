@@ -1,13 +1,15 @@
+import { createAdvanced } from './advanced.js';
 import { keepAwake } from './awake.js';
 import { INJURY, MAX_MOD, roll } from './dice.js';
 import { createLog, drift } from './log.js';
 import { COLOURS, DICE, currentLook, dress, setLook, startLook } from './looks.js';
-import { THEMES, coverScene, currentTheme, impact, refreshLook, setBlood, setHeat, setTheme, startThemes } from './themes.js';
+import { THEMES, coverScene, currentTheme, impact, refreshLook, setAdvanced, setBlood, setHeat, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
+import { outcome } from './rules.js';
 import { drawDice, face, throwOnto } from './throw.js';
+import { BLOODBATH, DEADLY, NORMAL, describe, flat, isBloodbath, plural, remark, signed } from './words.js';
 
-const NORMAL = 2, BLOODBATH = 3, DEADLY = 4; // dice added together
-const KEEP_KEY = 'trench-dice-keep';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -32,11 +34,9 @@ let injury = 0;
 let keepAfterRoll = false;
 let rolling = false;
 let throwingBlood = false;
+let advanced = false;
+try { advanced = localStorage.getItem(MODE_KEY) === 'advanced'; } catch { /* start from the simple mode */ }
 try { keepAfterRoll = localStorage.getItem(KEEP_KEY) === 'yes'; } catch { /* start from reset */ }
-
-const signed = (n) => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${Math.abs(n)}D`);
-const flat = (n) => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${Math.abs(n)}`);
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /* Dice */
 
@@ -58,13 +58,10 @@ function showResult(result) {
   [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(i)));
   $('total').textContent = total;
   $('made').textContent = describe(result);
-}
-
-function describe({ base: used, mod: dice, injury: bonus = 0, dice: { length } }) {
-  const parts = [used === DEADLY ? 'Deadly Bloodbath' : used === BLOODBATH ? 'Bloodbath' : `${length} dice`];
-  if (dice) parts.push(signed(dice));
-  if (bonus) parts.push(`injury\u00a0${flat(bonus)}`);
-  return parts.join(', ');
+  if (advanced) {
+    $('verdict').textContent = outcome(result.kind, total).name;
+    expert.land(result);
+  }
 }
 
 function showIdle() {
@@ -74,15 +71,33 @@ function showIdle() {
   $('result').classList.add('idle');
 }
 
+// The dice the next roll will throw, faded, so the background shows its odds without an old result over them.
+function showPlan() {
+  const { base: used, mod: dice, injury: shift } = expert.plan();
+  const count = used + Math.abs(dice);
+  draw(Array(count).fill(6), expert.bloodbath);
+  $('total').textContent = '';
+  $('verdict').textContent = '';
+  $('made').textContent = `${count} dice`
+    + (dice ? `, keep ${used} ${dice > 0 ? 'highest' : 'lowest'}` : '')
+    + (shift ? `, then ${flat(shift)}` : '');
+  $('result').classList.add('idle');
+}
+
 function redraw() {
+  if (advanced) return showPlan();
   if (waiting || !shown) return showIdle();
-  draw(shown.dice, shown.base !== NORMAL);
+  draw(shown.dice, isBloodbath(shown));
   showResult(shown);
 }
 
 /* Next roll */
 
 const drawOdds = createOdds($('odds'), stepInjury);
+const expert = createAdvanced(() => {
+  if (!rolling) showPlan();
+  showNext();
+});
 
 function showOdds(open) {
   $('odds').hidden = !open;
@@ -91,24 +106,29 @@ function showOdds(open) {
 
 function showNext() {
   if (!$('odds').hidden) drawOdds({ base, mod, injury });
+  if (advanced) return showControls(expert.plan().mod, expert.bloodbath || throwingBlood);
   const count = base + Math.abs(mod);
-  const bloodbath = base !== NORMAL || throwingBlood; // stays red until the dice have landed
-  $('mod').textContent = signed(mod);
+  showControls(mod, base !== NORMAL || throwingBlood); // stays red until the dice have landed
   $('next').textContent = `Roll ${count} dice`
     + (mod === 0 ? '' : `, keep ${base} ${mod > 0 ? 'highest' : 'lowest'}`)
     + (injury === 0 ? '' : `, then ${flat(injury)}`);
-  $('minus').disabled = mod <= -MAX_MOD;
-  $('plus').disabled = mod >= MAX_MOD;
-  setHeat(mod / MAX_MOD);
-
-  $('screen').classList.toggle('bloodbath', bloodbath);
-  $('roll').firstElementChild.textContent = bloodbath ? 'Bloodbath' : 'Roll';
-  setBlood(bloodbath);
-  $('bloodbath').setAttribute('aria-pressed', bloodbath);
   $('deadly').setAttribute('aria-checked', base === DEADLY);
   $('injury').textContent = flat(injury);
   $('injury-minus').disabled = injury <= INJURY.min;
   $('injury-plus').disabled = injury >= INJURY.max;
+}
+
+// The part shared by both modes: the counter, the button and the red of a Bloodbath.
+function showControls(dice, bloodbath) {
+  $('mod').textContent = signed(dice);
+  $('minus').disabled = dice <= -MAX_MOD;
+  $('plus').disabled = dice >= MAX_MOD;
+  setHeat(dice / MAX_MOD);
+  $('screen').classList.toggle('bloodbath', bloodbath);
+  $('roll').firstElementChild.textContent = bloodbath ? 'Bloodbath' : 'Roll';
+  setBlood(bloodbath);
+  $('bloodbath').setAttribute('aria-pressed', bloodbath);
+  if (advanced) expert.show();
 }
 
 function setBloodbath(dice) {
@@ -123,6 +143,7 @@ function stepInjury(by) {
 }
 
 function step(by) {
+  if (advanced) return expert.step(by);
   mod = Math.max(-MAX_MOD, Math.min(MAX_MOD, mod + by));
   showNext();
 }
@@ -131,13 +152,18 @@ async function throwDice() {
   if (rolling) return;
   openPanel(null);
   showOdds(false); // the dice land where the chart is
-  const result = roll({ base, mod, injury });
+  const plan = advanced ? expert.plan() : { base, mod, injury };
+  const result = { ...roll(plan), ...(advanced && { kind: plan.kind, deadly: plan.deadly }) };
   log.add(result); // saved before the animation, so closing the app can't lose it
   $('warning').hidden = log.saved;
-  const bloody = base !== NORMAL;
+  const bloody = isBloodbath(result);
   waiting = false;
   throwingBlood = bloody;
-  if (!keepAfterRoll) {
+  if (advanced) {
+    expert.launch(plan, keepAfterRoll);
+    $('result').classList.remove('idle');
+    showNext();
+  } else if (!keepAfterRoll) {
     mod = 0;
     setBloodbath(NORMAL);
   }
@@ -160,7 +186,8 @@ async function throwDice() {
   const { dice, kept, total } = result;
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
   const keptText = dice.length > kept.length ? ` Kept ${kept.map((i) => dice[i]).join(', ')}.` : '';
-  $('spoken').textContent = `Total ${total}. Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
+  const verdict = advanced ? ` ${outcome(result.kind, total).name}.` : '';
+  $('spoken').textContent = `Total ${total}.${verdict} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
 /* Log */
@@ -180,7 +207,7 @@ function rollList(rolls) {
     el('span', { textContent: signed(r.mod) }),
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
-      ...(r.base === NORMAL ? [] : [el('small', { textContent: describe({ ...r, mod: 0 }) })])),
+      ...(remark(r) ? [el('small', { className: isBloodbath(r) ? 'bloodied' : '', textContent: remark(r) })] : [])),
     el('strong', { textContent: r.total }),
   )));
 }
@@ -255,6 +282,17 @@ document.addEventListener('keydown', ({ key }) => {
   else showOdds(false);
 });
 
+// In the advanced mode the background is the chart: a tap on a bar reads its odds.
+$('sky').addEventListener('pointerdown', ({ target, clientX }) => {
+  if (!advanced || rolling || !$('menu').hidden || target.closest('button, .panel')) return;
+  const idle = !expert.landed;
+  $('made').textContent = expert.pick(clientX) || '';
+  if (!$('made').textContent) {
+    if (idle) showPlan();
+    else $('made').textContent = describe(shown);
+  }
+});
+
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 // A plain switch: one tap on, one tap off. Switching on also offers its options.
 $('bloodbath').onclick = () => {
@@ -276,6 +314,20 @@ $('keep').onclick = () => {
   keepAfterRoll = !keepAfterRoll;
   showKeep();
   try { localStorage.setItem(KEEP_KEY, keepAfterRoll ? 'yes' : 'no'); } catch { /* lasts until closing */ }
+};
+
+$('advanced').onclick = () => {
+  if (rolling) return;
+  advanced = !advanced;
+  try { localStorage.setItem(MODE_KEY, advanced ? 'advanced' : 'simple'); } catch { /* lasts until closing */ }
+  openPanel(null);
+  showOdds(false);
+  waiting = !advanced && base !== NORMAL;
+  expert.clear();
+  $('advanced').setAttribute('aria-checked', advanced);
+  setAdvanced(advanced);
+  redraw();
+  showNext();
 };
 
 /* Themes */
@@ -360,6 +412,8 @@ $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
 $('open-themes').onclick = () => { openPanel(null); showThemes(); openSheet('themes'); };
+$('open-about').onclick = () => { openPanel(null); openSheet('about'); };
+$('close-about').onclick = () => $('about').close();
 $('close-themes').onclick = () => $('themes').close();
 $('new-game').onclick = async () => {
   const count = plural(log.current.rolls.length, 'roll');
@@ -376,7 +430,8 @@ $('new-game').onclick = async () => {
 
 $('warning').hidden = log.saved;
 startLook();
-startThemes();
+startThemes(advanced);
+$('advanced').setAttribute('aria-checked', advanced);
 shown = log.current.rolls.at(-1) ?? null;
 redraw();
 showNext();

@@ -45,7 +45,8 @@ Rules on pages 11, 22 and 25.
 
 - +1D and -1D add dice as usual: the 3 (or 4) highest or lowest are kept.
 - The `Injury modifier` is added to the total and does not change the dice. The minimum is -3, as in the rulebook; the rulebook sets no maximum, but its bonuses rarely add up to more than +2, so the app stops at +3.
-- A normal injury roll with a DEADLY weapon adds 3 dice together: for the app it is the same as a Bloodbath.
+- A normal injury roll with a DEADLY weapon adds 3 dice together: for the app it is the same as a Bloodbath. In the advanced mode it has its own switch.
+- In the advanced mode the net modifier is `injury - armour`, never below -3 (page 22).
 
 ## Shape of the data
 
@@ -54,7 +55,7 @@ roll({ base: 2, mod: -1 })
 // { base: 2, mod: -1, injury: 0, dice: [5, 5, 1], kept: [0, 2], total: 6 }
 ```
 
-`kept` holds positions, not values.
+`kept` holds positions, not values. Rolls of the advanced mode also have `kind` (`hit` or `injury`) and `deadly`; their `injury` is the net modifier.
 
 ## Reference values
 
@@ -86,5 +87,6 @@ A positive gap means higher totals than expected. All the rolls belong to the sa
 - The right number of dice for every `mod` from -8 to +8.
 - Exact averages equal to the table, for 2D and 3D.
 - Probabilities of 7+ and 12+ equal to the table; in every case they add up to 1.
+- The thresholds of both tables, the cap of -3 with armour, and the name of every result.
 - Bytes from 252 to 255 thrown away.
 - 600,000 simulated dice: every face within 1% of 100,000 (over 3 standard deviations, so a false alarm is rare).

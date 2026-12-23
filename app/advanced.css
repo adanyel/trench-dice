@@ -1,0 +1,98 @@
+/* The advanced mode: the chart of the odds is the background. Colours follow the chosen dice. */
+
+[data-theme="advanced"] {
+  --floor: #0e0a09;
+  --sheet: #110c0a;
+  --tone: color-mix(in oklab, var(--glow) 82%, #e6d9bf);
+  --best: color-mix(in oklab, var(--tone) 38%, #fff0d2);
+  --miss: #51463e;
+}
+[data-theme="advanced"] .bloodbath { --glow: #d0301a; --tone: #d8351c; --best: #ffc27a; --miss: #5a2a22; }
+[data-theme="advanced"] main { background: linear-gradient(color-mix(in oklab, var(--glow) 13%, #0e0a09), #0e0a09 78%); }
+[data-theme="advanced"] main.bloodbath { background: linear-gradient(#470a06, #160403 78%); }
+[data-theme="advanced"] .scene { display: none; }
+
+#backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#backdrop .good { fill: var(--tone); }
+#backdrop .best { fill: var(--best); }
+#backdrop .miss { fill: var(--miss); }
+#backdrop .deep { opacity: 0.13; }
+#backdrop .grid path { stroke: rgb(230 217 191 / 0.13); }
+#backdrop text { font-size: 13px; }
+#backdrop .bell { stroke: #f3e3c3; opacity: 0.85; }
+#backdrop .picked { stroke: var(--bone); stroke-width: 2; }
+#backdrop path.picked { fill: inherit; }
+#backdrop text.picked { stroke: none; }
+#backdrop path.rolled { fill: #fff6e2; filter: drop-shadow(0 0 9px var(--tone)); }
+#backdrop .deep.rolled { opacity: 0.2; }
+#backdrop text.rolled { fill: #fff6e2; font-size: 17px; font-weight: 600; }
+
+[data-theme="advanced"] .bar .tabs { margin-left: 12px; }
+[data-theme="advanced"] .result { flex: none; justify-content: flex-start; pointer-events: none; }
+[data-theme="advanced"] .tray { order: -1; }
+[data-theme="advanced"] .dice { --die: 58px; height: 104px; }
+[data-theme="advanced"] .dice[data-size="medium"] { --die: 48px; }
+[data-theme="advanced"] .dice[data-size="small"] { --die: 44px; gap: 8px 10px; }
+[data-theme="advanced"] .dice[data-size="tiny"] { --die: 40px; gap: 8px 6px; }
+[data-theme="advanced"] .dice::before { display: none; } /* it would darken the result under the dice */
+[data-theme="advanced"] .idle .die { opacity: 0.4; }
+[data-theme="advanced"] .idle .face svg { visibility: hidden; } /* blank until thrown: pips would look like a result */
+[data-theme="advanced"] .die { filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.7)); }
+[data-theme="advanced"] .halo {
+  display: grid;
+  grid-template: auto auto / auto auto;
+  justify-content: center;
+  align-content: center;
+  column-gap: 14px;
+  width: 100%;
+  height: 64px;
+  text-align: left;
+}
+[data-theme="advanced"] .total { grid-row: span 2; align-self: center; min-width: 0; font-size: 4.25rem; color: #f6e7c8; }
+[data-theme="advanced"] .verdict { align-self: end; font-size: 1.625rem; font-weight: 600; line-height: 1.1; }
+[data-theme="advanced"] .made { min-height: 0; font-size: 1.0625rem; font-weight: 400; line-height: 1.2; color: #cbbca3; }
+[data-theme="advanced"] .idle .halo { display: block; padding-top: 6px; text-align: center; }
+[data-theme="advanced"] .idle .total, [data-theme="advanced"] .idle .verdict { display: none; }
+[data-theme="advanced"] .idle .made { font-size: 1.25rem; font-weight: 600; color: var(--bone); }
+[data-theme="advanced"] .rolling .verdict { visibility: hidden; }
+
+.chances { flex: none; display: flex; justify-content: space-between; gap: 10px; margin-top: auto; text-align: left; line-height: 1.15; }
+.chances div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-top: 5px; flex: 1 1 auto; min-width: 0; border-top: 3px solid var(--miss); }
+.chances .good { border-color: var(--tone); }
+.chances .best { border-color: var(--best); }
+.chances dd { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+.chances dt { font-size: 1rem; color: #cbbca3; }
+.chances dt b { display: block; font-weight: 400; color: var(--ash); }
+.chances .lit { border-color: #fff6e2; }
+.chances .lit dt { color: #fff6e2; }
+
+[data-theme="advanced"] .ground { padding-top: 12px; }
+[data-theme="advanced"] .next { display: none; }
+[data-theme="advanced"] .roll { margin-top: 10px; }
+.extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; max-width: 420px; width: 100%; margin: 0 auto 12px; }
+.dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.dose span { grid-column: 1 / -1; font-weight: 600; line-height: 1.2; }
+.dose button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; }
+.dose button:disabled { opacity: 0.4; }
+.dose output { font-size: 1.5rem; font-weight: 600; }
+.extras .switch { min-height: 44px; padding: 0 52px 0 0; font-weight: 600; text-align: left; }
+
+@media (max-height: 700px) {
+  [data-theme="advanced"] .dice { --die: 48px; height: 84px; }
+  [data-theme="advanced"] .dice[data-size="small"], [data-theme="advanced"] .dice[data-size="tiny"] { --die: 38px; gap: 6px; }
+  [data-theme="advanced"] .halo { height: 54px; }
+  [data-theme="advanced"] .total { font-size: 3.5rem; }
+  [data-theme="advanced"] .ground { padding-top: 8px; }
+  .extras { gap: 6px 18px; margin-bottom: 6px; }
+  [data-theme="advanced"] .roll { margin-top: 4px; }
+}
+/* The smallest phones, and any phone on its side: one low band of dice leaves room for the chart. */
+@media (max-height: 600px) {
+  [data-theme="advanced"] .dice { --die: 40px; height: 54px; }
+  [data-theme="advanced"] .dice[data-size="medium"] { --die: 38px; }
+  [data-theme="advanced"] .dice[data-size="small"], [data-theme="advanced"] .dice[data-size="tiny"] { --die: 25px; gap: 4px; max-width: 200px; }
+  .chances dt b { display: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .chances { padding-bottom: calc(env(safe-area-inset-bottom) + 10px); }
+}

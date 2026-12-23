@@ -15,10 +15,14 @@ export const THEMES = [
   { id: 'plain', name: 'Plain Colours' }, // its colours are picked by the player: see looks.js
 ];
 
+// The advanced mode has a look of its own, which is not in the list: the chart is its scene.
+const ADVANCED = { id: 'advanced', colour: '#0e0a09' };
+
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let theme = null;
+let chosen = null; // the theme to go back to after the advanced mode
 let fire = null;
 let heat = 0;
 let blood = false;
@@ -61,7 +65,14 @@ export function refreshLook() {
 }
 
 export function setTheme(id) {
-  const next = THEMES.find((t) => t.id === id) ?? THEMES[0];
+  chosen = THEMES.find((t) => t.id === id) ?? THEMES[0];
+  try { localStorage.setItem(KEY, chosen.id); } catch { /* the choice lasts until closing */ }
+  wear(chosen);
+}
+
+export const setAdvanced = (on) => wear(on ? ADVANCED : chosen);
+
+function wear(next) {
   if (next === theme) return;
   theme = next;
   fire?.destroy();
@@ -79,13 +90,13 @@ export function setTheme(id) {
   setHeat(heat);
   refreshLook();
   breathe();
-  try { localStorage.setItem(KEY, theme.id); } catch { /* the choice lasts until closing */ }
 }
 
-export function startThemes() {
+export function startThemes(advanced) {
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch { /* use the first theme */ }
-  setTheme(saved);
+  chosen = THEMES.find((t) => t.id === saved) ?? THEMES[0];
+  setAdvanced(advanced);
   new ResizeObserver(fit).observe($('screen'));
   document.fonts.ready.then(fit);
   document.addEventListener('visibilitychange', breathe);

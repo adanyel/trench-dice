@@ -30,6 +30,15 @@ The theme is chosen from the menu, under `Themes and dice`, with previews, and i
 
 The player picks the background and the `Roll` button, from seven ready colours or with the phone's colour picker. The lettering turns light or dark by itself to stay readable. With a Bloodbath the background turns dark red.
 
+## Advanced mode
+
+- The bars rise behind the dice and go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
+- Three tones, from dark to light: failure or minor hit, success or Down, critical or Out of Action. The order of lightness keeps them apart for colour-blind players, and the same tones mark the figures under the chart.
+- The middle tone comes from the chosen dice; a Bloodbath turns everything red.
+- The bar of the last total is almost white and glows.
+- Dice waiting to be thrown are blank and faded: pips would look like a result.
+- On phones shorter than 600 px, and on their side, the dice shrink to leave room for the chart.
+
 ## Dice
 
 Bone, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain, whose colour is up to the player. They work in every theme.

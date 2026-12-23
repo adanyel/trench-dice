@@ -17,15 +17,22 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="themes.css">
   <link rel="stylesheet" href="dice.css">
+  <link rel="stylesheet" href="advanced.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <main id="screen">
     <div class="scene" id="scene" aria-hidden="true"></div>
+    <svg class="chart advanced-only" id="backdrop" role="img"></svg>
+    <div class="spoken advanced-only"><table id="every-chance"></table></div>
 
     <section class="sky" id="sky" aria-label="Last roll">
       <header class="bar">
-        <button class="plain blood" id="bloodbath" type="button" aria-pressed="false">Bloodbath<span aria-hidden="true"> on</span></button>
+        <div class="tabs advanced-only" role="group" aria-label="Kind of roll">
+          <button id="kind-hit" type="button" aria-pressed="true">To hit</button>
+          <button id="kind-injury" type="button" aria-pressed="false">Injury</button>
+        </div>
+        <button class="plain blood simple-only" id="bloodbath" type="button" aria-pressed="false">Bloodbath<span aria-hidden="true"> on</span></button>
         <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
@@ -46,21 +53,27 @@
 
       <div class="panel right" id="menu" role="group" aria-label="Menu" hidden>
         <button class="item" id="open-log" type="button">Log</button>
-        <button class="item" id="open-odds" type="button">Odds</button>
-        <button class="item" id="open-themes" type="button">Themes and dice</button>
+        <button class="item simple-only" id="open-odds" type="button">Odds</button>
+        <button class="item" id="open-themes" type="button"><span class="simple-only">Themes and dice</span><span class="advanced-only">Dice</span></button>
+        <button class="switch" id="advanced" type="button" role="switch" aria-checked="false">
+          <span>Advanced<small>To hit and Injury, with the odds as background</small></span>
+        </button>
         <button class="switch" id="keep" type="button" role="switch" aria-checked="false">
           <span>Keep after roll<small>Off: the next roll starts from 2 dice</small></span>
         </button>
         <a class="item" id="coffee" target="_blank" rel="noopener noreferrer" hidden>Buy me a coffee</a>
+        <button class="item" id="open-about" type="button">About</button>
       </div>
       <p class="warning" id="warning" hidden>Rolls can't be saved on this device. Turn off Private Browsing to keep a log.</p>
       <div class="result" id="result" aria-hidden="true">
         <div class="halo" id="halo">
           <p class="total" id="total"></p>
+          <p class="verdict advanced-only" id="verdict"></p>
           <p class="made" id="made"></p>
         </div>
         <div class="tray"><div class="dice" id="dice"></div></div>
       </div>
+      <dl class="chances advanced-only" id="chances"></dl>
       <div class="odds" id="odds" role="region" aria-label="Odds" hidden>
         <header>
           <div class="tabs" role="group" aria-label="Kind of roll">
@@ -81,7 +94,7 @@
           <output id="armour">0</output>
           <button id="armour-more" type="button" aria-label="More armour">+</button>
         </div>
-        <svg role="img"></svg>
+        <svg class="chart" role="img"></svg>
         <p class="note" role="status"></p>
         <p class="key" hidden><span></span>Same dice with no modifiers</p>
         <dl class="stats"></dl>
@@ -91,6 +104,22 @@
     </section>
 
     <section class="ground" id="ground" aria-label="Next roll">
+      <div class="extras advanced-only" id="extras" role="group" aria-label="Injury modifiers" hidden>
+        <div class="dose" role="group" aria-label="Injury modifier">
+          <span>Injury modifier</span>
+          <button id="wound-less" type="button" aria-label="Lower the injury modifier">−</button>
+          <output id="wound">0</output>
+          <button id="wound-more" type="button" aria-label="Raise the injury modifier">+</button>
+        </div>
+        <div class="dose" role="group" aria-label="Enemy armour">
+          <span>Enemy armour</span>
+          <button id="plate-less" type="button" aria-label="Less armour">−</button>
+          <output id="plate">0</output>
+          <button id="plate-more" type="button" aria-label="More armour">+</button>
+        </div>
+        <button class="switch" id="frenzy" type="button" role="switch" aria-checked="false">Bloodbath</button>
+        <button class="switch" id="lethal" type="button" role="switch" aria-checked="false" aria-label="Deadly weapon">Deadly</button>
+      </div>
       <div class="stepper">
         <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
         <div class="dial">
@@ -120,12 +149,32 @@
       <button class="plain" id="close-themes" type="button">Close</button>
     </header>
     <div class="pages">
-      <h2>Theme</h2>
-      <div class="choices" id="choices"></div>
-      <div class="colours" id="theme-colours"></div>
+      <h2 class="simple-only">Theme</h2>
+      <div class="choices simple-only" id="choices"></div>
+      <div class="colours simple-only" id="theme-colours"></div>
       <h2 class="past">Dice</h2>
       <div class="skins" id="skins"></div>
       <div class="colours" id="dice-colours"></div>
+    </div>
+  </dialog>
+
+  <dialog class="log" id="about" aria-label="About">
+    <header>
+      <button class="plain" id="close-about" type="button">Close</button>
+    </header>
+    <div class="pages">
+      <div class="prose">
+        <h2>Trench Dice</h2>
+        <p>An unofficial dice roller, made by a player for the table.</p>
+        <p>This project is an independent production and is not affiliated with or sponsored by Factory Fortress Inc or Trench Crusade.</p>
+        <h2 class="past">Thank you</h2>
+        <p>To Mike Franchina, who created Trench Crusade, to Tuomas Pirinen and James Sherriff, who created the tabletop wargame with him, and to all the artists, writers and sculptors behind it.</p>
+        <p>The game, its rules, names and terms belong to Factory Fortress Inc. ©2026 Factory Fortress Inc. All rights reserved.</p>
+        <p>For the rulebook, the warbands and the miniatures, go to <a href="https://www.trenchcrusade.com" target="_blank" rel="noopener noreferrer">trenchcrusade.com</a>.</p>
+        <h2 class="past">In this app</h2>
+        <p>No official art, logo or page of the rulebook is used here.</p>
+        <p>Typefaces: Grenze and Grenze Gotisch by <a href="https://github.com/Omnibus-Type" target="_blank" rel="noopener noreferrer">Omnibus-Type</a>, under the SIL Open Font License.</p>
+      </div>
     </div>
   </dialog>
 

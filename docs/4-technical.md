@@ -12,13 +12,18 @@ app/                      everything that gets published
   style.css               shared layout
   themes.css              look of the themes
   dice.css                dice surfaces and how they are picked
+  advanced.css            look of the advanced mode
   js/dice.js              works out the roll, never touches the screen
   js/log.js               games and saving
   js/main.js              screens and controls
   js/throw.js             3D dice and the throw
   js/themes.js            current theme and fitting it to the screen
   js/looks.js             chosen dice and colours
-  js/odds.js              chart of the odds
+  js/rules.js             thresholds of the rulebook and forecasts
+  js/words.js             how rolls are written
+  js/chart.js             chart of the odds
+  js/odds.js              odds panel of the simple mode
+  js/advanced.js          controls and background of the advanced mode
   js/awake.js             keeps the screen on
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)
@@ -34,7 +39,7 @@ assets/trench.py          3D model of the trench, for Blender
 assets/pieces.py          models of buttons and dice, for Blender
 assets/pack-pieces.sh     prepares those images for the app
 assets/pack.sh            prepares the trench images for the app
-test/                     tests for dice, log, looks, offline list and syntax
+test/                     tests for dice, rules, log, looks, offline list and syntax
 .github/workflows/        publishing
 docs/                     these documents
 ```
@@ -49,14 +54,15 @@ docs/                     these documents
 {
   version: 1,
   games: [
-    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total }] }
+    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly? }] }
   ]
 }
 ```
 
 - Every roll is saved before its animation.
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
-- Theme, dice with their colours and `Keep after roll` have entries of their own.
+- Rolls of the simple mode have no `kind` and no `deadly`.
+- Mode, theme, dice with their colours and `Keep after roll` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.
@@ -135,4 +141,4 @@ Capacitor wraps the `app/` folder in an Xcode project, without rewriting the app
 | Installing | From a Mac with Xcode | TestFlight and App Store too |
 | Lasts | 7 days, then it is installed again | One year for the development signature |
 
-It is only worth it for features the web does not offer, such as vibration. The log of the web app does not move to the native one by itself: it would need an export first. For the App Store, the use of the game's name would have to be checked.
+It is only worth it for features the web does not offer, such as vibration. The log of the web app does not move to the native one by itself: it would need an export first. The [Community License](https://www.trenchcrusade.com/community-license/) of the game, version 1.00 of February 2026, does not allow projects with its IP on the App Store or Google Play.

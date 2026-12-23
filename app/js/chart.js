@@ -1,0 +1,115 @@
+// The bell of the odds: one bar for every total, with the curve drawn over them.
+
+import { atLeast, outcome } from './rules.js';
+import { percent } from './dice.js';
+import { minus } from './words.js';
+
+const GLIDE_MS = 240;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const f = (n) => Math.round(n * 10) / 10;
+
+// A smooth line through the tops of the bars that never rises above or dips below them.
+function curve(points) {
+  const slope = points.map(([x, y], i) => {
+    const a = points[i - 1], b = points[i + 1];
+    if (!a || !b) return 0;
+    const before = (y - a[1]) / (x - a[0]), after = (b[1] - y) / (b[0] - x);
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  return points.map(([x, y], i) => {
+    if (!i) return `M${f(x)} ${f(y)}`;
+    const [px, py] = points[i - 1], third = (x - px) / 3;
+    return `C${f(px + third)} ${f(py + slope[i - 1] * third)} ${f(x - third)} ${f(y - slope[i] * third)} ${f(x)} ${f(y)}`;
+  }).join('');
+}
+
+function paint({ left, right, top, floor, deep }, { kind, chances, plain, ceiling }, picked, rolled) {
+  const first = chances[0][0], count = chances.length;
+  const step = (right - left) / count;
+  const x = (total) => left + (total - first + 0.5) * step;
+  const y = (p) => floor - (Math.min(p, ceiling) / ceiling) * (floor - top);
+  const bar = Math.min(step - 2, deep ? 40 : 24);
+
+  let grid = '';
+  const gap = ceiling > 0.45 ? 0.2 : ceiling > 0.2 ? 0.1 : 0.05;
+  for (let p = 0; p <= ceiling + 1e-9; p += gap) {
+    grid += `<path d="M${f(left)} ${f(y(p))}H${f(right)}"/><text x="${f(left - 6)}" y="${f(y(p) + 4)}" text-anchor="end">${Math.round(p * 100)}%</text>`;
+  }
+  const every = count > 16 ? 2 : 1;
+  const bars = chances.map(([t, p]) => {
+    const tall = floor - y(p), r = Math.min(3, tall, bar / 2);
+    const shape = `M${f(x(t) - bar / 2)} ${f(floor)}v${f(r - tall)}q0 ${f(-r)} ${f(r)} ${f(-r)}h${f(bar - 2 * r)}q${f(r)} 0 ${f(r)} ${f(r)}v${f(tall - r)}z`;
+    const { tone } = outcome(kind, t);
+    const mark = `${t === picked ? ' picked' : ''}${t === rolled ? ' rolled' : ''}`;
+    return (deep && p > 0 ? `<path class="deep ${tone}${mark}" d="M${f(x(t) - bar / 2)} ${f(floor + 24)}h${f(bar)}V${f(deep)}h${f(-bar)}z"/>` : '')
+      + `<path class="${tone}${mark}" d="${shape}"/>`
+      + (mark || (t - first) % every === 0 ? `<text class="total-label${mark}" x="${f(x(t))}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
+  }).join('');
+  const line = (list) => curve(list.map(([t, p]) => [x(t), y(p)]));
+  return `<g class="grid">${grid}</g>${bars}`
+    + (plain ? `<path class="plain-curve" d="${line(plain)}"/>` : '')
+    + `<path class="bell" d="${line(chances)}"/>`;
+}
+
+// `frame()` gives the edges of the chart inside the svg, or null while it has no size.
+// With `deep`, the bars go on faintly below the totals, down to that height.
+export function createChart(svg, frame) {
+  let now = null; // what is drawn, halfway through a glide too
+  let goal = null;
+  let picked = null, rolled = null;
+  let moving = 0;
+
+  const draw = () => {
+    const edges = now && frame();
+    if (edges) svg.innerHTML = paint(edges, now, picked, rolled);
+  };
+
+  function show(next, landed = null) {
+    const same = goal && ['kind', 'base', 'mod', 'shift'].every((k) => goal[k] === next[k]);
+    rolled = landed;
+    if (same) return moving ? undefined : draw();
+    goal = next;
+    if (!next.chances.some(([t]) => t === picked)) picked = null;
+
+    // Glide from the old bell to the new one, unless the totals themselves have changed.
+    cancelAnimationFrame(moving);
+    moving = 0;
+    if (!now || now.kind !== next.kind || now.base !== next.base || now.chances.length !== next.chances.length
+      || calm.matches || document.hidden || !frame()) {
+      now = next;
+      return draw();
+    }
+    const from = now, start = performance.now();
+    const slide = (time) => {
+      const k = Math.min(1, Math.max(0, (time - start) / GLIDE_MS)), e = 1 - (1 - k) ** 3;
+      now = k === 1 ? next : {
+        ...next,
+        ceiling: from.ceiling + (next.ceiling - from.ceiling) * e,
+        chances: next.chances.map(([t, p], i) => [t, from.chances[i][1] + (p - from.chances[i][1]) * e]),
+      };
+      draw();
+      moving = k < 1 ? requestAnimationFrame(slide) : 0;
+    };
+    moving = requestAnimationFrame(slide);
+  }
+
+  return {
+    draw,
+    show,
+    // Picks the bar at this position on the screen; picking it again lets it go.
+    pick(clientX) {
+      const edges = frame();
+      if (!goal || !edges) return;
+      const i = Math.floor((clientX - svg.getBoundingClientRect().left - edges.left) / ((edges.right - edges.left) / goal.chances.length));
+      const total = goal.chances[i]?.[0] ?? null;
+      picked = total === picked ? null : total;
+      draw();
+    },
+    unpick() { picked = null; },
+    // The odds of the picked bar in words, or an empty text.
+    reading() {
+      const hit = goal?.chances.find(([t]) => t === picked);
+      return hit ? `Exactly ${minus(picked)}: ${percent(hit[1])}. ${minus(picked)} or more: ${percent(atLeast(goal.chances, picked))}.` : '';
+    },
+  };
+}

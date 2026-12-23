@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { atLeast, forecast, netInjury, outcome, summary } from '../app/js/rules.js';
+import { describe, isBloodbath, remark } from '../app/js/words.js';
+
+test('results change exactly at the thresholds of the rulebook', () => {
+  const names = (kind, totals) => totals.map((t) => outcome(kind, t).name);
+  assert.deepEqual(names('hit', [2, 6, 7, 11, 12]), ['Failure', 'Failure', 'Success', 'Success', 'Critical success']);
+  assert.deepEqual(names('injury', [-1, 1, 2, 6, 7, 8, 9, 27]),
+    ['No Effect', 'No Effect', 'Minor Hit', 'Minor Hit', 'Down', 'Down', 'Out of Action', 'Out of Action']);
+});
+
+test('armour and penalties together stop at -3, bonuses are applied first', () => {
+  assert.equal(netInjury(-1, 2), -3);
+  assert.equal(netInjury(-1, 3), -3);
+  assert.equal(netInjury(1, 3), -2);
+  assert.equal(netInjury(3, 0), 3);
+});
+
+test('a forecast covers every total and moves with the modifier', () => {
+  for (const base of [2, 3, 4]) for (let mod = -8; mod <= 8; mod++) for (let shift = -3; shift <= 3; shift++) {
+    const { chances } = forecast({ kind: 'injury', base, mod, shift });
+    assert.ok(Math.abs(atLeast(chances, -Infinity) - 1) < 1e-9);
+  }
+  const texts = (roll) => summary(forecast(roll)).map((row) => row[2]);
+  assert.deepEqual(texts({ kind: 'hit', base: 2, mod: 0, shift: 0 }), ['58%', '2.8%']);
+  assert.deepEqual(texts({ kind: 'injury', base: 2, mod: 0, shift: 1 }), ['42%', '31%', '28%']);
+  assert.deepEqual(texts({ kind: 'injury', base: 2, mod: 0, shift: -3 }), ['2.8%', '14%', '67%', '17%']);
+});
+
+test('three dice are a Bloodbath unless they come from a DEADLY weapon', () => {
+  const dice = [1, 2, 3], roll = { base: 3, mod: 0, dice };
+  assert.equal(isBloodbath(roll), true); // rolls of the simple mode have no `deadly`
+  assert.equal(isBloodbath({ ...roll, deadly: true }), false);
+  assert.equal(isBloodbath({ ...roll, base: 4, deadly: true }), true);
+  assert.equal(describe({ ...roll, deadly: true, injury: -2 }), 'Deadly, injury\u00a0−2');
+  assert.equal(remark({ base: 2, mod: 1, dice }), '');
+  assert.equal(remark({ base: 2, mod: 1, dice, kind: 'hit' }), 'To hit');
+  assert.equal(remark({ base: 2, mod: 1, dice, kind: 'injury', injury: -2 }), 'Injury −2');
+});

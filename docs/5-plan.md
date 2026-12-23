@@ -22,6 +22,10 @@ Bloodbath, single menu, `Keep after roll` and photorealistic theme: built and tr
 
 On 23 December 2026 `Injury modifier` was added to the odds of normal injury rolls: until then it was only available with a Bloodbath.
 
+## Version 3
+
+Advanced mode: To hit and Injury as separate rolls, with the odds as background. Built, tried in Chrome and published on 23 December 2026, together with the `About` page. Still to be tried on a real iPhone.
+
 ## To consider after a few games
 
 - Native app with Capacitor.
