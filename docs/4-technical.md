@@ -120,6 +120,7 @@ GitHub Pages publishes in a subfolder (`user.github.io/repository/`): every path
 
 - `display: standalone` and a 180 px `apple-touch-icon` for the icon and full screen.
 - The scene reaches 10 px past the screen to cover the edges when it shakes. `overflow: hidden` is needed on both `html` and `body`: otherwise the phone zooms the page out and a pale strip shows at the bottom. The page background (`--floor`) matches the bottom of the scene in any case.
+- Opened from the Home Screen, some versions of iOS give the page less height than the screen ([WebKit bug 313800](https://bugs.webkit.org/show_bug.cgi?id=313800)). `measureStrip` in `main.js` finds the difference and lowers the controls. Not yet confirmed on a real iPhone.
 - `viewport-fit=cover` with the `safe-area-inset` margins for the notch and the bar at the bottom.
 - `touch-action: manipulation` on the buttons, to avoid zooming on a double tap.
 - No vibration: Safari on iPhone does not offer the vibration API to web pages.

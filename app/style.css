@@ -18,6 +18,8 @@
   --ash: #A99A86;
   --blood: #8E1B14;
   --brass: #E3A857;
+  /* Room under Roll: clear of the home bar, less whatever the phone already leaves empty below the page (see main.js). */
+  --foot: calc(max(20px, env(safe-area-inset-bottom) + 8px) - min(var(--missing, 0px), env(safe-area-inset-bottom)));
   --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
 
@@ -210,7 +212,7 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 
 .ground {
   position: relative;
-  padding: 14px var(--side) calc(env(safe-area-inset-bottom) + 20px);
+  padding: 14px var(--side) var(--foot);
   text-align: center;
 }
 .stepper {
@@ -397,7 +399,7 @@ details[open] { padding-bottom: 20px; }
 
 /* Short phones */
 @media (max-height: 700px) {
-  .ground { padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
+  .ground { padding-top: 8px; --foot: max(14px, env(safe-area-inset-bottom) + 4px); }
   .stepper button { height: 56px; }
   .next { margin: 4px 0 8px; }
   .roll { height: 52px; }

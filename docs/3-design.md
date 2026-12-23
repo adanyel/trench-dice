@@ -34,9 +34,9 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 - The dice come first. They and the total take all the height the chart leaves; the chart stays low and muted, and steps back further once the dice are thrown.
 - The bars go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
-- Tones go from dark to light: No Effect, failure or minor hit, success or Down, critical or Out of Action. The order of lightness keeps them apart for colour-blind players, and the same tones mark the figures under the chart.
+- Colour is meaning, the same with any dice: red for a critical success or Out of Action, amber for a success or Down, dull earth for a failure or Minor Hit, darker still for No Effect. The name of the result takes the same colour. Names and thresholds are always written, so colour is never the only sign.
 - Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `To hit`, `7+` includes the critical successes, which are the last piece of the strip.
-- The middle tone comes from the chosen dice; a Bloodbath turns everything red.
+- The chosen dice tint the background, the glow and `Roll`; a Bloodbath turns the screen red.
 - The bar of the last total is almost white and glows. In the strip the other results fade.
 - Dice waiting to be thrown are blank and faded: pips would look like a result.
 - On phones shorter than 600 px, and on their side, dice, total and chart all shrink together.

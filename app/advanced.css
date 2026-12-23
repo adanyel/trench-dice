@@ -1,14 +1,15 @@
-/* The advanced mode: the chart of the odds is the background. Colours follow the chosen dice. */
+/* The advanced mode: the chart of the odds is the background. The chosen dice tint the screen, the glow and Roll. */
 
 [data-theme="advanced"] {
   --floor: #0e0a09;
   --sheet: #110c0a;
-  --tone: color-mix(in oklab, var(--glow) 82%, #e6d9bf);
-  --best: color-mix(in oklab, var(--tone) 38%, #fff0d2);
+  /* What a result means keeps its colour, whatever the dice: red matters most, then amber, then dull earth. */
+  --best: #e2321d;
+  --tone: #dc9a45;
   --miss: #6a5c50;
   --none: #3d342e;
 }
-[data-theme="advanced"] .bloodbath { --glow: #d0301a; --tone: #d8351c; --best: #ffc27a; --miss: #7a3a30; --none: #45201b; }
+[data-theme="advanced"] .bloodbath { --glow: #d0301a; --best: #ff4326; --tone: #f0b055; --miss: #7a4a40; --none: #4c2a24; }
 [data-theme="advanced"] main { background: linear-gradient(color-mix(in oklab, var(--glow) 13%, #0e0a09), #0e0a09 78%); }
 [data-theme="advanced"] main.bloodbath { background: linear-gradient(#470a06, #160403 78%); }
 [data-theme="advanced"] .scene { display: none; }
@@ -25,7 +26,7 @@
 #backdrop .picked { stroke: var(--bone); stroke-width: 2; }
 #backdrop path.picked { fill: inherit; }
 #backdrop text.picked { stroke: none; }
-#backdrop path.rolled { fill: #fff6e2; filter: drop-shadow(0 0 9px var(--tone)); }
+#backdrop path.rolled { fill: #fff6e2; filter: drop-shadow(0 0 9px var(--glow)); }
 #backdrop .deep.rolled { opacity: 0.2; }
 #backdrop text.rolled { fill: #fff6e2; font-size: 17px; font-weight: 600; }
 
@@ -53,6 +54,8 @@
 }
 [data-theme="advanced"] .total { grid-row: span 2; align-self: center; min-width: 0; font-size: clamp(3.5rem, 20cqh, 7.5rem); color: #f6e7c8; text-shadow: 0 0 34px color-mix(in srgb, var(--glow) 60%, transparent); }
 [data-theme="advanced"] .verdict { align-self: end; font-size: clamp(1.5rem, 5.5cqh, 2.125rem); font-weight: 600; line-height: 1.05; }
+[data-theme="advanced"] .verdict[data-tone="best"] { color: #ff6a50; }
+[data-theme="advanced"] .verdict[data-tone="good"] { color: #f0b867; }
 [data-theme="advanced"] .made { min-height: 0; font-size: 1.0625rem; font-weight: 400; line-height: 1.2; color: #cbbca3; }
 [data-theme="advanced"] .idle .halo { display: block; text-align: center; }
 [data-theme="advanced"] .idle .total, [data-theme="advanced"] .idle .verdict { display: none; }

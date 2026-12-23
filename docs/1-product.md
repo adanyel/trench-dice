@@ -71,7 +71,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - Tapping a bar shows its odds, as in the simple mode.
 - After a roll only the modifiers of that kind of roll go back to 0, unless `Keep after roll` is on.
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
-- The theme does not apply, the chosen dice do: they colour the chart and `Roll`.
+- The theme does not apply, the chosen dice do: they tint the background and `Roll`.
 
 ## Log
 

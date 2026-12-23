@@ -59,7 +59,9 @@ function showResult(result) {
   $('total').textContent = total;
   $('made').textContent = describe(result);
   if (advanced) {
-    $('verdict').textContent = outcome(result.kind, total).name;
+    const { name, tone } = outcome(result.kind, total);
+    $('verdict').textContent = name;
+    $('verdict').dataset.tone = tone;
     expert.land(result);
   }
 }
@@ -427,6 +429,16 @@ $('new-game').onclick = async () => {
 };
 
 /* Start */
+
+// Opened from the Home Screen, some versions of iOS make the page shorter than the screen and leave a strip
+// below it that no page can reach. The controls then move down, since that strip already clears the home bar.
+function measureStrip() {
+  const alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const strip = alone && innerHeight > innerWidth ? screen.height - innerHeight : 0;
+  document.documentElement.style.setProperty('--missing', `${strip > 0 && strip < 120 ? strip : 0}px`);
+}
+measureStrip();
+addEventListener('resize', measureStrip);
 
 $('warning').hidden = log.saved;
 startLook();
