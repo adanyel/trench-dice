@@ -2,70 +2,69 @@
 
 ## Idea
 
-Atmosfera grimdark: ferro brunito, osso, sangue rappreso e luce di fuoco. L'app ha sei temi. Cambiano scena, colori e movimento; disposizione, testi e regole restano gli stessi, così passare da uno all'altro non richiede di reimparare nulla.
+A grimdark mood: burnished iron, bone, dried blood and firelight. The app has six themes. They change scene, colours and motion; layout, wording and rules stay the same, so switching between them leaves nothing to relearn.
 
-Tutto è disegnato dal codice o modellato in 3D per questo progetto. Non si usano logo, illustrazioni o testi del gioco: il repository è pubblico.
+Everything is drawn in code or modelled in 3D for this project. No logo, illustration or text from the game is used: the repository is public.
 
-## Temi
+## Themes
 
-| Tema | Scena | Totale | Dadi |
+| Theme | Scene | Total | Dice |
 |---|---|---|---|
-| **Front Line** (predefinito) | Trincea fotorealistica in 3D, fango bagnato, lanterna, cattedrale in fiamme | Osso, con bagliore di brace | Cadono e rimbalzano |
-| **Trench Fire** | La stessa idea, dipinta | Osso, con bagliore di brace | Cadono e rimbalzano |
-| **No Man's Land** | Tramonto di fumo, croci, filo spinato | Dentro il sole spento | Cadono sul bordo della trincea |
-| **Stained Glass** | Vetrata gotica | Al centro del rosone | Vetri che si spengono se scartati |
-| **Field Gun** | Quadro di un cannone, con lancetta da −8 a +8 | Contatore smaltato | Cadono in un vassoio rosso |
+| **Front Line** (default) | Photorealistic 3D trench, wet mud, lantern, burning cathedral | Bone, with an ember glow | Fall and bounce |
+| **Trench Fire** | The same idea, painted | Bone, with an ember glow | Fall and bounce |
+| **No Man's Land** | Smoky sunset, crosses, barbed wire | Inside the dead sun | Fall on the edge of the trench |
+| **Stained Glass** | Gothic window | At the centre of the rose window | Panes that go dark when discarded |
+| **Field Gun** | Dial of a gun, with a needle from −8 to +8 | Enamelled counter | Fall into a red tray |
+| **Plain Colours** | None: solid background | Light or dark, depending on the background | Fall and bounce |
 
-| **Plain Colours** | Nessuna: sfondo in tinta unita | Chiaro o scuro, secondo lo sfondo | Cadono e rimbalzano |
+The theme is chosen from the menu, under `Themes and dice`, with previews, and is remembered.
 
-Il tema si sceglie dal menu, voce `Themes and dice`, con anteprime, e resta salvato.
+### Front Line and Trench Fire
+
+- Sky, smoke, flames, embers and the light on the planks are worked out in real time.
+- The modifier is visible: +1D feeds the fire, −1D smothers it.
+- When the dice hit the ground there is an explosion on the horizon and the screen shakes for a third of a second.
+- Now and then distant artillery flashes light up.
 
 ### Plain Colours
 
-Si scelgono sfondo e pulsante `Roll`, da sette tinte pronte o con il selettore di colori del telefono. Le scritte diventano chiare o scure da sole per restare leggibili. Con il Bloodbath lo sfondo diventa rosso scuro.
+The player picks the background and the `Roll` button, from seven ready colours or with the phone's colour picker. The lettering turns light or dark by itself to stay readable. With a Bloodbath the background turns dark red.
 
-## Dadi
+## Dice
 
-Bone, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers e Plain, che ha il colore a scelta. Valgono in tutti i temi.
+Bone, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain, whose colour is up to the player. They work in every theme.
 
-- La scena prende la luce dei dadi scelti, e così lo smalto di `Roll`: blu per Lapis, verde per Plague, ottone per Brass, e la tinta scelta per Plain. Bone lascia i colori originali; Plain Colours non cambia mai sfondo.
-- La velatura copre al massimo il 72% del colore, il rosso del Bloodbath l'82%: il Bloodbath resta sempre riconoscibile.
-- Perché i dadi non si confondano con la scena dello stesso colore hanno più luce, un bordo chiaro e un'ombra scura dietro.
-- Un Bloodbath usa sempre i dadi Demon, qualunque siano quelli scelti.
-- Gli scartati sono più scuri, barrati **e** più piccoli: su materiali scuri la sola ombra non basterebbe.
+- The scene takes on the light of the chosen dice, and so does the enamel of `Roll`: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. Bone leaves the original colours; Plain Colours never changes its background.
+- The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
+- To keep the dice from blending into a scene of the same colour they get more light, a pale edge and a dark shadow behind.
+- A Bloodbath always uses the Demon dice, whichever are chosen.
+- Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
 
-## Pulsanti
+## Buttons
 
-Piastre di ferro forgiato con bordo consumato, tonde per `−` e `+`, smalto rosso scheggiato per `Roll`. Con il Bloodbath lo smalto si crepa e lascia uscire il fuoco. Riquadri e interruttori hanno angoli arrotondati. In Plain Colours i pulsanti sono piatti.
+Plates of forged iron with a worn edge, round for `−` and `+`, chipped red enamel for `Roll`. With a Bloodbath the enamel cracks and lets the fire out. Panels and switches have rounded corners. In Plain Colours the buttons are flat.
 
-### Front Line e Trench Fire
+## Typefaces
 
-- Cielo, fumo, fiamme, braci e luce sulle assi sono calcolati in tempo reale.
-- Il modificatore si vede: i +1D alimentano il fuoco, i −1D lo soffocano.
-- Quando i dadi toccano terra c'è un'esplosione all'orizzonte e lo schermo trema per un terzo di secondo.
-- Ogni tanto si accendono lampi di artiglieria lontana.
+- **Grenze Gotisch** for the total and `Bloodbath`.
+- **Grenze** for everything else, `Roll` included: the blackletter R is hard to read.
 
-## Caratteri
+Both ship with the project along with their licence. Reading the digits from a metre away is still to be tried on an iPhone.
 
-- **Grenze Gotisch** per il totale e `Bloodbath`.
-- **Grenze** per tutto il resto, `Roll` compreso: la R gotica si legge male.
-
-Sono inclusi nel progetto con la loro licenza. Resta da provare su iPhone la lettura delle cifre a un metro.
-
-## Schermata principale
+## Main screen
 
 ```
 ┌───────────────────────────┐
 │ Bloodbath               ≡ │
 │                           │
-│       ▣     ▢     ▣       │  ▣ tenuto  ▢ scartato
+│       ▣     ▢     ▣       │  ▣ kept  ▢ discarded
 │                           │
-│             6             │  totale
-│        3 dice, −1D        │  tiro appena fatto
+│             6             │  total
+│        3 dice, −1D        │  roll just made
 │                           │
-│▁▂▁▁▃▂▁▁▁▂▁▁▃▁▂▁▁▂▁▁▁▃▂▁▁▁▁│  orizzonte
+│▁▂▁▁▃▂▁▁▁▂▁▁▃▁▂▁▁▂▁▁▁▃▂▁▁▁▁│  horizon
 │                           │
-│    [ − ]     0     [ + ]  │  prossimo tiro
+│    [ − ]     0     [ + ]  │  next roll
 │        Roll 2 dice        │
 │      ┌─────────────┐      │
 │      │    Roll     │      │
@@ -73,18 +72,18 @@ Sono inclusi nel progetto con la loro licenza. Resta da provare su iPhone la let
 └───────────────────────────┘
 ```
 
-- `−` e `+` 62 px, `Roll` 212 × 61 px, a portata di pollice. Sui telefoni bassi l'altezza scende a 56 e 52 px.
-- `Roll` sta sotto il contatore, non accanto: un tocco impreciso su `+` non deve lanciare.
-- Con il Bloodbath attivo cambiano insieme quattro cose: interruttore pieno con scritta `on`, schermo rosso, dadi color sangue con punti incandescenti, pulsante `Bloodbath` al posto di `Roll`.
-- I riquadri in alto si chiudono toccando fuori; quel tocco vale comunque, così si può lanciare subito.
-- In alto il tiro fatto, in basso quello da fare: così il contatore a 0 non sembra contraddire il risultato.
-- Lo spazio dei dadi è sempre alto due righe: passando da 2 a 12 dadi non si sposta nient'altro.
-- I dadi restano nell'ordine di lancio.
-- Con il telefono in orizzontale, risultato a sinistra e comandi a destra.
+- `−` and `+` are 62 px, `Roll` is 212 × 61 px, within reach of the thumb. On short phones the heights drop to 56 and 52 px.
+- `Roll` sits below the counter, not beside it: a clumsy tap on `+` must not roll.
+- With the Bloodbath on, four things change together: a filled switch that reads `on`, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`.
+- The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
+- The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
+- The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.
+- The dice stay in the order they were rolled.
+- With the phone on its side, the result is on the left and the controls on the right.
 
-### Primo avvio
+### First launch
 
-Due dadi fermi e la frase `Set your dice, then roll`. Nessun totale.
+Two still dice and the line `Set your dice, then roll`. No total.
 
 ## Log
 
@@ -104,25 +103,25 @@ Due dadi fermi e la frase `Set your dice, then roll`. Nessun totale.
 └───────────────────────────┘
 ```
 
-Sfondo scuro del tema scelto, testo chiaro. Nell'app gli scartati sono sbiaditi e barrati; le parentesi servono solo a questo schema.
+Dark background from the chosen theme, light text. In the app the discarded dice are faded and struck through; the brackets are only for this sketch.
 
-## Testi
+## Wording
 
-| Momento | Testo |
+| Moment | Text |
 |---|---|
-| Log vuoto | `No rolls yet. Every roll you make is saved here.` |
-| Conferma nuova partita | `Start a new game? This one, with 23 rolls, stays in the log.` con `New game` e `Cancel` |
-| Conferma eliminazione | `Delete this game and its 31 rolls?` con `Delete game` e `Keep` |
-| Memoria non disponibile | `Rolls can't be saved on this device. Turn off Private Browsing to keep a log.` |
+| Empty log | `No rolls yet. Every roll you make is saved here.` |
+| Confirming a new game | `Start a new game? This one, with 23 rolls, stays in the log.` with `New game` and `Cancel` |
+| Confirming a deletion | `Delete this game and its 31 rolls?` with `Delete game` and `Keep` |
+| Storage not available | `Rolls can't be saved on this device. Turn off Private Browsing to keep a log.` |
 
-## Movimento
+## Motion
 
-- I dadi 3D cadono, rimbalzano e si fermano in circa 0,7 secondi, più 0,03 per ogni dado in più. In Stained Glass i vetri tremano per 0,4 secondi.
-- Poi appare il totale e gli scartati si spengono.
-- Con *Riduci movimento* attivo il risultato appare subito e la scena resta ferma.
+- The 3D dice fall, bounce and stop in about 0.7 seconds, plus 0.03 for each extra die. In Stained Glass the panes tremble for 0.4 seconds.
+- Then the total appears and the discarded dice fade.
+- With *Reduce Motion* on, the result appears at once and the scene stays still.
 
-## Accessibilità
+## Accessibility
 
-- Gli scartati sono scuriti **e** barrati: non ci si affida al solo colore.
-- VoiceOver annuncia, per esempio, `Total 6. Rolled 5, 5, 1. Kept 5 and 1.`
-- Zoom del testo non bloccato; focus da tastiera visibile.
+- Discarded dice are darkened **and** struck through: colour is never the only sign.
+- VoiceOver announces, for example, `Total 6. Rolled 5, 5, 1. Kept 5, 1.`
+- Text zoom is not blocked; keyboard focus is visible.

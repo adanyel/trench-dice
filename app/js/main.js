@@ -82,7 +82,7 @@ function redraw() {
 
 /* Next roll */
 
-const drawOdds = createOdds($('odds'));
+const drawOdds = createOdds($('odds'), stepInjury);
 
 function showOdds(open) {
   $('odds').hidden = !open;

@@ -1,25 +1,27 @@
-# Lanciadadi per Trench Crusade
+# Dice roller for Trench Crusade
 
-Web app minimalista per iPhone: lancia 2D6 o un Bloodbath, aggiunge +1D o -1D e tiene il log della partita. I risultati li interpreta chi gioca.
+A minimalist web app for iPhone: it rolls 2D6 or a Bloodbath, adds +1D or -1D and keeps a log of the game. Reading the results is up to the player.
 
-**Stato:** versioni 1 e 2 pubblicate su <https://adanyel.github.io/trench-dice/>.
+**Status:** versions 1 and 2 are live at <https://adanyel.github.io/trench-dice/>.
 
-## Avvio
+This is an unofficial fan project. It contains no logos, artwork or rulebook pages from the game.
+
+## Getting started
 
 ```bash
 npm start
 ```
 
-Poi aprire `http://127.0.0.1:8123`. I test si lanciano con `npm test`. Non c'è nulla da installare oltre a Node e Python 3.
+Then open `http://127.0.0.1:8123`. Run the tests with `npm test`. There is nothing to install besides Node and Python 3.
 
-## Documenti
+## Documents
 
-| Documento | Risponde a |
+| Document | Answers |
 |---|---|
-| [Prodotto](docs/1-prodotto.md) | Cosa fa l'app, cosa non fa, e perché |
-| [Dadi](docs/2-dadi.md) | Come si calcola un tiro e come si verifica |
-| [Design](docs/3-design.md) | Aspetto, schermate, testi |
-| [Tecnica](docs/4-tecnica.md) | File, offline, pubblicazione, app nativa |
-| [Piano](docs/5-piano.md) | Ordine dei lavori e criteri di fine |
+| [Product](docs/1-product.md) | What the app does, what it doesn't do, and why |
+| [Dice](docs/2-dice.md) | How a roll is worked out and how it is checked |
+| [Design](docs/3-design.md) | Look, screens, wording |
+| [Technical](docs/4-technical.md) | Files, offline use, publishing, native app |
+| [Plan](docs/5-plan.md) | Order of work and what counts as done |
 
-Il PDF del manuale resta solo su questo computer: `.gitignore` lo esclude dal repository.
+The rulebook PDF is never published: `.gitignore` keeps it out of the repository.

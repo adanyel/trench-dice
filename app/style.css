@@ -359,11 +359,11 @@ details[open] { padding-bottom: 20px; }
 .tabs button { min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 1.1875rem; color: var(--ash); }
 .tabs button[aria-pressed="true"] { color: var(--bone); background: linear-gradient(#4a3d34, #2a211c); box-shadow: inset 0 1px 0 rgb(255 225 185 / 0.25); }
 .tabs button:disabled { opacity: 0.4; }
-.armour { display: grid; grid-template-columns: 1fr 44px 40px 44px; align-items: center; margin-top: 6px; font-weight: 600; font-size: 1.1875rem; line-height: 1.15; }
-.armour small { display: block; font-size: 1rem; font-weight: 400; color: var(--ash); }
-.armour button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; }
-.armour button:disabled { opacity: 0.4; }
-.armour output { text-align: center; font-size: 1.375rem; }
+.adjust { display: grid; grid-template-columns: 1fr 44px 40px 44px; align-items: center; margin-top: 6px; font-weight: 600; font-size: 1.1875rem; line-height: 1.15; }
+.adjust small { display: block; font-size: 1rem; font-weight: 400; color: var(--ash); }
+.adjust button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; }
+.adjust button:disabled { opacity: 0.4; }
+.adjust output { text-align: center; font-size: 1.375rem; }
 .odds svg { flex: 1 1 0; min-height: 0; width: 100%; touch-action: manipulation; cursor: pointer; }
 .odds svg text { font-size: 12px; fill: var(--ash); }
 .odds .grid path { stroke: #3a302a; stroke-width: 1; }
@@ -382,7 +382,9 @@ details[open] { padding-bottom: 20px; }
 .stats dd { margin: 0; font-size: 1.3125rem; font-weight: 600; white-space: nowrap; }
 
 @container (max-height: 460px) {
-  .odds .key, .armour small { display: none; }
+  .odds { overflow-y: auto; }
+  .odds svg { flex-shrink: 0; min-height: 120px; }
+  .odds .key, .adjust small { display: none; }
   .stats { margin-top: 2px; }
   .stats div { line-height: 1.2; }
 }

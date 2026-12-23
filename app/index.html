@@ -69,7 +69,13 @@
           </div>
           <button class="plain" id="close-odds" type="button">Close</button>
         </header>
-        <div class="armour" hidden>
+        <div class="adjust" id="bonus-row" hidden>
+          <span>Injury modifier<small id="bonus-note">Only for these odds</small></span>
+          <button id="bonus-less" type="button" aria-label="Lower the injury modifier">−</button>
+          <output id="bonus">0</output>
+          <button id="bonus-more" type="button" aria-label="Raise the injury modifier">+</button>
+        </div>
+        <div class="adjust" id="armour-row" hidden>
           <span>Enemy armour<small>Only for these odds</small></span>
           <button id="armour-less" type="button" aria-label="Less armour">−</button>
           <output id="armour">0</output>
@@ -79,7 +85,7 @@
         <p class="note" role="status"></p>
         <p class="key" hidden><span></span>Same dice with no modifiers</p>
         <dl class="stats"></dl>
-        <table class="spoken"></table>
+        <div class="spoken"><table></table></div>
       </div>
       <p class="spoken" id="spoken" role="status"></p>
     </section>

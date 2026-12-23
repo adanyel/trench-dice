@@ -1,7 +1,7 @@
-# Il manuale e i materiali del gioco non vanno mai pubblicati
+# The rulebook and the game's materials must never be published
 *.pdf
 .DS_Store
 node_modules/
-# Bozze e impostazioni locali
+# Drafts and local settings
 design/
 .claude/

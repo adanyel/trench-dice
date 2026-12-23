@@ -1,0 +1,138 @@
+# Technical
+
+## Choice
+
+HTML, CSS and JavaScript with no framework, libraries or build step. The app has two screens and one calculation: a framework would only add upkeep.
+
+## Files
+
+```
+app/                      everything that gets published
+  index.html
+  style.css               shared layout
+  themes.css              look of the themes
+  dice.css                dice surfaces and how they are picked
+  js/dice.js              works out the roll, never touches the screen
+  js/log.js               games and saving
+  js/main.js              screens and controls
+  js/throw.js             3D dice and the throw
+  js/themes.js            current theme and fitting it to the screen
+  js/looks.js             chosen dice and colours
+  js/odds.js              chart of the odds
+  js/awake.js             keeps the screen on
+  js/scenes.js            drawn backgrounds (SVG)
+  js/fire.js              animated trench (WebGL)
+  photo/                  rendered 3D trench
+  pieces/                 rendered buttons and dice surfaces
+  previews/               theme previews
+  fonts/                  typefaces and licence
+  icons/                  made from assets/icon.svg
+  manifest.webmanifest
+  sw.js                   offline use
+assets/icon.svg           original drawing of the icon
+assets/trench.py          3D model of the trench, for Blender
+assets/pieces.py          models of buttons and dice, for Blender
+assets/pack-pieces.sh     prepares those images for the app
+assets/pack.sh            prepares the trench images for the app
+test/                     tests for dice, log, looks, offline list and syntax
+.github/workflows/        publishing
+docs/                     these documents
+```
+
+`dice.js` knows nothing about the screen: it can be tested on its own and would stay the same in a native app.
+
+## Saving
+
+`localStorage`, a single entry with a version number:
+
+```js
+{
+  version: 1,
+  games: [
+    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total }] }
+  ]
+}
+```
+
+- Every roll is saved before its animation.
+- Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
+- Theme, dice with their colours and `Keep after roll` have entries of their own.
+- If saving fails the app keeps rolling and shows the warning.
+- The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
+- Deleting the icon from the Home Screen can erase the log.
+
+## Animated scene
+
+`fire.js` prepares the trench and the ruins once (painted in Trench Fire, 3D images in Front Line), then a shader adds sky, fire and light to every frame.
+
+- About 30 frames per second, to save battery.
+- If the phone slows down, the scene lowers its own resolution.
+- It stops when the app is in the background or when `Log` or `Themes and dice` is open.
+- Without WebGL a gradient background remains and the app works all the same.
+
+The result of the roll is already decided and saved before the dice move: the animation has no effect on it.
+
+When the look of a theme changes, its image in `previews/` has to be made again.
+
+### Rendering the 3D trench again
+
+`light.jpg` holds the trench lit only by the fire, `shape.jpg` the night light and the silhouettes. Keeping them apart lets the flames really light the wood and stand both in front of and behind the cathedral.
+
+It takes Blender 4.4 and ImageMagick; on an M1 Pro Mac the render lasts about six minutes.
+
+```bash
+mkdir -p /tmp/trench && /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P assets/trench.py -- /tmp/trench 880 64
+```
+
+```bash
+zsh assets/pack.sh /tmp/trench app/photo
+```
+
+### Rendering buttons and dice again
+
+```bash
+mkdir -p /tmp/pieces && /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P assets/pieces.py -- /tmp/pieces
+```
+
+```bash
+zsh assets/pack-pieces.sh /tmp/pieces app/pieces
+```
+
+A new kind of dice needs a function in `pieces.py`, two lines in `dice.css`, an entry in `looks.js` and its file in the list in `sw.js`.
+
+## Offline
+
+`sw.js` saves every file on the first visit and then serves them from the local copy. Each publication changes the name of the copy and the old one is deleted. An update applies when the app is reopened, never during a game.
+
+`VERSION` in `sw.js` is `dev`: publishing replaces it every time with the commit code. A test checks that every file of the app is in the offline list.
+
+The offline copy is off on localhost, so that it does not hide edits. To try it, open the address with `?offline`.
+
+GitHub Pages publishes in a subfolder (`user.github.io/repository/`): every path, `start_url` and `scope` included, must be **relative**.
+
+## iPhone
+
+- `display: standalone` and a 180 px `apple-touch-icon` for the icon and full screen.
+- The scene reaches 10 px past the screen to cover the edges when it shakes. `overflow: hidden` is needed on both `html` and `body`: otherwise the phone zooms the page out and a pale strip shows at the bottom. The page background (`--floor`) matches the bottom of the scene in any case.
+- `viewport-fit=cover` with the `safe-area-inset` margins for the notch and the bar at the bottom.
+- `touch-action: manipulation` on the buttons, to avoid zooming on a double tap.
+- No vibration: Safari on iPhone does not offer the vibration API to web pages.
+
+## Publishing
+
+1. A public repository on GitHub.
+2. On every push to the main branch, GitHub Actions runs the tests and, if they pass, publishes the `app/` folder.
+3. On an iPhone: open the address in Safari, then Share and Add to Home Screen.
+
+Everything in the repository is written in English. The rulebook PDF must never be committed.
+
+## Native app, in the future
+
+Capacitor wraps the `app/` folder in an Xcode project, without rewriting the app.
+
+| | Free Apple ID | Paid developer account |
+|---|---|---|
+| Installing | From a Mac with Xcode | TestFlight and App Store too |
+| Lasts | 7 days, then it is installed again | One year for the development signature |
+
+It is only worth it for features the web does not offer, such as vibration. The log of the web app does not move to the native one by itself: it would need an export first. For the App Store, the use of the game's name would have to be checked.

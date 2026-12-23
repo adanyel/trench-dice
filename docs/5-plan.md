@@ -1,0 +1,39 @@
+# Plan
+
+Each phase ends when its criterion has been checked.
+
+## Version 1
+
+Phases 1-4 were built and tried in Chrome on 22 December 2026, themes included. Still to be tried on a real iPhone: reading from a metre away, the log after restarting the phone, and the smoothness and battery use of Front Line and Trench Fire.
+
+| Phase | Work | Done when |
+|---|---|---|
+| 1. Calculation | `dice.js` and tests | Every test listed in [Dice](2-dice.md#required-tests) passes |
+| 2. Screen | Counter, Roll, dice, total, style | It works with one hand and the total can be read from a metre; tried at 0, ±1 and ±8 |
+| 3. Log | Saving, list, games | Rolls survive closing and restarting; `New game` erases nothing |
+| 4. Offline | Icon, manifest, `sw.js` | Locally, the app reopens and rolls without a network |
+| 5. Publishing | Repository and GitHub Pages | Installed on the iPhone from the public link, it works in airplane mode; no PDF in the repository |
+
+Phase 5: published on 22 December 2026 at <https://adanyel.github.io/trench-dice/> and tried in Chrome, also without a network. The airplane mode test on the iPhone remains. Every push to `main` publishes the app again.
+
+## Version 2
+
+Bloodbath, single menu, `Keep after roll` and photorealistic theme: built and tried in Chrome on 22 December 2026, published together with version 1.
+
+On 23 December 2026 `Injury modifier` was added to the odds of normal injury rolls: until then it was only available with a Bloodbath.
+
+## To consider after a few games
+
+- Native app with Capacitor.
+
+Ruled out on 22 December 2026: undoing the last roll, labels on rolls, exporting the log. The log only serves to judge luck in the rolls.
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| The log is lost if the icon is deleted | Accepted |
+| Blackletter digits are hard to read | Tried in phase 2, with Grenze as the alternative |
+| The animated scenes use too much battery | The other four themes have a still background; the frame rate can be lowered |
+| An old version stays in memory | A different name for the copy at each publication, checked in phase 4 |
+| Game material published by mistake | `.gitignore` and a check before each push |

@@ -1,10 +1,10 @@
 // The chart of the odds: one bar for every total, with the bell curve drawn over them.
 
-import { average, odds } from './dice.js';
+import { INJURY, average, odds } from './dice.js';
 
 const LEFT = 34, RIGHT = 6, TOP = 14, BOTTOM = 26;
 const SUCCESS = 7;
-const MOST_ARMOUR = 3; // the rulebook never lets the injury modifier go below -3
+const MOST_ARMOUR = -INJURY.min; // the rulebook never lets the injury modifier go below -3
 const GLIDE_MS = 240;
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,11 +61,13 @@ function paint(W, H, chances, plain, ceiling, picked) {
     + `<path class="bell" d="${line(chances)}"/>`;
 }
 
-export function createOdds(box) {
+// `onInjury(by)` changes the modifier of a Bloodbath, which belongs to the next roll.
+export function createOdds(box, onInjury) {
   const svg = box.querySelector('svg'), note = box.querySelector('.note'), stats = box.querySelector('.stats');
   const key = box.querySelector('.key'), table = box.querySelector('table');
   const tabs = { hit: box.querySelector('#odds-hit'), injury: box.querySelector('#odds-injury') };
   const armourBox = { less: box.querySelector('#armour-less'), more: box.querySelector('#armour-more'), value: box.querySelector('#armour') };
+  const bonusBox = { less: box.querySelector('#bonus-less'), more: box.querySelector('#bonus-more'), value: box.querySelector('#bonus') };
   let now = null; // what is drawn: { base, hitting, chances, plain, ceiling }
   let goal = null;
   let picked = null;
@@ -73,6 +75,7 @@ export function createOdds(box) {
   let asked = null; // the next roll, as last passed in
   let toHit = true;
   let armour = 0;
+  let bonus = 0; // injury modifier of a plain injury roll: like the armour, it only moves these odds
 
   // The odds of every total from `low` to `high`, moved by a flat modifier.
   const spread = (base, mod, by, low, high) => {
@@ -104,15 +107,21 @@ export function createOdds(box) {
 
   function show(roll) {
     asked = roll;
-    const { base, mod, injury } = roll;
-    const hitting = toHit && base === 2; // a Bloodbath is always an injury roll
+    const { base, mod } = roll;
+    const bloodbath = base !== 2;
+    const injury = bloodbath ? roll.injury : bonus;
+    const hitting = toHit && !bloodbath; // a Bloodbath is always an injury roll
     const shift = hitting ? 0 : Math.max(-MOST_ARMOUR, injury - armour);
     const low = hitting ? base : base - MOST_ARMOUR, high = 6 * base + Math.max(0, shift);
 
     tabs.hit.setAttribute('aria-pressed', hitting);
-    tabs.hit.disabled = base !== 2;
+    tabs.hit.disabled = bloodbath;
     tabs.injury.setAttribute('aria-pressed', !hitting);
-    box.querySelector('.armour').hidden = hitting;
+    box.querySelector('#bonus-row').hidden = box.querySelector('#armour-row').hidden = hitting;
+    box.querySelector('#bonus-note').textContent = bloodbath ? 'Also changes the roll' : 'Only for these odds';
+    bonusBox.value.textContent = `${injury > 0 ? '+' : ''}${minus(injury)}`;
+    bonusBox.less.disabled = injury <= INJURY.min;
+    bonusBox.more.disabled = injury >= INJURY.max;
     armourBox.value.textContent = armour ? `−${armour}` : '0';
     armourBox.less.disabled = armour <= 0;
     armourBox.more.disabled = armour >= MOST_ARMOUR;
@@ -160,8 +169,15 @@ export function createOdds(box) {
 
   const view = (hit) => { toHit = hit; show(asked); };
   const wear = (by) => { armour = Math.max(0, Math.min(MOST_ARMOUR, armour + by)); show(asked); };
+  const shiftInjury = (by) => {
+    if (asked.base !== 2) return onInjury(by);
+    bonus = Math.max(INJURY.min, Math.min(INJURY.max, bonus + by));
+    show(asked);
+  };
   tabs.hit.onclick = () => view(true);
   tabs.injury.onclick = () => view(false);
+  bonusBox.less.onclick = () => shiftInjury(-1);
+  bonusBox.more.onclick = () => shiftInjury(1);
   armourBox.less.onclick = () => wear(-1);
   armourBox.more.onclick = () => wear(1);
   return show;
