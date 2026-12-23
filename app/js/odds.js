@@ -1,6 +1,6 @@
 // The chart of the odds: one bar for every total, with the bell curve drawn over them.
 
-import { INJURY, average, odds } from './dice.js';
+import { INJURY, average, odds, percent } from './dice.js';
 
 const LEFT = 34, RIGHT = 6, TOP = 14, BOTTOM = 26;
 const SUCCESS = 7;
@@ -10,13 +10,6 @@ const GLIDE_MS = 240;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const minus = (n) => String(n).replace('-', '−');
 const f = (n) => Math.round(n * 10) / 10;
-
-export function percent(p) {
-  const n = p * 100;
-  if (n > 0 && n < 0.1) return 'under 0.1%';
-  if (n < 100 && n > 99.9) return 'over 99.9%';
-  return `${n < 10 && n % 1 ? n.toFixed(1) : Math.round(n)}%`;
-}
 
 const atLeast = (chances, total) => chances.reduce((sum, [t, p]) => (t >= total ? sum + p : sum), 0);
 

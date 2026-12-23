@@ -70,7 +70,7 @@ Worked out by counting every possible combination.
 | +2 | 9.344 | 91.0% | 13.19% | 13.430 |
 | +3 | 9.930 | 95.8% | 19.62% | 14.274 |
 
-The `Odds` chart uses the same count (`odds` in `dice.js`): the probabilities are exact, neither simulated nor approximated with a Gaussian. Thresholds: 7+ and 12+ on page 13, 9+ on page 22.
+The `Odds` chart uses the same count (`odds` in `dice.js`): the probabilities are exact, neither simulated nor approximated with a Gaussian. Thresholds: 7+ and 12+ on page 13, 9+ on page 22. Percentages are rounded, but 0% and 100% appear only when the result is impossible or certain.
 
 ## Average gap
 

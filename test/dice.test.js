@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_MOD, average, keep, odds, roll, rollDice } from '../app/js/dice.js';
+import { MAX_MOD, average, keep, odds, percent, roll, rollDice } from '../app/js/dice.js';
 
 const total = (dice, mod, base = 2) => keep(dice, base, mod).reduce((s, i) => s + dice[i], 0);
 
@@ -72,5 +72,18 @@ test('every face comes up equally often', () => {
   for (let i = 0; i < 600; i++) for (const d of rollDice(1000)) counts[d]++;
   for (let face = 1; face <= 6; face++) {
     assert.ok(Math.abs(counts[face] - 100000) < 1000, `face ${face}: ${counts[face]}`);
+  }
+});
+
+test('only a certain roll reads 100%, only an impossible one 0%', () => {
+  const from = (base, mod, total) => odds(base, mod).reduce((s, [t, p]) => (t >= total ? s + p : s), 0);
+  assert.deepEqual([5, 6, 7, 8].map((mod) => percent(from(2, mod, 7))), ['99.1%', '99.5%', '99.8%', '99.9%']);
+  assert.equal(percent(from(2, 0, 7)), '58%');
+  for (const base of [2, 3, 4]) for (let mod = -MAX_MOD; mod <= MAX_MOD; mod++) {
+    assert.equal(percent(from(base, mod, base)), '100%');
+    assert.equal(percent(1 - from(base, mod, base)), '0%');
+    for (let total = base + 1; total <= 6 * base; total++) {
+      assert.ok(!['0%', '100%'].includes(percent(from(base, mod, total))), `${base}D, mod ${mod}, ${total}+`);
+    }
   }
 });

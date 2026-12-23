@@ -68,3 +68,11 @@ export function average(base, mod) {
   const all = 6 ** (base + Math.abs(mod));
   return odds(base, mod).reduce((sum, [total, p]) => sum + total * Math.round(p * all), 0) / all;
 }
+
+// Says 0% and 100% only when they are certain. Sums of fractions drift slightly, so the noise goes first.
+export function percent(p) {
+  const n = Math.round(p * 1e12) / 1e10;
+  if (n > 0 && n < 0.1) return 'under 0.1%';
+  if (n > 99.9 && n < 100) return 'over 99.9%';
+  return `${(n < 10 || n > 99) && n % 1 ? n.toFixed(1) : Math.round(n)}%`;
+}
