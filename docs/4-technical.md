@@ -15,6 +15,7 @@ app/                      everything that gets published
   advanced.css            look of the advanced mode
   js/dice.js              works out the roll, never touches the screen
   js/effects.js           blood, smoke, sparks and glints
+  js/steady.js            stops the zoom of two quick taps
   js/export.js            the log as a CSV file
   js/log.js               games and saving
   js/luck.js              which rolls went against the odds

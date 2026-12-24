@@ -89,6 +89,8 @@ Both ship with the project along with their licence. Reading the digits from a m
 - `Roll` sits below the counter, not beside it: a clumsy tap on `+` must not roll.
 - With the Bloodbath on, four things change together: a filled switch that reads `on`, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`.
 - The bar, the panels and the lists are smoked glass: dark, blurred, with a thin brass edge (`glass.css`). The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
+- Two quick taps never zoom the page; pinching still does.
+- On the iPhone's Home Screen the scene fades to black behind the clock, where iOS blurs the page.
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.

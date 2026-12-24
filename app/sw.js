@@ -28,6 +28,7 @@ const FILES = [
   'js/place.js',
   'js/rules.js',
   'js/scenes.js',
+  'js/steady.js',
   'js/themes.js',
   'js/throw.js',
   'js/words.js',

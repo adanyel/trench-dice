@@ -10,6 +10,7 @@ import { THEMES, coverScene, currentTheme, fit, impact, refreshLook, setAdvanced
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
+import { neverZoom } from './steady.js';
 import { drawDice, face, throwOnto } from './throw.js';
 import { BLOODBATH, DEADLY, NORMAL, describe, flat, isBloodbath, plural, remark, signed } from './words.js';
 
@@ -247,7 +248,7 @@ function showLuck() {
   const all = log.current.rolls.length;
   $('log-size').textContent = all ? plural(all, 'roll') : '';
   $('luck').hidden = !two && !rolls.length;
-  first.textContent = two ? `Player ${player}` : found;
+  first.textContent = two ? `Warband ${player}` : found;
   second.textContent = two ? found : plural(rolls.length, 'roll');
 }
 
@@ -263,7 +264,7 @@ function passTo(next) {
   document.documentElement.classList.toggle('flipped', player === 2);
   setSecond(player === 2);
   $('turn').hidden = !two;
-  $('turn').setAttribute('aria-label', `Turn the screen to player ${3 - player}`);
+  $('turn').setAttribute('aria-label', `Turn the screen to warband ${3 - player}`);
   $('two').setAttribute('aria-checked', two);
   shown = lastRoll();
   redraw();
@@ -275,7 +276,7 @@ function passTo(next) {
 $('turn').onclick = () => {
   if (rolling) return;
   passTo(3 - player);
-  $('spoken').textContent = `Player ${player}`;
+  $('spoken').textContent = `Warband ${player}`;
 };
 $('two').onclick = () => {
   if (rolling) return;
@@ -306,13 +307,13 @@ function summary(rolls) {
   const rule = el('p', { className: 'drift rule', textContent: 'Unlucky: under 7 when 7 or more had at least 2 chances in 3. Lucky: 7 or more when it had at most 1 in 3.' });
   if (!rolls.some((r) => r.player === 2)) return [...report(rolls), rule];
   return [el('div', { className: 'sides' }, ...[1, 2].map((n) =>
-    el('section', {}, el('p', { className: 'who', textContent: `Player ${n}` }), ...report(rollsOf(rolls, n))))), rule];
+    el('section', {}, el('p', { className: 'who', textContent: `Warband ${n}` }), ...report(rollsOf(rolls, n))))), rule];
 }
 
 function rollList(rolls) {
   const both = rolls.some((r) => r.player === 2);
   return el('ol', { className: 'rolls' }, ...rolls.toReversed().map((r) => el('li', {},
-    el('time', {}, clock.format(r.at), ...(both ? [el('small', { textContent: `P${r.player ?? 1}` })] : [])),
+    el('time', {}, clock.format(r.at), ...(both ? [el('small', { textContent: `W${r.player ?? 1}` })] : [])),
     el('span', { textContent: signed(r.mod) }),
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
@@ -474,7 +475,7 @@ function showThemes() {
     return choice;
   }));
   $('theme-colours').replaceChildren(...(currentTheme().id === 'plain' ? [colourRow('screen'), colourRow('button')] : []));
-  $('whose').textContent = two ? `Dice for player ${player}` : 'Dice';
+  $('whose').textContent = two ? `Dice for warband ${player}` : 'Dice';
   showSkins();
 }
 
@@ -566,7 +567,10 @@ passTo(1);
 showKeep();
 showLively();
 keepAwake();
-new ResizeObserver(() => { giveOff(); bleedButton($('screen').classList.contains('bloodbath')); }).observe($('screen'));
+neverZoom();
+// The dice also move when the controls under them grow or shrink, as between `To hit` and `Injury`.
+const settle = new ResizeObserver(() => { giveOff(); bleedButton($('screen').classList.contains('bloodbath')); });
+for (const id of ['screen', 'sky', 'result', 'halo', 'dice', 'ground']) settle.observe($(id));
 if (COFFEE) {
   $('coffee').href = COFFEE;
   $('coffee').hidden = false;

@@ -37,6 +37,7 @@ main { transition: rotate 420ms cubic-bezier(0.3, 0.7, 0.2, 1); }
 * { box-sizing: border-box; margin: 0; }
 [hidden], :root:not([data-theme="advanced"]) .advanced-only, [data-theme="advanced"] .simple-only { display: none !important; }
 
+* { touch-action: manipulation; } /* two quick taps are two taps, never a zoom; the iPhone also needs steady.js */
 html {
   height: 100%;
   overflow: hidden; /* on both html and body, or phones zoom out to show the spare edge of the scene */
@@ -50,6 +51,18 @@ body {
   font: 400 1.125rem/1.35 Grenze, Georgia, serif;
   font-variant-numeric: lining-nums;
 }
+/* From the Home Screen, iOS blurs whatever lies behind the clock and offers no way to stop it.
+   The scene fades to black there, so there is nothing left to blur. On body, which never turns with the second player. */
+.alone body::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: calc(env(safe-area-inset-top) + 6px);
+  background: linear-gradient(#070404 calc(100% - 22px), rgb(7 4 4 / 0.5) calc(100% - 10px), transparent);
+  pointer-events: none;
+}
+.alone[data-theme="plain"] body::after { display: none; } /* one flat colour looks the same blurred */
 button {
   border: 0;
   padding: 0;
@@ -57,7 +70,6 @@ button {
   color: inherit;
   font: inherit;
   cursor: pointer;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
@@ -156,6 +168,7 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 /* Blood, smoke and sparks: see effects.js. */
 .effects { position: absolute; top: 0; left: 0; pointer-events: none; }
 #over-dice, #over-roll { z-index: 1; }
+.halo { position: relative; z-index: 2; } /* no drop may cover the result */
 
 /* Bloodbath dice: clotted red with molten pips, and blood running down each face */
 .bloody {
@@ -411,7 +424,7 @@ details[open] { padding-bottom: 20px; }
 .adjust button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; }
 .adjust button:disabled { opacity: 0.4; }
 .adjust output { text-align: center; font-size: 1.375rem; }
-.odds svg { flex: 1 1 0; min-height: 0; width: 100%; touch-action: manipulation; cursor: pointer; }
+.odds svg { flex: 1 1 0; min-height: 0; width: 100%; cursor: pointer; }
 .chart text { font-size: 12px; fill: var(--ash); }
 .chart .grid path { stroke: #3a302a; stroke-width: 1; }
 .chart .good, .chart .best { fill: #b5402c; }
