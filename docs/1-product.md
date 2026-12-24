@@ -18,8 +18,8 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Who rolls | One person, or two who share the phone with `2 players`, a switch in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right: log, odds, `Themes and dice`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Dice effects`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
-| Look | Five illustrated themes and one in solid colours chosen by the player; ten kinds of dice, usable with any theme |
+| Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Dice effects`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Look | Six illustrated themes and one in solid colours chosen by the player; ten kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
 | Distribution | Web app on GitHub Pages, public repository with the code only |
@@ -61,7 +61,7 @@ In the simple mode this is the only place where the app uses the thresholds of t
 
 ## Advanced mode
 
-The chart of the odds is the background, always visible, and follows every tap. Behind the dice the trench and the ruins are almost lost in the smoke.
+The chart of the odds is the background, always visible, and follows every tap. Behind the dice a fire burns low.
 
 - `Action` and `Injury` at the top left pick the roll. One roll at a time, and each keeps its own modifiers while the other is on screen.
 - `Injury` has `Injury modifier` (-3 to +3) and `Enemy armour` (0 to -3). Here they change the **total of the roll**, not only the chart, together never below -3.
@@ -77,7 +77,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Reading a roll
 
-- Dice are lined up from the highest to the lowest. They are rolled first and sorted after, so the odds don't change. With −1D the discarded ones, the highest, come first.
+- Dice are lined up from the highest to the lowest. They land in the order they were rolled, the one kept in the log, and then slide into place, so the odds don't change. With −1D the discarded ones, the highest, come first.
 - An unlucky or lucky roll says how rare it was, in both modes: `Unlucky 1 in 259` is the chance of a total that low or lower, `Lucky 1 in 36` of one that high or higher, with the same dice and modifiers. Other rolls say nothing.
 - A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
 

@@ -15,6 +15,7 @@ const TURN = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [
 const FALL_MS = 760;
 const STAGGER_MS = 28;
 const FLICKER_MS = 420;
+const LOOK_MS = 450, SLIDE_MS = 520;
 
 const pips = (value) => `<svg viewBox="0 0 100 100">${PIPS[value].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5"/>`).join('')}</svg>`;
 const STRIKE = '<svg class="strike" viewBox="0 0 100 100"><path d="M12 88 88 12"/></svg>';
@@ -31,6 +32,30 @@ export function drawDice(box, values, solid) {
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Slides the dice into the given order, once the player has seen them where they fell.
+// Resolves to false if they were replaced meanwhile, by another roll or a tap.
+export async function slideInto(box, order) {
+  const dice = [...box.children];
+  await wait(LOOK_MS);
+  if (dice[0].parentNode !== box) return false;
+  const from = dice.map(place);
+  box.append(...order.map((i) => dice[i]));
+  const moves = dice.map((die, i) => {
+    const to = place(die), dx = from[i].left - to.left, dy = from[i].top - to.top;
+    if (!dx && !dy) return null;
+    const rest = die.style.transform;
+    die.style.zIndex = dice.length - order.indexOf(i); // the highest pass in front
+    return die.animate([
+      { transform: `translate(${dx}px, ${dy}px) ${rest}`, easing: 'cubic-bezier(.45, 0, .55, 1)' },
+      { offset: 0.5, transform: `translate(${dx / 2}px, ${dy / 2 + (dx > 0 ? -12 : 6)}px) ${rest}`, easing: 'cubic-bezier(.3, 0, .25, 1)' },
+      { transform: `translate(0px, 0px) ${rest}` },
+    ], { duration: SLIDE_MS });
+  }).filter(Boolean);
+  await Promise.all(moves.map((move) => move.finished.catch(() => {})));
+  for (const die of dice) die.style.zIndex = '';
+  return dice[0].parentNode === box;
+}
 
 // Resolves when the dice have come to rest on the given values.
 export async function throwOnto(box, values, { solid, onImpact }) {

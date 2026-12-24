@@ -40,6 +40,10 @@ Blood, smoke, sparks and reflections on the dice, smoked glass for the bar, menu
 
 `Deadly` with a look of its own, the `Dice` view, iron frames, sorted dice, how rare a lucky or unlucky roll was, a tap to reset a counter, `Action` in place of `To hit` and six letterings: built, tried in Chrome and in the iOS Simulator and published on 24 December 2026.
 
+## Version 7
+
+Dice that land as rolled and then slide into line, the Hellfire theme, the same fire behind the advanced mode, round knobs for the modifiers and smaller percentages: built, tried in Chrome and in the iOS Simulator and published on 24 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.
@@ -52,6 +56,6 @@ Ruled out on 22 December 2026: undoing the last roll, labels on rolls. The log o
 |---|---|
 | The log is lost if the icon is deleted | Accepted |
 | Blackletter digits are hard to read | Tried in phase 2, with Grenze as the alternative |
-| The animated scenes use too much battery | The other four themes have a still background; the frame rate can be lowered |
+| The animated scenes use too much battery | Those with a drawn or plain background have a still background; the frame rate can be lowered |
 | An old version stays in memory | A different name for the copy at each publication, checked in phase 4 |
 | Game material published by mistake | `.gitignore` and a check before each push |

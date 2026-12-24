@@ -1,18 +1,18 @@
 import { createAdvanced } from './advanced.js';
 import { keepAwake } from './awake.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
-import { INJURY, MAX_MOD, percent, roll } from './dice.js';
+import { INJURY, MAX_MOD, lineUp, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
 import { createLog, rollsOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, setLook, setSecond, startLook } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { chance, count, judge, luck, rarity } from './luck.js';
-import { THEMES, coverScene, currentTheme, fit, impact, refreshLook, setAdvanced, setBlood, setHeat, setTheme, startThemes } from './themes.js';
+import { THEMES, coverScene, currentTheme, fit, impact, refreshLook, setAdvanced, setHeat, setMood, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
 import { neverZoom } from './steady.js';
-import { drawDice, face, throwOnto } from './throw.js';
+import { drawDice, face, slideInto, throwOnto } from './throw.js';
 import { BLOODBATH, DEADLY, NORMAL, describe, flat, isBloodbath, ownDice, plural, remark, signed } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view';
@@ -39,6 +39,7 @@ let mod = 0;
 let injury = 0;
 let keepAfterRoll = false;
 let rolling = false;
+let sliding = false; // the dice have landed and are getting in line
 let throwing = null; // the dice in the air, when the roll asks for its own
 let advanced = false;
 let two = false; // two players share the phone
@@ -57,6 +58,7 @@ let shown = null; // the last roll, or null before the first one
 let waiting = false; // a Bloodbath was switched on and its dice are waiting to be thrown
 
 function draw(values, own) {
+  sliding = false;
   dress($('dice'), own ?? currentLook().skin); // a Bloodbath always gets the demonic ones, a DEADLY weapon the black iron
   drawDice($('dice'), values, solid());
 }
@@ -78,7 +80,7 @@ function found() {
 const spread = () => [$('sky').offsetWidth, $('sky').offsetHeight + FALL];
 
 function giveOff() {
-  if (!rolling) effects.rest(skinNow(), found(), spread());
+  if (!rolling && !sliding) effects.rest(skinNow(), found(), spread());
 }
 
 function bleedButton(bloodbath) {
@@ -86,12 +88,12 @@ function bleedButton(bloodbath) {
   effects.bleed(bloodbath && { left, width, bottom: top + height - (currentTheme().id === 'plain' ? 1 : 9) }, [ground.offsetWidth, ground.offsetHeight]);
 }
 
-// Expects the dice to be drawn already, so the discarded ones can fade out.
-function showResult(result) {
-  const { dice, kept, total } = result;
+// Expects the dice to be drawn already, in the given order, so the discarded ones can fade out.
+function showResult(result, order = lineUp(result)) {
+  const { kept, total } = result;
   shown = result;
   $('result').classList.remove('idle');
-  [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(i)));
+  [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(order[i])));
   $('total').textContent = total;
   $('made').textContent = describe(result);
   const verdict = judge(result);
@@ -135,7 +137,7 @@ function showPlan() {
 function redraw() {
   if (advanced) return showPlan();
   if (waiting || !shown) return showIdle();
-  draw(shown.dice, ownDice(shown));
+  draw(lineUp(shown).map((i) => shown.dice[i]), ownDice(shown));
   showResult(shown);
 }
 
@@ -178,7 +180,7 @@ function showControls(dice, own) {
   $('screen').classList.toggle('bloodbath', bloodbath);
   $('screen').classList.toggle('deadly', own === 'deadly');
   $('roll').firstElementChild.textContent = { blood: 'Bloodbath', deadly: 'Deadly' }[own] ?? 'Roll';
-  setBlood(bloodbath);
+  setMood(own);
   $('bloodbath').setAttribute('aria-pressed', bloodbath);
   if (advanced) expert.show();
   bleedButton(bloodbath);
@@ -222,8 +224,9 @@ async function throwDice() {
   }
 
   $('spoken').textContent = '';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    draw(result.dice, own);
+  const falling = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!falling) {
+    draw(lineUp(result).map((i) => result.dice[i]), own);
   } else {
     rolling = true;
     $('screen').classList.add('rolling');
@@ -242,7 +245,18 @@ async function throwDice() {
   throwing = null;
   showNext();
 
-  showResult(result);
+  if (falling) {
+    const order = lineUp(result);
+    sliding = order.some((from, to) => from !== to);
+    showResult(result, [...order.keys()]);
+    if (sliding) slideInto($('dice'), order).then((there) => {
+      if (!there) return;
+      sliding = false;
+      giveOff();
+    });
+  } else {
+    showResult(result);
+  }
   showLuck(); // only now, or it would give the result away
   const { dice, kept, total } = result;
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
@@ -484,6 +498,7 @@ function setView(dice) {
   try { localStorage.setItem(VIEW_KEY, dice ? 'dice' : 'chart'); } catch { /* lasts until closing */ }
   openPanel(null);
   showView();
+  fit();
   showNext();
 }
 $('view-chart').onclick = () => setView(false);

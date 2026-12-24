@@ -31,8 +31,8 @@ body { font-family: var(--text); }
 :root[data-letters="gothic"] { --sink: 0.18; }
 :root[data-letters="dispatch"] { --sink: 0.38; --clock: 3.9rem; }
 [data-letters="dispatch"] :is(.luck, .luck b) { font-size: 0.9375rem; }
-:is([data-letters="gothic"], [data-letters="dispatch"]) .chances .lit dd { font-size: 1.75rem; }
 
+[data-letters="dispatch"] .chances dd { padding-bottom: 3px; }
 [data-letters="dispatch"] :is(.tabs button, .extras .switch, .blood, .count output) { padding-top: 0.2em; }
 [data-letters="dispatch"] .roll span { top: 0.08em; }
 :is(.stepper, .dose, .adjust, .injury) button { font-family: Grenze, serif; } /* the signs keep the place they were set for */

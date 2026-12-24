@@ -10,14 +10,15 @@ const KEY = 'trench-dice-theme';
 export const THEMES = [
   { id: 'front', name: 'Front Line', colour: '#0d0808', animated: true, photos: ['photo/light.jpg', 'photo/shape.jpg'] },
   { id: 'fire', name: 'Trench Fire', colour: '#1a0807', animated: true },
+  { id: 'hell', name: 'Hellfire', colour: '#1a0807', animated: true, bare: true },
   { id: 'land', name: "No Man's Land", colour: '#120809', draw: noMansLand },
   { id: 'glass', name: 'Stained Glass', colour: '#141218', draw: stainedGlass },
   { id: 'gun', name: 'Field Gun', colour: '#1d2017', draw: fieldGun },
   { id: 'plain', name: 'Plain Colours' }, // its colours are picked by the player: see looks.js
 ];
 
-// The advanced mode has a look of its own, which is not in the list: the chart is its scene.
-const ADVANCED = { id: 'advanced', colour: '#0e0a09' };
+// The advanced mode has a look of its own, which is not in the list: the chart stands over a dimmed fire.
+const ADVANCED = { id: 'advanced', colour: '#0e0a09', bare: true };
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,7 +27,7 @@ let theme = null;
 let chosen = null; // the theme to go back to after the advanced mode
 let fire = null;
 let heat = 0;
-let blood = false;
+let mood = null; // 'blood', 'deadly' or null
 let covered = false;
 
 const box = (node) => {
@@ -41,7 +42,12 @@ export function fit() {
   const m = { w: screen.w, h: screen.h, sky, halo: box($('halo')), total: box($('total')) };
   const sideways = sky.w < screen.w - 1;
   m.horizon = sideways ? sky.h * 0.92 : box($('ground')).top;
-  if (theme.draw) $('scene').innerHTML = theme.draw(m);
+  if (theme === ADVANCED) {
+    // The flames burn behind the dice, clear of the bars and the percentages.
+    const large = document.documentElement.classList.contains('dice-first');
+    fire?.shade(0.62, large ? 0.45 : 0.31, large ? 0.55 : 0.4);
+    fire?.layout(m.w, m.h, m.h * (large ? 0.45 : 0.31), sky.x, sky.w);
+  } else if (theme.draw) $('scene').innerHTML = theme.draw(m);
   else fire?.layout(m.w, m.h, m.halo.bottom + (box($('dice')).top - m.halo.bottom) * 0.72, sky.x, sky.w);
 }
 
@@ -62,7 +68,8 @@ function lightOf(colour) {
 export function refreshLook() {
   document.querySelector('meta[name="theme-color"]').content = theme.colour ?? currentLook().screen;
   const tint = currentTint();
-  if (blood) fire?.tint([1.75, 0.07, 0.05], 0.82);
+  if (mood === 'blood') fire?.tint([1.75, 0.07, 0.05], 0.82);
+  else if (mood === 'deadly') fire?.tint(lightOf('#9fb0ae'), 0.9);
   else fire?.tint(tint ? lightOf(tint.colour) : null, tint?.strength ?? 0);
 }
 
@@ -83,10 +90,10 @@ function wear(next) {
   document.documentElement.toggleAttribute('data-animated', !!theme.animated);
   $('scene').replaceChildren();
   $('gauge').innerHTML = theme.id === 'gun' ? gauge() : '';
-  if (theme.animated) {
+  if (theme.animated || theme.bare) {
     const canvas = document.createElement('canvas');
     $('scene').append(canvas);
-    fire = createFire(canvas, theme.photos); // without WebGL the plain backdrop in the styles remains
+    fire = createFire(canvas, theme); // without WebGL the plain backdrop in the styles remains
   }
   fit();
   setHeat(heat);
@@ -115,8 +122,8 @@ export function setHeat(value) {
 }
 
 // The drawn themes change colour in the styles; the animated ones in their own light.
-export function setBlood(value) {
-  blood = value;
+export function setMood(value) {
+  mood = value;
   refreshLook();
 }
 
@@ -127,8 +134,8 @@ export function coverScene(value) {
 }
 
 export function impact() {
-  if (!theme.animated) return;
   fire?.blast();
+  if (!theme.animated) return;
   $('screen').animate(
     [[0, 0], [-7, 5], [6, -4], [-4, -3], [3, 2], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` })),
     { duration: 320, easing: 'ease-out' });

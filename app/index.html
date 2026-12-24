@@ -208,7 +208,7 @@
         <p>Yes. Every die is drawn by the random number generator of your device, the kind made for encryption keys, whose results can't be predicted.</p>
         <p>It gives a number from 0 to 255. The app keeps the first 252, which split evenly into six groups of 42, one for each face. The last four would make some faces more likely, so they are thrown away and drawn again. Each face has exactly 1 chance in 6.</p>
         <p>No roll knows about the others. Modifiers only choose which dice count, and the dice are set before the animation starts. The app never evens out a bad streak: real dice have streaks too.</p>
-        <p>Only then are the dice lined up from the highest to the lowest, to read them at a glance. That changes no roll.</p>
+        <p>The dice land in the order they were rolled, the one kept in the log. Only then do they slide into line from the highest to the lowest, to be read at a glance.</p>
         <p>You can check it: the <a href="https://github.com/adanyel/trench-dice/blob/main/app/js/dice.js" target="_blank" rel="noopener noreferrer">code that rolls the dice</a> is public.</p>
         <h2 class="past">Your data</h2>
         <p>This app collects no data. Your rolls and settings stay on this device: there are no accounts, no ads and no trackers.</p>

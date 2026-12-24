@@ -86,11 +86,11 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 
 ## Animated scene
 
-`fire.js` prepares the trench and the ruins once (painted in Trench Fire, 3D images in Front Line), then a shader adds sky, fire and light to every frame.
+`fire.js` prepares the trench and the ruins once (painted in Trench Fire, 3D images in Front Line, none in Hellfire and in the advanced mode), then a shader adds sky, fire and light to every frame.
 
 - About 30 frames per second, to save battery.
 - If the phone slows down, the scene lowers its own resolution.
-- It stops when the app is in the background or when `Log` or `Themes and dice` is open.
+- It stops when the app is in the background or when `Log` or `Themes, dice and lettering` is open.
 - Without WebGL a gradient background remains and the app works all the same.
 
 The result of the roll is already decided and saved before the dice move: the animation has no effect on it.

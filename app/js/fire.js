@@ -6,7 +6,8 @@ const VERTEX = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }
 const FRAGMENT = `
 precision highp float;
 uniform vec2 size;
-uniform float time, burn, rise, horizon, middle, heat, blast, tinge;
+uniform float time, burn, rise, horizon, middle, heat, blast, tinge, dim;
+uniform vec2 veil; // where the dimmed fire starts to fade and where it is gone
 uniform vec3 tint;
 uniform sampler2D trench, ruins;
 uniform vec4 frame; // where the photograph sits on the screen: left, top, width, height
@@ -74,7 +75,7 @@ void main() {
   float flicker = .86 + .14 * noise(vec2(burn * 2.4, 1.)) + .12 * noise(vec2(burn * 6., 9.));
   float glow = flicker * (1. + .45 * heat + 1.7 * blast);
 
-#ifdef PHOTO
+#if defined(PHOTO) && !defined(BARE)
   // light.jpg: the trench lit by the fire. shape.jpg: red = night light, green = anything solid, blue = trench only.
   vec2 at = (p - frame.xy) / frame.zw;
   vec3 shape = at.y < 0. ? vec3(0.) : texture2D(ruins, at).rgb;
@@ -107,17 +108,26 @@ void main() {
   col += vec3(1., .62, .32) * flash * exp(-length((q - gun) * vec2(1., 1.5)) * 8.) * 1.1;
   col += vec3(1.2, .55, .18) * blast * exp(-length(q - vec2(0., horizon)) * 4.2);
 
+#ifdef BARE
+  float edge = (fbm(vec2(q.x * 5., 2.)) - .5) * .05; // no trench to hide where the fire starts, so it is not a straight line
+#else
+  float edge = 0.;
+#endif
   // Fire behind the ruins, the ruins, then fire in front of them.
-  col += fireColour(flame(q, horizon + .015, .15 + .06 * heat + .15 * blast, 11., 3.)) * .75;
-#ifdef PHOTO
+  col += fireColour(flame(q, horizon + .015 + edge, .15 + .06 * heat + .15 * blast, 11., 3.)) * .75;
+#ifdef BARE
+  float r = 0.;
+#elif defined(PHOTO)
   float r = clamp(shape.g - shape.b, 0., 1.);
 #else
   float r = texture2D(ruins, p).a;
 #endif
   col = mix(col, vec3(.05, .014, .012) + col * .13 * (1. - up), r);
-  col += fireColour(flame(q, horizon + .03, .085 + .06 * heat + .13 * blast, 17., 40.));
+  col += fireColour(flame(q, horizon + .03 + edge, .085 + .06 * heat + .13 * blast, 17., 40.));
 
-#ifdef PHOTO
+#ifdef BARE
+  float solid = 0.;
+#elif defined(PHOTO)
   col = mix(col, seen, shape.b);
   float solid = shape.b;
 #else
@@ -139,12 +149,16 @@ void main() {
 #ifndef PHOTO
   col = mix(vec3(dot(col, vec3(.35, .5, .15))), col, .8) * vec3(.84, .82, .88);
 #endif
+  if (dim < 1.) col *= vec3(1., .66, .5); // burning low: redder, not only darker
   // The light of the chosen dice, or the red of a Bloodbath.
   float grey = dot(col, vec3(.4, .45, .15));
   col = mix(col, tint * (grey + .025), tinge);
   col *= 1. - .5 * pow(abs(p.x - .5) * 2., 2.6);
   col = 1. - exp(-col * 1.25);
   col += (hash(gl_FragCoord.xy + fract(time)) - .5) * .035;
+  // Under a chart: dimmer, and gone where the bars stand.
+  if (dim < 1.) col = pow(col, vec3(1.3)) * dim;
+  col = mix(col, vec3(.035, .026, .022), smoothstep(veil.x, veil.y, p.y));
   gl_FragColor = vec4(col, 1.);
 }`;
 
@@ -381,7 +395,8 @@ function paintRuins(ctx, w, hy, cx) {
 /* Running it */
 
 // `photos` holds the addresses of the two pictures rendered by assets/trench.py; without it the trench is painted.
-export function createFire(canvas, photos) {
+// `bare`: only the sky and the fire.
+export function createFire(canvas, { photos, bare }) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) return null;
 
@@ -395,7 +410,7 @@ export function createFire(canvas, photos) {
   const program = gl.createProgram();
   try {
     gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, (photos ? '#define PHOTO\n' : '') + FRAGMENT));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, (photos || bare ? '#define PHOTO\n' : '') + (bare ? '#define BARE\n' : '') + FRAGMENT));
   } catch (error) {
     console.warn('Animated scene unavailable:', error);
     return null;
@@ -408,7 +423,7 @@ export function createFire(canvas, photos) {
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
 
   const uniform = {};
-  for (const name of ['size', 'time', 'burn', 'rise', 'horizon', 'middle', 'heat', 'blast', 'tinge', 'tint', 'trench', 'ruins', 'frame']) {
+  for (const name of ['size', 'time', 'burn', 'rise', 'horizon', 'middle', 'heat', 'blast', 'tinge', 'tint', 'trench', 'ruins', 'frame', 'dim', 'veil']) {
     uniform[name] = gl.getUniformLocation(program, name);
   }
   const textures = [gl.createTexture(), gl.createTexture()];
@@ -433,8 +448,9 @@ export function createFire(canvas, photos) {
   });
 
   let w = 0, h = 0, horizon = 0.4, middle = 0.5;
-  let quality = photos ? 1.75 : 1.25, slow = 0;
+  let quality = photos || bare ? 1.75 : 1.25, slow = 0;
   let place = [0, 0, 1, 1];
+  let dim = 1, veil = [2, 3];
   let time = 20, burn = 20, rise = 0;
   let heat = 0, heatGoal = 0, blast = 0, tinge = 0, tingeGoal = 0;
   let tint = [1, 1, 1], tintGoal = tint;
@@ -458,6 +474,8 @@ export function createFire(canvas, photos) {
     gl.uniform1f(uniform.tinge, tinge);
     gl.uniform3f(uniform.tint, ...tint);
     gl.uniform4f(uniform.frame, ...place);
+    gl.uniform1f(uniform.dim, dim);
+    gl.uniform2f(uniform.veil, ...veil);
     gl.uniform1i(uniform.trench, 0);
     gl.uniform1i(uniform.ruins, 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -485,6 +503,8 @@ export function createFire(canvas, photos) {
   };
 
   return {
+    // How much of the light is left, and between which heights of the screen (0 to 1) even that goes out.
+    shade(light, from, to) { dim = light; veil = [from, to]; },
     layout(width, height, horizonY, centreX, room) {
       if (!width || !height) return;
       w = width; h = height; horizon = horizonY / height; middle = centreX / width;
@@ -493,7 +513,7 @@ export function createFire(canvas, photos) {
         // The picture is twice as tall as wide, with its horizon 42% of the way down.
         const wide = Math.max(room, (h - horizonY) / 1.16) * 1.02;
         place = [(centreX - wide / 2) / w, (horizonY - 0.84 * wide) / h, wide / w, (2 * wide) / h];
-      } else {
+      } else if (!bare) {
         const detail = Math.min(2, devicePixelRatio || 1);
         upload(0, layer(w, h, detail, (ctx) => paintTrench(ctx, w, h, horizonY, centreX)));
         upload(1, layer(w, h, detail, (ctx) => paintRuins(ctx, w, horizonY, centreX)));

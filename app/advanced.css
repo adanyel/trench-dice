@@ -1,4 +1,4 @@
-/* The advanced mode: the odds are drawn over the dark, with the ruins lost in the smoke behind the dice. Iron and soot, no glass.
+/* The advanced mode: the odds are drawn over the dark, with a fire burning low behind the dice. Iron and soot, no glass.
    The chosen dice tint the smoke, the glow and Roll. */
 
 [data-theme="advanced"] {
@@ -13,20 +13,8 @@
 [data-theme="advanced"] .bloodbath { --glow: #d0301a; --best: #ff4326; --tone: #f0b055; --miss: #7a4a40; --none: #4c2a24; }
 [data-theme="advanced"] main { background: radial-gradient(120% 55% at 50% 100%, color-mix(in srgb, var(--glow) 9%, transparent), transparent), linear-gradient(#14100e, #0a0807 60%, #060404); }
 [data-theme="advanced"] main.bloodbath { background: radial-gradient(130% 60% at 50% 0, #4a0905, transparent), linear-gradient(#1c0503, #0b0202); }
-/* Gone before it reaches the bars, which must stay easy to read. */
-[data-theme="advanced"] main::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--dusk), var(--dusk)), url(photo/dusk.jpg) 50% 0 / cover;
-  background-blend-mode: color;
-  --dusk: color-mix(in srgb, var(--tint) 34%, #7a6f64); /* grey when the dice have no light of their own */
-  opacity: 0.62;
-  -webkit-mask: linear-gradient(#000 33%, rgb(0 0 0 / 0.4) 42%, transparent 52%);
-  mask: linear-gradient(#000 33%, rgb(0 0 0 / 0.4) 42%, transparent 52%);
-}
-[data-theme="advanced"] main.bloodbath::before { --dusk: #a3231a; opacity: 0.5; }
-[data-theme="advanced"] .scene { display: none; }
+[data-theme="advanced"] .scene { inset: 0; }
+[data-theme="advanced"] .scene canvas { width: 100%; height: 100%; display: block; }
 
 #backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #backdrop .good { fill: var(--tone); }
@@ -110,26 +98,25 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances div { min-width: min(78px, 22%); opacity: 0.68; transition: opacity 200ms; }
 .chances .lit { opacity: 1; }
 .chances div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.chances dd { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+.chances dd { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1; white-space: nowrap; }
 .chances dd::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--colour); vertical-align: 0.12em; }
-.chances dt { font-size: 1rem; color: #cbbca3; }
+.chances dt { font-size: 0.9375rem; color: #cbbca3; }
 .chances dt b { display: block; font-weight: 400; color: var(--ash); }
 .chances .lit dt { font-weight: 600; color: #fff6e2; }
 .chances .lit dt b { color: #cbbca3; }
-.chances .lit dd { margin-top: -5px; font-size: 2rem; line-height: 1.5rem; padding-top: 5px; color: #fff6e2; }
+.chances .lit dd { margin-top: -3px; padding-top: 3px; font-size: 1.5rem; line-height: 1.25rem; color: #fff6e2; }
 
 [data-theme="advanced"] .ground { padding-top: 6px; }
 .wire { display: block; width: calc(100% + 2 * var(--side)); height: 22px; margin: -6px calc(-1 * var(--side)) 4px; }
 [data-theme="advanced"] .next { display: none; }
 [data-theme="advanced"] .roll { margin-top: 10px; }
-.extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
-/* The counters are quieter than the switches: a dark slot, 38 px to the eye and 44 to the finger. */
-.dose { position: relative; isolation: isolate; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; }
-.dose::after { content: ""; position: absolute; z-index: -1; inset: auto 0 3px; height: 38px; border: 1px solid #3a3029; border-radius: 7px; background: linear-gradient(#0a0706, #15100e); box-shadow: inset 0 2px 5px #000; }
+.extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
+/* The same round knobs as the dice counter, smaller. */
+.dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
 .dose span { grid-column: 1 / -1; line-height: 1.2; color: #cbbca3; }
-.dose button { height: 44px; padding-bottom: 4px; font-size: 1.5rem; line-height: 1; color: #d9c8a6; }
+.dose button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; color: #dccba9; }
 .dose button:disabled { opacity: 0.4; }
-.dose button:active { color: #fff6e2; }
+.dose button:active { filter: brightness(0.65); }
 .dose output { font-size: 1.375rem; font-weight: 600; line-height: 1; }
 .extras .switch { z-index: 0; min-height: 44px; padding: 0; font-size: 1.125rem; font-weight: 600; text-align: center; color: #b9aa91; }
 .extras .switch::after { display: none; }
@@ -141,7 +128,6 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 
 /* A DEADLY weapon: cold ash and black iron, never mistaken for the red of a Bloodbath. */
 [data-theme="advanced"] main.deadly { --glow: #9fb0ae; --tint: #9fb0ae; background: radial-gradient(130% 60% at 50% 0, #2c3535, transparent), linear-gradient(#0d1010, #050606); }
-[data-theme="advanced"] main.deadly::before { --dusk: #8fa3a3; opacity: 0.95; }
 .deadly .roll { font: 600 2rem/1 var(--title); color: #f6f7f0; text-shadow: 0 0 10px #000, 0 2px 2px #000; filter: grayscale(1) brightness(1.2) contrast(1.1) drop-shadow(0 0 13px rgb(190 214 208 / 0.5)); }
 .deadly .roll:active { filter: grayscale(1) brightness(0.7); }
 
@@ -160,7 +146,6 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dice-first #backdrop path.rolled:not(.deep) { opacity: 0.24 !important; }
 .dice-first #backdrop text:is(.rolled, .picked) { opacity: 1; }
 .dice-first #backdrop path.picked:not(.deep) { opacity: 0.6 !important; }
-.dice-first[data-theme="advanced"] main:not(.deadly, .bloodbath)::before { opacity: 0.4; }
 .dice-first[data-theme="advanced"] .die { perspective: 1400px; } /* so large, the dice would swell and touch */
 .dice-first[data-theme="advanced"] .idle .dice .die { filter: brightness(0.8) drop-shadow(0 10px 14px #000); }
 /* On shorter screens the dice keep the size they have in the other view: there is no room for more. */
@@ -221,7 +206,6 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 [data-theme="advanced"] .extras #frenzy[aria-checked="true"]::before { border-image-source: url(pieces/roll.webp); border-image-slice: 48 fill; filter: brightness(1.2) saturate(1.3); }
 [data-theme="advanced"] .extras #lethal[aria-checked="true"]::before { border-image-source: url(pieces/steel.webp); }
 @media (max-width: 359px), (orientation: landscape) and (max-height: 500px) {
-  .dose { grid-template-columns: 44px 1fr 44px; }
   .dose .zero { --away: 12px; }
   .dose .zero svg { width: 10px; }
 }
