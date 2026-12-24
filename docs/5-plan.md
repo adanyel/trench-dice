@@ -28,11 +28,19 @@ Advanced mode: To hit and Injury as separate rolls, with the odds as background.
 
 The strip shared out in proportion and the larger dice came the same day, after the first look at it.
 
+## Version 4
+
+Two players on one phone and the luck of the game at the top of the screen: built and tried in Chrome and in the iOS Simulator on 24 December 2026.
+
+## Version 5
+
+Blood, smoke, sparks and reflections on the dice, smoked glass for the bar, menus and lists, dice of their own for the second player, iron, soot and barbed wire for the advanced mode, why the dice are fair, privacy and offline notes in `About`, and the log as a CSV file: built, tried in Chrome and in the iOS Simulator and published on 24 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.
 
-Ruled out on 22 December 2026: undoing the last roll, labels on rolls, exporting the log. The log only serves to judge luck in the rolls.
+Ruled out on 22 December 2026: undoing the last roll, labels on rolls. The log only serves to judge luck in the rolls. Exporting it was ruled out the same day, then asked for on 24 December.
 
 ## Risks
 

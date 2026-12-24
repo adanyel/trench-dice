@@ -23,6 +23,10 @@ export const COLOURS = {
 };
 
 const look = { skin: 'bone', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
+// The dice of the second player, who shares everything else. Until they choose, they get dice unlike the first player's.
+const other = { skin: null, dice: '#2b5fae' };
+
+let second = false; // the second player has the phone
 
 const isColour = (value) => /^#[0-9a-f]{6}$/i.test(value);
 
@@ -35,10 +39,36 @@ export function ink(colour) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.175 ? '#15100e' : '#f5ecda';
 }
 
-// The light the chosen dice cast on the scene, or null when it keeps its own.
-export function currentTint() {
-  const { tint = look.dice, strength } = DICE.find((d) => d.id === look.skin);
+// The light that comes from some dice; null when the scene keeps its own.
+function lightFrom({ skin, dice }) {
+  const { tint = dice, strength } = DICE.find((d) => d.id === skin);
   return strength ? { colour: tint, strength } : null;
+}
+
+const isCold = (light) => {
+  const [degrees, saturation] = light ? hue(light.colour) : [0, 0];
+  return saturation > 0.1 && degrees > 150 && degrees < 290;
+};
+
+// What the second player has, given the first player's dice and their own choice, if any.
+export function secondDice(first, own) {
+  return { ...own, skin: own.skin ?? (isCold(lightFrom(first)) ? 'brass' : 'lapis') };
+}
+
+// The second player's light. With the same dice as the first it changes anyway, to tell the two apart.
+export function secondLight(first, own) {
+  const light = lightFrom(own), before = lightFrom(first);
+  if (light?.colour !== before?.colour) return light;
+  return { colour: isCold(before) ? '#c98a2e' : '#3f7fc0', strength: 0.5 };
+}
+
+const dice = () => (second ? secondDice(look, other) : { skin: look.skin, dice: look.dice });
+
+export const currentTint = () => (second ? secondLight(look, dice()) : lightFrom(look));
+
+export function setSecond(on) {
+  second = on;
+  apply();
 }
 
 // Hue in degrees and saturation from 0 to 1.
@@ -60,9 +90,10 @@ function apply() {
   const [degrees, saturation] = tint ? hue(tint.colour) : [0, 1];
   style.setProperty('--turn', `${degrees}deg`);
   style.setProperty('--vivid', Math.round((0.1 + saturation * 1.2) * 100) / 100);
+  const now = currentLook();
   for (const part of Object.keys(COLOURS)) {
-    style.setProperty(`--${part}-colour`, look[part]);
-    style.setProperty(`--${part}-ink`, ink(look[part]));
+    style.setProperty(`--${part}-colour`, now[part]);
+    style.setProperty(`--${part}-ink`, ink(now[part]));
   }
 }
 
@@ -71,16 +102,24 @@ export function startLook() {
     const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
     if (DICE.some((d) => d.id === saved.skin)) look.skin = saved.skin;
     for (const part of Object.keys(COLOURS)) if (isColour(saved[part])) look[part] = saved[part];
+    const { second: theirs } = saved;
+    if (DICE.some((d) => d.id === theirs?.skin)) other.skin = theirs.skin;
+    if (isColour(theirs?.dice)) other.dice = theirs.dice;
   } catch { /* keep the first choices */ }
   apply();
 }
 
-export const currentLook = () => ({ ...look });
+// As seen by whoever has the phone.
+export const currentLook = () => ({ ...look, ...dice() });
 
-export function setLook(changes) {
-  Object.assign(look, changes);
+// The dice go to whoever has the phone; the background and the button are the same for both.
+export function setLook({ skin, dice: colour, ...shared }) {
+  Object.assign(look, shared);
+  const own = second ? other : look;
+  if (skin) own.skin = skin;
+  if (colour) own.dice = colour;
   apply();
-  try { localStorage.setItem(KEY, JSON.stringify(look)); } catch { /* lasts until closing */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other })); } catch { /* lasts until closing */ }
 }
 
 // Dresses a box of dice, or a sample in the list, in the given skin.

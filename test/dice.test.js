@@ -87,3 +87,9 @@ test('only a certain roll reads 100%, only an impossible one 0%', () => {
     }
   }
 });
+
+test('every face comes from exactly 42 of the 256 bytes', () => {
+  const all = Uint8Array.from({ length: 256 }, (_, i) => i);
+  const faces = rollDice(252, () => all);
+  for (let face = 1; face <= 6; face++) assert.equal(faces.filter((d) => d === face).length, 42);
+});

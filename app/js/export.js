@@ -1,0 +1,41 @@
+// The log as a table for a spreadsheet: one line for each roll.
+
+import { chance, judge } from './luck.js';
+import { NORMAL, isBloodbath } from './words.js';
+
+const HEAD = ['Game', 'Date', 'Time', 'Player', 'Roll', 'Bloodbath', 'Deadly', 'Dice modifier', 'Injury modifier', 'Dice', 'Kept', 'Total', 'Chance of 7+ (%)', 'Luck'];
+const KINDS = { hit: 'To hit', injury: 'Injury' };
+
+const two = (n) => String(n).padStart(2, '0');
+export const day = (at) => { const d = new Date(at); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const hour = (at) => { const d = new Date(at); return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
+
+// Spreadsheets that write decimals with a comma expect semicolons between the columns.
+export const commaDecimals = (locale) => (1.5).toLocaleString(locale).includes(',');
+
+// `games` from the oldest to the newest.
+export function toCsv(games, comma = false) {
+  const number = (n) => (comma ? String(n).replace('.', ',') : String(n));
+  const rows = games.filter((g) => g.rolls.length).flatMap((game, i) => game.rolls.map((r) => [
+    i + 1, day(r.at), hour(r.at), r.player ?? 1, KINDS[r.kind] ?? '',
+    isBloodbath(r) ? 'yes' : 'no', r.deadly || r.base > NORMAL + 1 ? 'yes' : 'no',
+    r.mod, r.injury ?? 0, r.dice.join(' '), r.kept.map((k) => r.dice[k]).join(' '), r.total,
+    number(Math.round(chance(r) * 1000) / 10), judge(r)]));
+  return `${[HEAD, ...rows].map((row) => row.join(comma ? ';' : ',')).join('\r\n')}\r\n`;
+}
+
+// On a phone the share sheet offers to save the file or send it; elsewhere it is a plain download.
+export async function saveFile(name, text) {
+  const file = new File(['\ufeff', text], name, { type: 'text/csv' }); // the mark tells Excel it is UTF-8
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return; // closed without choosing
+    }
+  }
+  const url = URL.createObjectURL(file);
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

@@ -1,7 +1,5 @@
 // Games and their rolls, saved on this device. The newest game is last.
 
-import { average } from './dice.js';
-
 const KEY = 'trench-dice';
 
 const isGame = (g) => g && typeof g.startedAt === 'number' && Array.isArray(g.rolls);
@@ -69,8 +67,5 @@ export function createLog(storage, now = Date.now) {
   };
 }
 
-// How far totals landed from the average expected for each roll's own dice.
-export function drift(rolls) {
-  if (!rolls.length) return 0;
-  return rolls.reduce((sum, r) => sum + r.total - (r.injury ?? 0) - average(r.base, r.mod), 0) / rolls.length;
-}
+// Rolls made before a second player joined belong to the first one.
+export const rollsOf = (rolls, player) => rolls.filter((r) => (r.player ?? 1) === player);

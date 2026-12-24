@@ -98,9 +98,11 @@ export function createChart(svg, frame) {
     show,
     // Picks the bar at this position on the screen; picking it again lets it go.
     pick(clientX) {
+      const { left, right } = svg.getBoundingClientRect();
+      const x = svg.closest('.flipped') ? right - clientX : clientX - left;
       const edges = frame();
       if (!goal || !edges) return;
-      const i = Math.floor((clientX - svg.getBoundingClientRect().left - edges.left) / ((edges.right - edges.left) / goal.chances.length));
+      const i = Math.floor((x - edges.left) / ((edges.right - edges.left) / goal.chances.length));
       const total = goal.chances[i]?.[0] ?? null;
       picked = total === picked ? null : total;
       draw();

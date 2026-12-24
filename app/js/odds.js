@@ -19,7 +19,7 @@ export function createOdds(box, onInjury) {
 
   // Drawn at the size it has on screen, so the lettering stays the same everywhere.
   const chart = createChart(svg, () => {
-    const { width, height } = svg.getBoundingClientRect();
+    const { clientWidth: width, clientHeight: height } = svg; // unlike the bounding box, right while the screen turns too
     return width && height ? { left: 34, right: width - 6, top: 14, floor: height - 26 } : null;
   });
   new ResizeObserver(chart.draw).observe(svg);

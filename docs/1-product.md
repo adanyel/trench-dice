@@ -15,10 +15,10 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Modes | Simple, the default, and `Advanced`, a switch in the menu. The choice is remembered and both share one log |
 | After the roll | Chosen in the menu (`Keep after roll`): either back to 2 dice and modifier 0, or everything stays as it was. The default is back to 0 |
 | Log | Keeps every roll of the game |
-| Who rolls | One person per phone: the log does not tell players apart |
+| Who rolls | One person, or two who share the phone with `2 players`, a switch in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right: log, odds, `Themes and dice`, `Advanced`, `Keep after roll` `Buy me a coffee` (Ko-fi page) and `About` (credits) |
+| Menu | Top right: log, odds, `Themes and dice`, `Advanced`, `2 players`, `Keep after roll`, `Dice effects`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Five illustrated themes and one in solid colours chosen by the player; ten kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -61,7 +61,7 @@ In the simple mode this is the only place where the app uses the thresholds of t
 
 ## Advanced mode
 
-The chart of the odds is the background, always visible, and follows every tap. There is no illustrated scene.
+The chart of the odds is the background, always visible, and follows every tap. Behind the dice the trench and the ruins are almost lost in the smoke.
 
 - `To hit` and `Injury` at the top left pick the roll. One roll at a time, and each keeps its own modifiers while the other is on screen.
 - `Injury` has `Injury modifier` (-3 to +3) and `Enemy armour` (0 to -3). Here they change the **total of the roll**, not only the chart, together never below -3.
@@ -73,16 +73,59 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
 - The theme does not apply, the chosen dice do: they tint the background and `Roll`.
 
+## Two players
+
+`2 players` in the menu adds a round button with two arrows, to the right of `Roll`.
+
+- A tap turns the whole screen upside down for the player opposite, menus and log included, and changes its colour. A Bloodbath is red for both.
+- Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. Theme and background are shared.
+- Every roll is saved with its player. Rolls made before the switch was on belong to player 1.
+- After each turn the modifiers start from 0, even with `Keep after roll`, and the last roll of that player is back on screen. In the advanced mode the dice are blank and `To hit` is selected.
+- The app always reopens on player 1.
+
+## Luck
+
+The question after a game is which likely rolls failed, so luck is counted in rolls, not in points.
+
+- A roll does well with a total of **7 or more**, modifiers included: a hit, or at least `Down` for an injury. One rule for both modes and both kinds of roll.
+- **Unlucky**: under 7, when 7 or more had at least 2 chances in 3. With 2 dice that means a miss with +1D or better.
+- **Lucky**: 7 or more, when it had at most 1 chance in 3. With 2 dice that means making it with -1D or worse.
+- Every other roll went as it could be expected, and does not count.
+
+The count, such as `3 unlucky, 1 lucky`, is always at the top of the screen, between the button on the left and the menu, and covers the whole game. With two players it is about the one holding the phone. It changes when the dice have stopped, and a tap opens the log.
+
+The app cannot know which rolls mattered most: it only knows which ones went against the odds. The chances are in [Dice](2-dice.md#luck).
+
+## Effects
+
+The dice give something off, a little while they lie still and more when they land. Nothing covers the pips and nothing hints at the result before the dice stop.
+
+| Dice | At rest | Landing |
+|---|---|---|
+| Bloodbath and Demon | Blood runs down the faces and drips from the lower edge | Drops fly |
+| Gunmetal, Brass | A band of light, now and then a glint | Sparks |
+| Obsidian | A band of light, dark smoke | Dark smoke |
+| Marble | A band of light, now and then a glint | White dust |
+| Lapis | A band of light, golden glints | Glints |
+| Plague | Green vapour and bubbles | Green cloud |
+| Embers | They glow and fade, with smoke and sparks | Sparks and smoke |
+| Bone | A faint band of light | Dust |
+| Plain | A faint band of light | Nothing |
+
+With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Dice effects` in the menu, on at first and remembered, switches all of this off: the dice still tumble, and the background still moves. With reduced motion on the phone there are no effects.
+
 ## Log
 
 The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
 - Each row has the time, the modifier, every die (discarded ones faded) and the total. The latest is at the top.
-- At the top: the number of rolls and the average gap from the expected total, for example `23 rolls` and `+0.4 per roll vs average`. The comparison allows for the modifier of each roll; the calculation is in [Dice](2-dice.md#average-gap).
+- At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with its chance.
+- With two players there is one summary for each, side by side. Each roll says `P1` or `P2`.
 - Rolls made in the advanced mode also say `To hit` or `Injury`.
 - The log survives closing the app and restarting the phone.
 - `New game` asks for confirmation and starts a new game. Earlier games can still be read, with the date and time they started.
 - A game is deleted only with an explicit command and a confirmation. Single rolls cannot be edited.
+- `Download CSV`, after the games, saves every roll of every game for a spreadsheet: game, date, time, player, kind of roll, modifiers, dice, total, chance of 7+ and whether it was unlucky or lucky. On a phone it opens the share sheet, to save the file or send it.
 
 ## Out of scope
 

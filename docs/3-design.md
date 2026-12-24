@@ -36,7 +36,9 @@ The player picks the background and the `Roll` button, from seven ready colours 
 - The bars go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
 - Colour is meaning, the same with any dice: red for a critical success or Out of Action, amber for a success or Down, dull earth for a failure or Minor Hit, darker still for No Effect. The name of the result takes the same colour. Names and thresholds are always written, so colour is never the only sign.
 - Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `To hit`, `7+` includes the critical successes, which are the last piece of the strip.
-- The chosen dice tint the background, the glow and `Roll`; a Bloodbath turns the screen red.
+- Iron and soot, not glass: square iron buttons at the top, and `Bloodbath` and `Deadly` as plates framed like `Roll`, dark when off and red when on. Barbed wire parts the odds from the controls.
+- The trench and the ruins stand behind the dice, dark and nearly grey, and fade out before the bars.
+- The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
 - The bar of the last total is almost white and glows. In the strip the other results fade.
 - Dice waiting to be thrown are blank and faded: pips would look like a result.
 - On phones shorter than 600 px, and on their side, dice, total and chart all shrink together.
@@ -86,11 +88,16 @@ Both ship with the project along with their licence. Reading the digits from a m
 - `−` and `+` are 62 px, `Roll` is 212 × 61 px, within reach of the thumb. On short phones the heights drop to 56 and 52 px.
 - `Roll` sits below the counter, not beside it: a clumsy tap on `+` must not roll.
 - With the Bloodbath on, four things change together: a filled switch that reads `on`, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`.
+- The bar, the panels and the lists are smoked glass: dark, blurred, with a thin brass edge (`glass.css`). The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.
 - The dice stay in the order they were rolled.
 - With the phone on its side, the result is on the left and the controls on the right.
+
+- With two players, the button that turns the screen is to the right of `Roll`, 54 px, away from `+`. A tap by mistake costs nothing: another tap brings everything back.
+- The turn takes 0.4 seconds, so it is clear that the same page went to the other side. It is instant with reduced motion.
+- The second player gets another light on the scene and another `Roll`, never another meaning: red, amber and brown say the same in the chart, and a Bloodbath is always red.
 
 ### First launch
 
@@ -102,8 +109,8 @@ Two still dice and the line `Set your dice, then roll`. No total.
 ┌───────────────────────────┐
 │ Close            New game │
 │                           │
-│ 23 rolls                  │
-│ +0.4 per roll vs average  │
+│ 3 unlucky, 1 lucky        │
+│ in 23 rolls               │
 │                           │
 │ 21:14   −1D   5 (5) 1   6 │
 │ 21:12    0    4 3       7 │

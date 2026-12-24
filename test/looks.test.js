@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COLOURS, hue, ink } from '../app/js/looks.js';
+import { COLOURS, DICE, hue, ink, secondDice, secondLight } from '../app/js/looks.js';
 
 const light = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -27,4 +27,19 @@ test('hue and saturation', () => {
   assert.deepEqual(hue('#0000ff'), [240, 1]);
   assert.deepEqual(hue('#00ff00'), [120, 1]);
   assert.deepEqual(hue('#808080'), [0, 0]);
+});
+
+test('the second player starts with other dice and keeps their own once chosen', () => {
+  assert.equal(secondDice({ skin: 'bone' }, { skin: null }).skin, 'lapis');
+  assert.equal(secondDice({ skin: 'lapis' }, { skin: null }).skin, 'brass');
+  assert.equal(secondDice({ skin: 'lapis' }, { skin: 'ember' }).skin, 'ember');
+});
+
+test('two players never get the same light, whatever dice they pick', () => {
+  const dice = '#a3191a';
+  for (const { id: a } of DICE) for (const { id: b } of DICE) {
+    const first = DICE.find((d) => d.id === a), colour = first.strength ? first.tint ?? dice : null;
+    const light = secondLight({ skin: a, dice }, { skin: b, dice });
+    assert.notEqual(light?.colour ?? null, colour, `${a} and ${b}`);
+  }
 });

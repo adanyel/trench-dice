@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLog, drift } from '../app/js/log.js';
+import { createLog, rollsOf } from '../app/js/log.js';
 
 const memory = (initial = {}) => {
   const data = new Map(Object.entries(initial));
@@ -58,9 +58,8 @@ test('a full or blocked storage does not stop the rolls', () => {
   assert.equal(log.current.rolls.length, 1);
 });
 
-test('drift compares each roll with its own average', () => {
-  assert.equal(drift([]), 0);
-  assert.equal(drift([seven]), 0);
-  assert.ok(Math.abs(drift([{ base: 2, mod: -1, total: 7 }]) - 1.458) < 0.001);
-  assert.equal(drift([{ base: 3, mod: 0, injury: -2, total: 8.5 }]), 0);
+test('rolls without a player belong to the first one', () => {
+  const rolls = [seven, { ...seven, player: 1 }, { ...seven, player: 2 }];
+  assert.equal(rollsOf(rolls, 1).length, 2);
+  assert.equal(rollsOf(rolls, 2).length, 1);
 });

@@ -3,6 +3,7 @@
 
 import { createChart } from './chart.js';
 import { INJURY, MAX_MOD, percent } from './dice.js';
+import { place } from './place.js';
 import { forecast, netInjury, outcome, shares, summary } from './rules.js';
 import { flat, isBloodbath, minus } from './words.js';
 
@@ -20,10 +21,10 @@ export function createAdvanced(onChange) {
 
   // Fills the whole screen, but the bars stand on the line of figures under them.
   const chart = createChart($('backdrop'), () => {
-    const screen = $('screen').getBoundingClientRect(), stats = $('shares').getBoundingClientRect();
+    const screen = place($('screen')), stats = place($('shares'));
     if (!stats.width) return null;
-    const top = $('result').getBoundingClientRect().bottom - screen.top + 8;
-    return { left: stats.left - screen.left + 16, right: stats.right - screen.left + 8, top, floor: Math.max(top + 20, stats.top - screen.top - 28), deep: screen.height };
+    const top = place($('result')).bottom + 8;
+    return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
   const watch = new ResizeObserver(chart.draw);
   for (const id of ['screen', 'shares', 'result']) watch.observe($(id));
@@ -105,6 +106,13 @@ export function createAdvanced(onChange) {
     land(result) {
       total = result.total;
       show();
+    },
+    // Back to the start, for the other player.
+    reset() {
+      sets.hit = fresh();
+      sets.injury = fresh();
+      kind = 'hit';
+      this.clear();
     },
     clear() {
       thrown = total = null;

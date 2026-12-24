@@ -1,5 +1,7 @@
 // Drawing and throwing the dice on screen.
 
+import { place } from './place.js';
+
 const PIPS = {
   1: [[50, 50]],
   2: [[28, 28], [72, 72]],
@@ -43,7 +45,7 @@ export async function throwOnto(box, values, { solid, onImpact }) {
   }
 
   drawDice(box, values, true);
-  const drop = box.getBoundingClientRect().bottom + 40;
+  const drop = place(box).bottom + 40;
   const spin = () => (Math.random() < 0.5 ? -1 : 1) * 360 * (1 + Math.floor(Math.random() * 2));
   [...box.children].forEach((die, i) => {
     const [x, y] = TURN[values[i]];

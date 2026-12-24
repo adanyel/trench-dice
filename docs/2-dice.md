@@ -73,11 +73,19 @@ Worked out by counting every possible combination.
 
 The `Odds` chart uses the same count (`odds` in `dice.js`): the probabilities are exact, neither simulated nor approximated with a Gaussian. Thresholds: 7+ and 12+ on page 13, 9+ on page 22. Percentages are rounded, but 0% and 100% appear only when the result is impossible or certain.
 
-## Average gap
+## Luck
 
-For each roll: the total, without the injury modifier, minus the average expected for that `base` and `mod`. The gap of the game is the average of these differences.
+For each roll `luck.js` works out the chance of a total of 7 or more with its own `base`, `mod` and `injury`, then compares it with what happened. See [Product](1-product.md#luck) for the rule.
 
-A positive gap means higher totals than expected. All the rolls belong to the same person, so it usually points to lucky dice.
+| Mod | Chance of 7+ (2D) | Missed | Made |
+|---|---|---|---|
+| -2D | 17% | - | Lucky |
+| -1D | 32% | - | Lucky |
+| 0 | 58% | - | - |
+| +1D | 81% | Unlucky | - |
+| +2D | 91% | Unlucky | - |
+
+In a Bloodbath 7 or more comes up 91% of the time with 3 dice, so a miss is always unlucky unless there are penalties.
 
 ## Required tests
 

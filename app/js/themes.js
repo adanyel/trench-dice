@@ -2,6 +2,7 @@
 
 import { createFire } from './fire.js';
 import { currentLook, currentTint } from './looks.js';
+import { place } from './place.js';
 import { fieldGun, gauge, noMansLand, stainedGlass } from './scenes.js';
 
 const KEY = 'trench-dice-theme';
@@ -29,11 +30,12 @@ let blood = false;
 let covered = false;
 
 const box = (node) => {
-  const r = node.getBoundingClientRect();
-  return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, top: r.top, bottom: r.bottom };
+  const r = place(node);
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, top: r.top, bottom: r.bottom };
 };
 
-function fit() {
+// Also needed after turning the screen, which swaps the margins at the top and bottom.
+export function fit() {
   if (!theme) return;
   const screen = box($('screen')), sky = box($('sky'));
   const m = { w: screen.w, h: screen.h, sky, halo: box($('halo')), total: box($('total')) };

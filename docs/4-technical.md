@@ -14,7 +14,11 @@ app/                      everything that gets published
   dice.css                dice surfaces and how they are picked
   advanced.css            look of the advanced mode
   js/dice.js              works out the roll, never touches the screen
+  js/effects.js           blood, smoke, sparks and glints
+  js/export.js            the log as a CSV file
   js/log.js               games and saving
+  js/luck.js              which rolls went against the odds
+  js/place.js             positions in the page, even when it is turned
   js/main.js              screens and controls
   js/throw.js             3D dice and the throw
   js/themes.js            current theme and fitting it to the screen
@@ -39,12 +43,22 @@ assets/trench.py          3D model of the trench, for Blender
 assets/pieces.py          models of buttons and dice, for Blender
 assets/pack-pieces.sh     prepares those images for the app
 assets/pack.sh            prepares the trench images for the app
-test/                     tests for dice, rules, log, looks, offline list and syntax
+test/                     tests for dice, rules, log, luck, export, looks, offline list and syntax
 .github/workflows/        publishing
 docs/                     these documents
 ```
 
 `dice.js` knows nothing about the screen: it can be tested on its own and would stay the same in a native app.
+
+## Effects
+
+`effects.js` draws on two transparent canvases, one over the dice and one over the button. It gets the position of the dice that count and their kind, and never knows the values. It draws every frame while the dice land, about 30 per second at rest, and stops when nothing moves, when a full-screen list is open or with reduced motion.
+
+No CSS `filter` on the faces or on the cube of a die: some browsers then flatten the cube and the die vanishes.
+
+## CSV
+
+Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma, as in Italy, the columns are separated by semicolons, or a spreadsheet would put everything in one column. The modifier is a plain number, because `+2D` would be read as a formula.
 
 ## Saving
 
@@ -54,7 +68,7 @@ docs/                     these documents
 {
   version: 1,
   games: [
-    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly? }] }
+    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly?, player? }] }
   ]
 }
 ```
@@ -62,7 +76,8 @@ docs/                     these documents
 - Every roll is saved before its animation.
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
 - Rolls of the simple mode have no `kind` and no `deadly`.
-- Mode, theme, dice with their colours and `Keep after roll` have entries of their own.
+- Rolls have a `player` only when `2 players` is on; without it they count as player 1.
+- Mode, number of players, theme, dice with their colours, `Keep after roll` and `Dice effects` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.
@@ -120,7 +135,8 @@ GitHub Pages publishes in a subfolder (`user.github.io/repository/`): every path
 
 - `display: standalone` and a 180 px `apple-touch-icon` for the icon and full screen.
 - The scene reaches 10 px past the screen to cover the edges when it shakes. `overflow: hidden` is needed on both `html` and `body`: otherwise the phone zooms the page out and a pale strip shows at the bottom. The page background (`--floor`) matches the bottom of the scene in any case.
-- Opened from the Home Screen, some versions of iOS give the page less height than the screen ([WebKit bug 313800](https://bugs.webkit.org/show_bug.cgi?id=313800)). `measureStrip` in `main.js` finds the difference and lowers the controls. Not yet confirmed on a real iPhone.
+- Opened from the Home Screen, some versions of iOS give the page less height than the screen ([WebKit bug 313800](https://bugs.webkit.org/show_bug.cgi?id=313800)). On an iPhone 13 with iOS 27.3 it is 797 of 844 points. The page can still draw down to the edge, but not with `position: fixed`, which is cut at the short height. There `main.js` adds the class `alone`, and `--tall: 100vh` in `style.css` gives the page and the full-screen lists the whole height. Measuring `innerHeight` at the start does not work: the page stayed short. Checked in the iOS Simulator.
+- For the second player `flipped` on the page turns `main` and the dialogs by 180 degrees. The margins for the notch and the home bar swap (`--above`, `--below`), and positions are read with `place`, because `getBoundingClientRect` gives those of the turned page.
 - `viewport-fit=cover` with the `safe-area-inset` margins for the notch and the bar at the bottom.
 - `touch-action: manipulation` on the buttons, to avoid zooming on a double tap.
 - No vibration: Safari on iPhone does not offer the vibration API to web pages.

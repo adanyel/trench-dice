@@ -1,4 +1,5 @@
-/* The advanced mode: the chart of the odds is the background. The chosen dice tint the screen, the glow and Roll. */
+/* The advanced mode: the odds are drawn over the dark, with the ruins lost in the smoke behind the dice. Iron and soot, no glass.
+   The chosen dice tint the smoke, the glow and Roll. */
 
 [data-theme="advanced"] {
   --floor: #0e0a09;
@@ -10,8 +11,21 @@
   --none: #3d342e;
 }
 [data-theme="advanced"] .bloodbath { --glow: #d0301a; --best: #ff4326; --tone: #f0b055; --miss: #7a4a40; --none: #4c2a24; }
-[data-theme="advanced"] main { background: linear-gradient(color-mix(in oklab, var(--glow) 13%, #0e0a09), #0e0a09 78%); }
-[data-theme="advanced"] main.bloodbath { background: linear-gradient(#470a06, #160403 78%); }
+[data-theme="advanced"] main { background: radial-gradient(120% 55% at 50% 100%, color-mix(in srgb, var(--glow) 9%, transparent), transparent), linear-gradient(#14100e, #0a0807 60%, #060404); }
+[data-theme="advanced"] main.bloodbath { background: radial-gradient(130% 60% at 50% 0, #4a0905, transparent), linear-gradient(#1c0503, #0b0202); }
+/* Gone before it reaches the bars, which must stay easy to read. */
+[data-theme="advanced"] main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--dusk), var(--dusk)), url(photo/dusk.jpg) 50% 0 / cover;
+  background-blend-mode: color;
+  --dusk: color-mix(in srgb, var(--tint) 34%, #7a6f64); /* grey when the dice have no light of their own */
+  opacity: 0.62;
+  -webkit-mask: linear-gradient(#000 33%, rgb(0 0 0 / 0.4) 42%, transparent 52%);
+  mask: linear-gradient(#000 33%, rgb(0 0 0 / 0.4) 42%, transparent 52%);
+}
+[data-theme="advanced"] main.bloodbath::before { --dusk: #a3231a; opacity: 0.5; }
 [data-theme="advanced"] .scene { display: none; }
 
 #backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -30,7 +44,9 @@
 #backdrop .deep.rolled { opacity: 0.2; }
 #backdrop text.rolled { fill: #fff6e2; font-size: 17px; font-weight: 600; }
 
-[data-theme="advanced"] .bar .tabs { margin-left: 12px; }
+[data-theme="advanced"] .bar :is(.tabs, .burger) { border: 1px solid #453a31; border-radius: 8px; background: linear-gradient(#221d1a, #0f0c0b); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgb(255 235 205 / 0.1), 0 2px 5px #000; }
+[data-theme="advanced"] .bar .tabs button { border-radius: 6px; }
+[data-theme="advanced"] .bar .tabs button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#5b1712, #310a07); box-shadow: inset 0 1px 0 rgb(255 190 150 / 0.2); }
 /* The dice come first: they and the total take all the height the chart leaves. */
 [data-theme="advanced"] .result { flex: 1; justify-content: space-evenly; pointer-events: none; }
 [data-theme="advanced"] .tray { order: -1; }
@@ -40,7 +56,7 @@
 [data-theme="advanced"] .dice[data-size="small"] { --die: min(11cqh, 14cqw, 64px); gap: 10px; max-width: calc(5 * var(--die) + 42px); }
 [data-theme="advanced"] .dice[data-size="tiny"] { --die: min(10cqh, 12.5cqw, 58px); gap: 8px; max-width: calc(6 * var(--die) + 42px); }
 [data-theme="advanced"] .dice::before { display: none; } /* it would darken the result under the dice */
-[data-theme="advanced"] .idle .die { opacity: 0.55; }
+[data-theme="advanced"] .idle .dice .die { filter: brightness(0.62) drop-shadow(0 7px 8px rgb(0 0 0 / 0.75)); }
 [data-theme="advanced"] .idle .face svg { visibility: hidden; } /* blank until thrown: pips would look like a result */
 [data-theme="advanced"] .die { filter: drop-shadow(0 7px 8px rgb(0 0 0 / 0.75)); }
 [data-theme="advanced"] .halo {
@@ -51,6 +67,7 @@
   column-gap: 18px;
   width: 100%;
   text-align: left;
+  text-shadow: 0 1px 4px #000, 0 0 14px #000;
 }
 [data-theme="advanced"] .total { grid-row: span 2; align-self: center; min-width: 0; font-size: clamp(3.5rem, 20cqh, 7.5rem); color: #f6e7c8; text-shadow: 0 0 34px color-mix(in srgb, var(--glow) 60%, transparent); }
 [data-theme="advanced"] .verdict { align-self: end; font-size: clamp(1.5rem, 5.5cqh, 2.125rem); font-weight: 600; line-height: 1.05; }
@@ -91,24 +108,35 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances dt b { display: block; font-weight: 400; color: var(--ash); }
 .chances .lit dt { color: #fff6e2; }
 
-[data-theme="advanced"] .ground { padding-top: 12px; }
+[data-theme="advanced"] .ground { padding-top: 6px; }
+.wire { display: block; width: calc(100% + 2 * var(--side)); height: 22px; margin: -6px calc(-1 * var(--side)) 4px; }
 [data-theme="advanced"] .next { display: none; }
 [data-theme="advanced"] .roll { margin-top: 10px; }
-.extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; max-width: 420px; width: 100%; margin: 0 auto 12px; }
+.extras { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
 .dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
 .dose span { grid-column: 1 / -1; font-weight: 600; line-height: 1.2; }
 .dose button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; }
 .dose button:disabled { opacity: 0.4; }
 .dose output { font-size: 1.5rem; font-weight: 600; }
-.extras .switch { min-height: 44px; padding: 0 52px 0 0; font-weight: 600; text-align: left; }
+/* Iron plates, framed like Roll: dark when off, enamelled red when on. */
+.extras .switch { z-index: 0; min-height: 48px; padding: 0; font-weight: 600; text-align: center; color: #b9aa91; }
+.extras .switch::after { display: none; }
+.extras .switch::before { z-index: -1; inset: 0; width: auto; height: auto; margin: 0; filter: grayscale(1) brightness(0.5); }
+.extras .switch::before, .extras .switch[aria-checked="true"]::before { border-radius: 0; background: url(pieces/roll.webp) center / 100% 100%; box-shadow: none; }
+.extras .switch[aria-checked="true"] { color: #f3e3c3; }
+.extras .switch[aria-checked="true"]::before { filter: brightness(0.95); }
+.extras .switch:active { transform: translateY(2px); }
 
 @media (max-height: 700px) {
   [data-theme="advanced"] .ground { padding-top: 8px; }
-  .extras { gap: 6px 18px; margin-bottom: 6px; }
+  .extras { gap: 4px 16px; margin-bottom: 2px; }
+  .extras .switch { min-height: 44px; }
+  .wire { height: 16px; margin-block: -6px 0; }
   [data-theme="advanced"] .roll { margin-top: 4px; }
 }
 /* The smallest phones, and any phone on its side */
 @media (max-height: 600px) {
+  .wire { display: none; }
   .chances dt b { display: none; }
   .shares { height: 9px; }
   [data-theme="advanced"] .dice[data-size="small"], [data-theme="advanced"] .dice[data-size="tiny"] { --die: 8.4cqh; gap: 4px; }
@@ -119,5 +147,6 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .result:not(.idle) ~ .shares { --chart: 44px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .chances { padding-bottom: calc(env(safe-area-inset-bottom) + 10px); }
+  .wire { display: none; }
+  .chances { padding-bottom: calc(var(--below) + 10px); }
 }
