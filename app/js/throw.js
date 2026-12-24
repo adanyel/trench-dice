@@ -15,7 +15,7 @@ const TURN = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [
 const FALL_MS = 760;
 const STAGGER_MS = 28;
 const FLICKER_MS = 420;
-const LOOK_MS = 450, SLIDE_MS = 520;
+const LOOK_MS = 160, SLIDE_MS = 230;
 
 const pips = (value) => `<svg viewBox="0 0 100 100">${PIPS[value].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5"/>`).join('')}</svg>`;
 const STRIKE = '<svg class="strike" viewBox="0 0 100 100"><path d="M12 88 88 12"/></svg>';

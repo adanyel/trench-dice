@@ -61,7 +61,7 @@ In the simple mode this is the only place where the app uses the thresholds of t
 
 ## Advanced mode
 
-The chart of the odds is the background, always visible, and follows every tap. Behind the dice a fire burns low.
+The chart of the odds is the background, always visible, and follows every tap. Behind everything a dark fire burns low at the bottom of the screen; it can be put out in `Fire, dice and lettering`.
 
 - `Action` and `Injury` at the top left pick the roll. One roll at a time, and each keeps its own modifiers while the other is on screen.
 - `Injury` has `Injury modifier` (-3 to +3) and `Enemy armour` (0 to -3). Here they change the **total of the roll**, not only the chart, together never below -3.

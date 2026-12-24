@@ -7,7 +7,7 @@ import { createLog, rollsOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, setLook, setSecond, startLook } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { chance, count, judge, luck, rarity } from './luck.js';
-import { THEMES, coverScene, currentTheme, fit, impact, refreshLook, setAdvanced, setHeat, setMood, setTheme, startThemes } from './themes.js';
+import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, setAdvanced, setFire, setHeat, setMood, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
@@ -464,6 +464,9 @@ function showLively() {
   document.documentElement.classList.toggle('still', !lively);
   effects.allow(lively);
 }
+const showFire = () => $('fire').setAttribute('aria-checked', fireBurns());
+$('fire').onclick = () => { setFire(!fireBurns()); showFire(); };
+
 $('lively').onclick = () => {
   lively = !lively;
   showLively();
@@ -630,6 +633,7 @@ $('warning').hidden = log.saved;
 startLetters();
 startLook();
 startThemes(advanced);
+showFire();
 $('advanced').setAttribute('aria-checked', advanced);
 showView();
 passTo(1);

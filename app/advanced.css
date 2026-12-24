@@ -192,8 +192,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 
 /* Iron frames, the same as Roll's, for the switches, the two rolls and the menu. 36 px to the eye and 44 to the finger. */
 [data-theme="advanced"] .extras .switch { width: 122px; font-size: 1.0625rem; }
-[data-theme="advanced"] .extras #frenzy { justify-self: end; margin-right: 4px; }
-[data-theme="advanced"] .extras #lethal { justify-self: start; margin-left: 4px; }
+[data-theme="advanced"] .extras #frenzy, [data-theme="advanced"] .extras #lethal { justify-self: center; }
 [data-theme="advanced"] .bar :is(.tabs, .burger) { position: relative; isolation: isolate; border: 0; border-radius: 0; background: none; box-shadow: none; }
 [data-theme="advanced"] .bar .tabs { height: 48px; padding: 5px 6px; }
 [data-theme="advanced"] .bar .tabs button { position: relative; min-height: 38px; padding: 0 13px; border-radius: 6px; }

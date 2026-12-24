@@ -39,7 +39,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 - In the `Dice` view the bars are at 20% opacity or less, without a scale, and fill all the height behind the dice: shape and colour can be read, but nothing competes with the dice. The bar that came up is only a little lighter, because the total is written over it.
 - Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `Action`, `7+` includes the critical successes, which are the last piece of the strip.
 - Iron and soot, not glass: the worn iron frame of `Roll` also goes around the two kinds of roll, the menu, `Bloodbath` and `Deadly`, which are 122 px wide, soot when off, red enamel and steel when on: 36 px to the eye, 44 to the finger. The two modifiers have round knobs like the dice counter, 44 px instead of 54. Barbed wire parts the odds from the controls.
-- A low fire burns behind the dice, redder and dimmer than in Hellfire, and goes out before the bars and the percentages. An explosion when the dice land, without shaking the chart.
+
 - The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
 - `Deadly` is cold where the Bloodbath is hot: ash light, dice of black iron with a pale edge, `Roll` in steel. Never red, or the two would be confused.
 - The bar of the last total is almost white and glows. In the strip the other results fade.
@@ -105,7 +105,7 @@ They all ship with the project along with their licences. Reading the digits fro
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.
-- The dice land in the order they were rolled. Half a second later they slide into line from the highest to the lowest, the discarded ones behind the others.
+- The dice land in the order they were rolled. A moment later they slide into line from the highest to the lowest, the discarded ones behind the others.
 - With the phone on its side, the result is on the left and the controls on the right.
 
 - With two players, the button that turns the screen is to the right of `Roll`, 54 px, away from `+`. A tap by mistake costs nothing: another tap brings everything back.

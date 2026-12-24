@@ -401,6 +401,7 @@ details[open] { padding-bottom: 20px; }
 
 .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 14px; }
 .pages > .choices { margin-top: 24px; }
+.pages > .switch { max-width: 520px; margin: 10px auto 0; text-align: left; font-size: 1.1875rem; font-weight: 600; }
 .choice { font-size: 1.0625rem; font-weight: 600; line-height: 1.2; vertical-align: top; align-self: start; }
 .choice .preview {
   display: block;

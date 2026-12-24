@@ -5,7 +5,7 @@ import { currentLook, currentTint } from './looks.js';
 import { place } from './place.js';
 import { fieldGun, gauge, noMansLand, stainedGlass } from './scenes.js';
 
-const KEY = 'trench-dice-theme';
+const KEY = 'trench-dice-theme', FIRE_KEY = 'trench-dice-fire';
 
 export const THEMES = [
   { id: 'front', name: 'Front Line', colour: '#0d0808', animated: true, photos: ['photo/light.jpg', 'photo/shape.jpg'] },
@@ -17,7 +17,7 @@ export const THEMES = [
   { id: 'plain', name: 'Plain Colours' }, // its colours are picked by the player: see looks.js
 ];
 
-// The advanced mode has a look of its own, which is not in the list: the chart stands over a dimmed fire.
+// The advanced mode has a look of its own, which is not in the list: the chart stands over a dimmed fire, which can be put out.
 const ADVANCED = { id: 'advanced', colour: '#0e0a09', bare: true };
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +29,7 @@ let fire = null;
 let heat = 0;
 let mood = null; // 'blood', 'deadly' or null
 let covered = false;
+let burning = true; // the fire behind the advanced mode, which can be put out
 
 const box = (node) => {
   const r = place(node);
@@ -43,10 +44,9 @@ export function fit() {
   const sideways = sky.w < screen.w - 1;
   m.horizon = sideways ? sky.h * 0.92 : box($('ground')).top;
   if (theme === ADVANCED) {
-    // The flames burn behind the dice, clear of the bars and the percentages.
-    const large = document.documentElement.classList.contains('dice-first');
-    fire?.shade(0.62, large ? 0.45 : 0.31, large ? 0.55 : 0.4);
-    fire?.layout(m.w, m.h, m.h * (large ? 0.45 : 0.31), sky.x, sky.w);
+    // Only a backdrop: the flames rise from the bottom of the screen, behind everything, and the smoke is almost black.
+    fire?.shade(0.34);
+    fire?.layout(m.w, m.h, m.h, m.w / 2, m.w);
   } else if (theme.draw) $('scene').innerHTML = theme.draw(m);
   else fire?.layout(m.w, m.h, m.halo.bottom + (box($('dice')).top - m.halo.bottom) * 0.72, sky.x, sky.w);
 }
@@ -79,18 +79,30 @@ export function setTheme(id) {
   wear(chosen);
 }
 
+export const fireBurns = () => burning;
+
+export function setFire(on) {
+  burning = on;
+  try { localStorage.setItem(FIRE_KEY, on ? 'on' : 'off'); } catch { /* the choice lasts until closing */ }
+  if (theme === ADVANCED) dressScene();
+}
+
 export const setAdvanced = (on) => wear(on ? ADVANCED : chosen);
 
 function wear(next) {
   if (next === theme) return;
   theme = next;
+  dressScene();
+}
+
+function dressScene() {
   fire?.destroy();
   fire = null;
   document.documentElement.dataset.theme = theme.id;
   document.documentElement.toggleAttribute('data-animated', !!theme.animated);
   $('scene').replaceChildren();
   $('gauge').innerHTML = theme.id === 'gun' ? gauge() : '';
-  if (theme.animated || theme.bare) {
+  if (theme.animated || (theme === ADVANCED && burning)) {
     const canvas = document.createElement('canvas');
     $('scene').append(canvas);
     fire = createFire(canvas, theme); // without WebGL the plain backdrop in the styles remains
@@ -103,7 +115,10 @@ function wear(next) {
 
 export function startThemes(advanced) {
   let saved = null;
-  try { saved = localStorage.getItem(KEY); } catch { /* use the first theme */ }
+  try {
+    saved = localStorage.getItem(KEY);
+    burning = localStorage.getItem(FIRE_KEY) !== 'off';
+  } catch { /* use the first theme */ }
   chosen = THEMES.find((t) => t.id === saved) ?? THEMES[0];
   setAdvanced(advanced);
   new ResizeObserver(fit).observe($('screen'));

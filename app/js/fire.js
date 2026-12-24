@@ -7,7 +7,6 @@ const FRAGMENT = `
 precision highp float;
 uniform vec2 size;
 uniform float time, burn, rise, horizon, middle, heat, blast, tinge, dim;
-uniform vec2 veil; // where the dimmed fire starts to fade and where it is gone
 uniform vec3 tint;
 uniform sampler2D trench, ruins;
 uniform vec4 frame; // where the photograph sits on the screen: left, top, width, height
@@ -156,9 +155,7 @@ void main() {
   col *= 1. - .5 * pow(abs(p.x - .5) * 2., 2.6);
   col = 1. - exp(-col * 1.25);
   col += (hash(gl_FragCoord.xy + fract(time)) - .5) * .035;
-  // Under a chart: dimmer, and gone where the bars stand.
   if (dim < 1.) col = pow(col, vec3(1.3)) * dim;
-  col = mix(col, vec3(.035, .026, .022), smoothstep(veil.x, veil.y, p.y));
   gl_FragColor = vec4(col, 1.);
 }`;
 
@@ -423,7 +420,7 @@ export function createFire(canvas, { photos, bare }) {
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
 
   const uniform = {};
-  for (const name of ['size', 'time', 'burn', 'rise', 'horizon', 'middle', 'heat', 'blast', 'tinge', 'tint', 'trench', 'ruins', 'frame', 'dim', 'veil']) {
+  for (const name of ['size', 'time', 'burn', 'rise', 'horizon', 'middle', 'heat', 'blast', 'tinge', 'tint', 'trench', 'ruins', 'frame', 'dim']) {
     uniform[name] = gl.getUniformLocation(program, name);
   }
   const textures = [gl.createTexture(), gl.createTexture()];
@@ -450,7 +447,7 @@ export function createFire(canvas, { photos, bare }) {
   let w = 0, h = 0, horizon = 0.4, middle = 0.5;
   let quality = photos || bare ? 1.75 : 1.25, slow = 0;
   let place = [0, 0, 1, 1];
-  let dim = 1, veil = [2, 3];
+  let dim = 1;
   let time = 20, burn = 20, rise = 0;
   let heat = 0, heatGoal = 0, blast = 0, tinge = 0, tingeGoal = 0;
   let tint = [1, 1, 1], tintGoal = tint;
@@ -475,7 +472,6 @@ export function createFire(canvas, { photos, bare }) {
     gl.uniform3f(uniform.tint, ...tint);
     gl.uniform4f(uniform.frame, ...place);
     gl.uniform1f(uniform.dim, dim);
-    gl.uniform2f(uniform.veil, ...veil);
     gl.uniform1i(uniform.trench, 0);
     gl.uniform1i(uniform.ruins, 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -503,8 +499,8 @@ export function createFire(canvas, { photos, bare }) {
   };
 
   return {
-    // How much of the light is left, and between which heights of the screen (0 to 1) even that goes out.
-    shade(light, from, to) { dim = light; veil = [from, to]; },
+    // How much of the light is left when the fire is only a backdrop.
+    shade(light) { dim = light; },
     layout(width, height, horizonY, centreX, room) {
       if (!width || !height) return;
       w = width; h = height; horizon = horizonY / height; middle = centreX / width;
