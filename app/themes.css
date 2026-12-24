@@ -27,6 +27,7 @@
 }
 :is([data-animated], [data-theme="advanced"]) .scene::after { display: none; } /* tinted in fire.js instead */
 .bloodbath .scene::after { background: radial-gradient(circle at 50% 40%, #e0301c, #8c0a06); mix-blend-mode: multiply; opacity: 0.9; }
+.deadly .scene::after { background: #9fb0ae; opacity: 0.9; }
 .bloodbath .roll { --turn: 0deg; --vivid: 1; background-image: url(pieces/blood.webp); font: 600 2rem/1 var(--title); text-shadow: 0 0 3px #000, 0 0 8px #000, 0 2px 2px #000; }
 .bloodbath .roll::after {
   content: "";
@@ -65,6 +66,7 @@
   opacity: 0.45;
 }
 [data-animated] .bloodbath { --glow: #e02a10; }
+[data-animated] .deadly { --glow: #9fb0ae; }
 [data-animated] main:not(.rolling) .total:not(:empty) { animation: ignite 600ms ease-out; }
 [data-animated] main:not(.rolling) .total:not(:empty)::before { animation: glow 900ms ease-out; }
 @keyframes ignite {
@@ -129,7 +131,7 @@
 [data-theme="glass"] .dice .face { border-radius: 0; border: 3px solid #0d0b10; }
 [data-theme="glass"] .dice:not([data-skin], .bloody) .face { background: radial-gradient(#f3d58c, #c9953f); box-shadow: 0 0 16px rgb(240 180 90 / 0.55); }
 [data-theme="glass"] .dice:not([data-skin], .bloody) .out .face { background: #1a1c33; box-shadow: none; }
-[data-theme="glass"] .dice:not([data-skin], .bloody) .out svg { fill: #9aa0c8; stroke: #9aa0c8; }
+[data-theme="glass"] .dice:not([data-skin], .bloody) .out svg { fill: #9aa0c8; stroke: #9aa0c8; color: #9aa0c8; }
 [data-theme="glass"] .dice .out .face svg { stroke: none; }
 [data-theme="glass"] .rolling .petal { animation: flick 160ms infinite alternate; }
 [data-theme="glass"] .rolling .petal:nth-child(odd) { animation-delay: -80ms; }
@@ -181,8 +183,9 @@
 
 [data-theme="plain"] { --floor: var(--screen-colour); --sheet: #131113; }
 [data-theme="plain"] main { background: var(--screen-colour); color: var(--screen-ink); transition: background 250ms, rotate 420ms cubic-bezier(0.3, 0.7, 0.2, 1); }
-[data-theme="plain"].flipped main:not(.bloodbath) { background: color-mix(in oklab, var(--screen-colour) 80%, var(--glow)); }
+[data-theme="plain"].flipped main:not(.bloodbath, .deadly) { background: color-mix(in oklab, var(--screen-colour) 80%, var(--glow)); }
 [data-theme="plain"] main.bloodbath { background: #6d0c08; color: #ffe9cc; }
+[data-theme="plain"] main.deadly { background: #2c3436; color: #eef0e6; }
 [data-theme="plain"] .scene { display: none; }
 [data-theme="plain"] .luck, [data-theme="plain"] .bar .plain, [data-theme="plain"] .burger svg { text-shadow: none; filter: none; }
 [data-theme="plain"] .zero svg { stroke: currentColor; opacity: 0.7; }
@@ -194,6 +197,11 @@
 [data-theme="plain"] .roll { border-radius: 31px; color: var(--button-ink); background: var(--button-colour); }
 [data-theme="plain"] .bloodbath .roll { color: #fff0d8; background: #d3240f; }
 [data-theme="plain"] .bloodbath .roll::after { border-radius: 31px; inset: 0; }
+[data-theme="plain"] .deadly .roll { color: #101414; background: #9fb0ae; filter: none; text-shadow: none; }
+[data-theme="plain"] .bar .tabs button { padding: 0 12px; color: inherit; }
+@media (max-width: 389px) { [data-theme="plain"] .bar .tabs button { padding: 0 9px; } }
+[data-theme="plain"] .bar .tabs button[aria-pressed="true"] { color: #fff0d8; background: #d3240f; box-shadow: none; }
+[data-theme="plain"] .bar .tabs #deadly[aria-pressed="true"] { color: #101414; background: #9fb0ae; }
 [data-theme="plain"] .stepper button:active, [data-theme="plain"] .roll:active { filter: brightness(0.75); }
 
 /* In landscape the controls get their own panel. */

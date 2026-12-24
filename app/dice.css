@@ -105,6 +105,7 @@
 
 .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 18px 8px; }
 .pages > .skins { margin-top: 18px; }
+:is(#pips, #sixes) { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); } /* longer names */
 .skin { font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
 .sample { --die: 52px; position: relative; width: 52px; height: 52px; margin: 0 auto 8px; border-radius: 15%; }
 .skin[aria-pressed="true"] .sample { outline: 3px solid var(--bone); outline-offset: 4px; }

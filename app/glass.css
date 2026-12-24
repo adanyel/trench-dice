@@ -15,7 +15,6 @@ main.bloodbath { --edge: rgb(255 110 80 / 0.4); }
 .bar .plain { min-height: 48px; border-radius: 24px; }
 .bar .burger { width: 48px; padding: 0; }
 .burger svg { width: 22px; }
-.bar .blood { margin: 0; padding: 0 18px; }
 .bar .tabs { margin: 0; border-radius: 24px; }
 .bar .tabs button { min-height: 46px; border-radius: 23px; }
 .luck span { color: var(--quiet); }
@@ -26,9 +25,7 @@ main.bloodbath { --edge: rgb(255 110 80 / 0.4); }
   backdrop-filter: var(--haze);
   box-shadow: var(--rim), 0 10px 30px rgb(0 0 0 / 0.5);
 }
-.bar .blood[aria-pressed="true"] { background: linear-gradient(rgb(190 30 18 / 0.78), rgb(110 12 8 / 0.78)); }
-[data-theme="plain"] .bar .plain { border-color: transparent; background: color-mix(in srgb, currentColor 14%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-[data-theme="plain"] .bar .blood[aria-pressed="true"] { background: #d3240f; }
+[data-theme="plain"] .bar :is(.plain, .tabs) { border-color: transparent; background: color-mix(in srgb, currentColor 14%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 [data-theme="plain"] .luck span { color: inherit; opacity: 0.85; }
 
 /* Menu */
@@ -61,7 +58,6 @@ dialog.log { background: linear-gradient(rgb(20 11 8 / 0.42), rgb(12 7 5 / 0.66)
 .confirm button { border-radius: 26px; }
 
 @media (max-width: 359px) {
-  .bar .blood { padding: 0 11px; font-size: 1.3rem; }
   .bar .tabs button { padding: 0 11px; }
   .bar .burger { width: 44px; }
 }

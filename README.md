@@ -2,7 +2,7 @@
 
 A minimalist dice roller for the tabletop, made as a web app for iPhone: it rolls 2D6 or a Bloodbath, adds +1D or -1D and keeps a log of the game that shows the rolls that went against the odds. Two players can share the phone: a button turns the screen around. In the simple mode reading the results is up to the player; the advanced mode rolls for actions and for injury with the odds as its background, and names the result.
 
-**Status:** versions 1 to 7 are live at <https://adanyel.github.io/trench-dice/>.
+**Status:** versions 1 to 8 are live at <https://adanyel.github.io/trench-dice/>.
 
 ## Credits
 

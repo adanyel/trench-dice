@@ -35,8 +35,8 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 
 ## Bloodbath
 
-1. Tap `Bloodbath` at the top: it is a switch, one tap on and one tap off. When on it reads `Bloodbath on`, the whole screen turns red, the 3 demonic dice appear ready and `Roll` becomes `Bloodbath`.
-2. If needed, turn on `Deadly weapon` or change `Injury modifier` in the panel.
+1. Tap `Bloodbath` at the top left: one tap on, one tap off. When on it is enamelled red, the whole screen turns red, the 3 demonic dice appear ready and `Roll` becomes `Bloodbath`.
+2. If the weapon is DEADLY, tap `Deadly` beside it. The two are separate, as in the rulebook: either one adds 3 dice together, both add 4. `Deadly` alone turns the screen cold and grey. `Injury modifier` is in the panel below them.
 3. Set +1D or -1D as usual and tap the `Bloodbath` button at the bottom.
 4. The screen stays red until the dice stop, then goes back to normal, unless `Keep after roll` is on. The dice of the result stay demonic.
 
@@ -77,9 +77,13 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Reading a roll
 
-- Dice are lined up from the highest to the lowest. They land in the order they were rolled, the one kept in the log, and then slide into place, so the odds don't change. With −1D the discarded ones, the highest, come first.
+- Dice stay in the order they were rolled. The ones that don't count go dark and are struck through; nothing is moved or hidden.
 - An unlucky or lucky roll says how rare it was, in both modes: `Unlucky 1 in 259` is the chance of a total that low or lower, `Lucky 1 in 36` of one that high or higher, with the same dice and modifiers. Other rolls say nothing.
 - A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
+
+## Symbols on the dice
+
+Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams, bones, crosses, bullet holes or coffins, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram or sigil. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 ## Lettering
 

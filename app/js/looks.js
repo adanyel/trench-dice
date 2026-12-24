@@ -1,5 +1,7 @@
 // What the player picks beyond the theme: the dice, and the colours of the plain theme.
 
+import { PIPS, SIXES } from './symbols.js';
+
 const KEY = 'trench-dice-look';
 
 // `tint` colours the whole scene, by `strength`, so it matches the dice.
@@ -22,9 +24,9 @@ export const COLOURS = {
   dice: { name: 'Dice colour', swatches: ['#e8dcc2', '#a3191a', '#c98f2b', '#4e7a35', '#2b5fae', '#7a3f9c', '#1c1b20'] },
 };
 
-const look = { skin: 'bone', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
+const look = { skin: 'bone', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
 // The dice of the second player, who shares everything else. Until they choose, they get dice unlike the first player's.
-const other = { skin: null, dice: '#2b5fae' };
+const other = { skin: null, pips: null, six: null, dice: '#2b5fae' };
 
 let second = false; // the second player has the phone
 
@@ -62,7 +64,7 @@ export function secondLight(first, own) {
   return { colour: isCold(before) ? '#c98a2e' : '#3f7fc0', strength: 0.5 };
 }
 
-const dice = () => (second ? secondDice(look, other) : { skin: look.skin, dice: look.dice });
+const dice = () => (second ? { ...secondDice(look, other), pips: other.pips ?? look.pips, six: other.six ?? look.six } : { skin: look.skin, dice: look.dice });
 
 export const currentTint = () => (second ? secondLight(look, dice()) : lightFrom(look));
 
@@ -103,6 +105,10 @@ export function startLook() {
     if (DICE.some((d) => d.id === saved.skin)) look.skin = saved.skin;
     for (const part of Object.keys(COLOURS)) if (isColour(saved[part])) look[part] = saved[part];
     const { second: theirs } = saved;
+    for (const [mine, from] of [[look, saved], [other, theirs]]) {
+      if (PIPS.some((p) => p.id === from?.pips)) mine.pips = from.pips;
+      if (SIXES.some((s) => s.id === from?.six)) mine.six = from.six;
+    }
     if (DICE.some((d) => d.id === theirs?.skin)) other.skin = theirs.skin;
     if (isColour(theirs?.dice)) other.dice = theirs.dice;
   } catch { /* keep the first choices */ }
@@ -113,11 +119,13 @@ export function startLook() {
 export const currentLook = () => ({ ...look, ...dice() });
 
 // The dice go to whoever has the phone; the background and the button are the same for both.
-export function setLook({ skin, dice: colour, ...shared }) {
+export function setLook({ skin, dice: colour, pips, six, ...shared }) {
   Object.assign(look, shared);
   const own = second ? other : look;
   if (skin) own.skin = skin;
   if (colour) own.dice = colour;
+  if (pips) own.pips = pips;
+  if (six) own.six = six;
   apply();
   try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other })); } catch { /* lasts until closing */ }
 }

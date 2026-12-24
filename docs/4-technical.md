@@ -13,6 +13,7 @@ app/                      everything that gets published
   themes.css              look of the themes
   dice.css                dice surfaces and how they are picked
   advanced.css            look of the advanced mode
+  iron.css                iron frames of buttons, switches and panels
   js/dice.js              works out the roll, never touches the screen
   js/effects.js           blood, smoke, sparks and glints
   js/steady.js            stops the zoom of two quick taps
@@ -24,7 +25,8 @@ app/                      everything that gets published
   js/main.js              screens and controls
   js/throw.js             3D dice and the throw
   js/themes.js            current theme and fitting it to the screen
-  js/looks.js             chosen dice and colours
+  js/looks.js             chosen dice, symbols and colours
+  js/symbols.js           symbols cut into the dice
   js/rules.js             thresholds of the rulebook and forecasts
   js/words.js             how rolls are written
   js/chart.js             chart of the odds

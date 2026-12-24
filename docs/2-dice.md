@@ -45,7 +45,7 @@ Rules on pages 11, 22 and 25.
 
 - +1D and -1D add dice as usual: the 3 (or 4) highest or lowest are kept.
 - The `Injury modifier` is added to the total and does not change the dice. The minimum is -3, as in the rulebook; the rulebook sets no maximum, but its bonuses rarely add up to more than +2, so the app stops at +3.
-- A normal injury roll with a DEADLY weapon adds 3 dice together: for the app it is the same as a Bloodbath. In the advanced mode it has its own switch.
+- A normal injury roll with a DEADLY weapon adds 3 dice together: for the app it is the same as a Bloodbath. `Deadly` is a switch of its own in both modes.
 - In the advanced mode the net modifier is `injury - armour`, never below -3 (page 22).
 
 ## Shape of the data

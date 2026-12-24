@@ -1,7 +1,7 @@
 import { createAdvanced } from './advanced.js';
 import { keepAwake } from './awake.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
-import { INJURY, MAX_MOD, lineUp, percent, roll } from './dice.js';
+import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
 import { createLog, rollsOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, setLook, setSecond, startLook } from './looks.js';
@@ -12,8 +12,9 @@ import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
 import { neverZoom } from './steady.js';
-import { drawDice, face, slideInto, throwOnto } from './throw.js';
-import { BLOODBATH, DEADLY, NORMAL, describe, flat, isBloodbath, ownDice, plural, remark, signed } from './words.js';
+import { PIPS, SIXES, symbolSheet } from './symbols.js';
+import { drawDice, face, throwOnto } from './throw.js';
+import { NORMAL, describe, flat, isBloodbath, ownDice, plural, remark, signed } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view';
 
@@ -34,13 +35,12 @@ const storage = {
 };
 const log = createLog(storage);
 
-let base = NORMAL;
+let bloody = false, deadly = false; // a Bloodbath, a DEADLY weapon: each adds a die, as in the advanced mode
 let mod = 0;
 let injury = 0;
 let keepAfterRoll = false;
 let rolling = false;
-let sliding = false; // the dice have landed and are getting in line
-let throwing = null; // the dice in the air, when the roll asks for its own
+let throwing = null; // the roll in the air, when it asks for dice of its own
 let advanced = false;
 let two = false; // two players share the phone
 let player = 1; // who holds it now
@@ -55,10 +55,9 @@ const solid = () => currentTheme().id !== 'glass'; // glass panes flicker instea
 const LUCK = { lucky: 'Lucky', unlucky: 'Unlucky' };
 
 let shown = null; // the last roll, or null before the first one
-let waiting = false; // a Bloodbath was switched on and its dice are waiting to be thrown
+let waiting = false; // a Bloodbath or a DEADLY weapon was switched on and its dice are waiting to be thrown
 
 function draw(values, own) {
-  sliding = false;
   dress($('dice'), own ?? currentLook().skin); // a Bloodbath always gets the demonic ones, a DEADLY weapon the black iron
   drawDice($('dice'), values, solid());
 }
@@ -80,7 +79,7 @@ function found() {
 const spread = () => [$('sky').offsetWidth, $('sky').offsetHeight + FALL];
 
 function giveOff() {
-  if (!rolling && !sliding) effects.rest(skinNow(), found(), spread());
+  if (!rolling) effects.rest(skinNow(), found(), spread());
 }
 
 function bleedButton(bloodbath) {
@@ -88,12 +87,12 @@ function bleedButton(bloodbath) {
   effects.bleed(bloodbath && { left, width, bottom: top + height - (currentTheme().id === 'plain' ? 1 : 9) }, [ground.offsetWidth, ground.offsetHeight]);
 }
 
-// Expects the dice to be drawn already, in the given order, so the discarded ones can fade out.
-function showResult(result, order = lineUp(result)) {
+// Expects the dice to be drawn already, so the discarded ones can fade out.
+function showResult(result) {
   const { kept, total } = result;
   shown = result;
   $('result').classList.remove('idle');
-  [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(order[i])));
+  [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(i)));
   $('total').textContent = total;
   $('made').textContent = describe(result);
   const verdict = judge(result);
@@ -113,9 +112,10 @@ function showResult(result, order = lineUp(result)) {
 }
 
 function showIdle() {
-  draw(Array(base).fill(6), waiting ? 'blood' : null);
+  const next = plan();
+  draw(Array(next.base).fill(6), waiting ? ownDice(next) : null);
   $('total').textContent = '';
-  $('made').textContent = waiting ? 'Bloodbath ready' : 'Set your dice, then roll';
+  $('made').textContent = waiting ? `${describe({ ...next, mod: 0, injury: 0 })} ready` : 'Set your dice, then roll';
   $('result').classList.add('idle');
   giveOff();
 }
@@ -137,7 +137,7 @@ function showPlan() {
 function redraw() {
   if (advanced) return showPlan();
   if (waiting || !shown) return showIdle();
-  draw(lineUp(shown).map((i) => shown.dice[i]), ownDice(shown));
+  draw(shown.dice, ownDice(shown));
   showResult(shown);
 }
 
@@ -149,20 +149,26 @@ const expert = createAdvanced(() => {
   showNext();
 });
 
+// What the next roll of the simple mode will be. `deadly` is only there when it is true, like in the log.
+const plan = () => ({ base: NORMAL + bloody + deadly, mod, injury, ...(deadly && { deadly }) });
+
 function showOdds(open) {
   $('odds').hidden = !open;
-  if (open) drawOdds({ base, mod, injury });
+  if (open) drawOdds(plan());
 }
 
 function showNext() {
-  if (!$('odds').hidden) drawOdds({ base, mod, injury });
-  if (advanced) return showControls(expert.plan().mod, throwing ?? expert.dice);
-  const count = base + Math.abs(mod);
-  showControls(mod, base !== NORMAL ? 'blood' : throwing); // stays red until the dice have landed
+  if (!$('odds').hidden) drawOdds(plan());
+  if (advanced) return showControls(expert.plan().mod, throwing ? ownDice(throwing) : expert.dice);
+  const { base } = plan(), count = base + Math.abs(mod);
+  const lit = base === NORMAL && throwing || plan(); // stays red or cold until the dice have landed
+  showControls(mod, ownDice(lit));
+  $('bloodbath').setAttribute('aria-pressed', isBloodbath(lit));
+  $('deadly').setAttribute('aria-pressed', !!lit.deadly);
+  $('cost').hidden = !bloody;
   $('next').textContent = `Roll ${count} dice`
     + (mod === 0 ? '' : `, keep ${base} ${mod > 0 ? 'highest' : 'lowest'}`)
     + (injury === 0 ? '' : `, then ${flat(injury)}`);
-  $('deadly').setAttribute('aria-checked', base === DEADLY);
   $('injury').textContent = flat(injury);
   $('injury-zero').hidden = !injury;
   $('injury-minus').disabled = injury <= INJURY.min;
@@ -181,14 +187,14 @@ function showControls(dice, own) {
   $('screen').classList.toggle('deadly', own === 'deadly');
   $('roll').firstElementChild.textContent = { blood: 'Bloodbath', deadly: 'Deadly' }[own] ?? 'Roll';
   setMood(own);
-  $('bloodbath').setAttribute('aria-pressed', bloodbath);
   if (advanced) expert.show();
   bleedButton(bloodbath);
 }
 
-function setBloodbath(dice) {
-  base = dice;
-  if (base === NORMAL) injury = 0;
+function setInjury(bath, weapon) {
+  bloody = bath;
+  deadly = weapon;
+  if (!bloody && !deadly) injury = 0;
   showNext();
 }
 
@@ -207,26 +213,25 @@ async function throwDice() {
   if (rolling) return;
   openPanel(null);
   showOdds(false); // the dice land where the chart is
-  const plan = advanced ? expert.plan() : { base, mod, injury };
-  const result = { ...roll(plan), ...(advanced && { kind: plan.kind, deadly: plan.deadly }), ...(two && { player }) };
+  const next = advanced ? expert.plan() : plan();
+  const result = { ...roll(next), ...(advanced && { kind: next.kind }), ...('deadly' in next && { deadly: next.deadly }), ...(two && { player }) };
   log.add(result); // saved before the animation, so closing the app can't lose it
   $('warning').hidden = log.saved;
   const own = ownDice(result);
   waiting = false;
-  throwing = own;
+  throwing = own && result;
   if (advanced) {
-    expert.launch(plan, keepAfterRoll);
+    expert.launch(next, keepAfterRoll);
     $('result').classList.remove('idle');
     showNext();
   } else if (!keepAfterRoll) {
     mod = 0;
-    setBloodbath(NORMAL);
+    setInjury(false, false);
   }
 
   $('spoken').textContent = '';
-  const falling = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!falling) {
-    draw(lineUp(result).map((i) => result.dice[i]), own);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    draw(result.dice, own);
   } else {
     rolling = true;
     $('screen').classList.add('rolling');
@@ -245,18 +250,7 @@ async function throwDice() {
   throwing = null;
   showNext();
 
-  if (falling) {
-    const order = lineUp(result);
-    sliding = order.some((from, to) => from !== to);
-    showResult(result, [...order.keys()]);
-    if (sliding) slideInto($('dice'), order).then((there) => {
-      if (!there) return;
-      sliding = false;
-      giveOff();
-    });
-  } else {
-    showResult(result);
-  }
+  showResult(result);
   showLuck(); // only now, or it would give the result away
   const { dice, kept, total } = result;
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
@@ -286,7 +280,7 @@ function passTo(next) {
   player = next;
   openPanel(null);
   showOdds(false);
-  base = NORMAL;
+  bloody = deadly = false;
   mod = injury = 0;
   waiting = false;
   expert.reset();
@@ -434,18 +428,17 @@ $('sky').addEventListener('pointerdown', ({ target, clientX }) => {
 });
 
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
-// A plain switch: one tap on, one tap off. Switching on also offers its options.
-$('bloodbath').onclick = () => {
+// Plain switches: one tap on, one tap off, and both can be on. Switching on also offers the injury modifier.
+function toggle(bath, weapon) {
   if (rolling) return;
-  waiting = base === NORMAL;
-  setBloodbath(waiting ? BLOODBATH : NORMAL);
-  openPanel(waiting ? 'bloodbath' : null);
+  const on = bath > bloody || weapon > deadly;
+  setInjury(bath, weapon);
+  waiting = bloody || deadly;
+  openPanel(on ? 'bloodbath' : null);
   redraw();
-};
-$('deadly').onclick = () => {
-  setBloodbath(base === DEADLY ? BLOODBATH : DEADLY);
-  redraw();
-};
+}
+$('bloodbath').onclick = () => toggle(!bloody, deadly);
+$('deadly').onclick = () => toggle(bloody, !deadly);
 $('injury-zero').onclick = () => stepInjury(-injury);
 $('injury-minus').onclick = () => stepInjury(-1);
 $('injury-plus').onclick = () => stepInjury(1);
@@ -479,7 +472,7 @@ $('advanced').onclick = () => {
   try { localStorage.setItem(MODE_KEY, advanced ? 'advanced' : 'simple'); } catch { /* lasts until closing */ }
   openPanel(null);
   showOdds(false);
-  waiting = !advanced && base !== NORMAL;
+  waiting = !advanced && (bloody || deadly);
   expert.clear();
   $('advanced').setAttribute('aria-checked', advanced);
   setAdvanced(advanced);
@@ -567,6 +560,28 @@ function showSkins() {
     return choice;
   }));
   $('dice-colours').replaceChildren(...(skin === 'plain' ? [colourRow('dice')] : []));
+  showSymbols();
+}
+
+// The dots and the six, cut into the dice picked above. The list stays open, as there are two things to choose.
+function showSymbols() {
+  const look = currentLook();
+  const list = (all, part, value) => all.map(({ id, name }) => {
+    const sample = el('div', { className: 'sample' });
+    dress(sample, look.skin);
+    sample.innerHTML = face(value, { ...look, [part]: id });
+    const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
+    choice.setAttribute('aria-pressed', id === look[part]);
+    choice.disabled = rolling;
+    choice.onclick = () => {
+      setLook({ [part]: id });
+      redraw();
+      showSymbols();
+    };
+    return choice;
+  });
+  $('pips').replaceChildren(...list(PIPS, 'pips', 5));
+  $('sixes').replaceChildren(...list(SIXES, 'six', 6));
 }
 
 // Ready colours plus the phone's own colour picker.
@@ -618,7 +633,7 @@ $('new-game').onclick = async () => {
     log.newGame();
     showLog();
     shown = null;
-    waiting = base !== NORMAL;
+    waiting = bloody || deadly;
     redraw();
     showLuck();
   }
@@ -629,6 +644,7 @@ $('new-game').onclick = async () => {
 // Opened from the Home Screen: the page takes the whole height of the screen (see style.css).
 document.documentElement.classList.toggle('alone', navigator.standalone === true);
 
+document.body.insertAdjacentHTML('beforeend', symbolSheet());
 $('warning').hidden = log.saved;
 startLetters();
 startLook();

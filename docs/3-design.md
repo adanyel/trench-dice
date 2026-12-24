@@ -37,7 +37,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 - The bars go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
 - Colour is meaning, the same with any dice: red for a critical success or Out of Action, amber for a success or Down, dull earth for a failure or Minor Hit, darker still for No Effect. The name of the result takes the same colour. Names and thresholds are always written, so colour is never the only sign.
 - In the `Dice` view the bars are at 20% opacity or less, without a scale, and fill all the height behind the dice: shape and colour can be read, but nothing competes with the dice. The bar that came up is only a little lighter, because the total is written over it.
-- Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `Action`, `7+` includes the critical successes, which are the last piece of the strip.
+- Under the chart a single strip of scratched enamel in an iron frame is worth 100% and is shared out in proportion between the results; the figures below are its key. In `Action`, `7+` includes the critical successes, which are the last piece of the strip.
 - Iron and soot, not glass: the worn iron frame of `Roll` also goes around the two kinds of roll, the menu, `Bloodbath` and `Deadly`, which are 122 px wide, soot when off, red enamel and steel when on: 36 px to the eye, 44 to the finger. The two modifiers have round knobs like the dice counter, 44 px instead of 54. Barbed wire parts the odds from the controls.
 
 - The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
@@ -55,6 +55,8 @@ Bone, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain,
 - To keep the dice from blending into a scene of the same colour they get more light, a pale edge and a dark shadow behind.
 - A Bloodbath always uses the Demon dice, whichever are chosen.
 - Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
+
+- Symbols are cut into the face: dark shapes with a light lower edge, in the colour of the dots of those dice. No more than 13% of the face each, so that a 5 and a 6 can be counted at a glance. All are drawn for this app (`js/symbols.js`).
 
 ## Buttons
 
@@ -98,14 +100,14 @@ They all ship with the project along with their licences. Reading the digits fro
 
 - `−` and `+` are 62 px, `Roll` is 212 × 61 px, within reach of the thumb. On short phones the heights drop to 56 and 52 px.
 - `Roll` sits below the counter, not beside it: a clumsy tap on `+` must not roll.
-- With the Bloodbath on, four things change together: a filled switch that reads `on`, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`.
-- The bar, the panels and the lists are smoked glass: dark, blurred, with a thin brass edge (`glass.css`). The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
+- With the Bloodbath on, four things change together: its half of the switch in red enamel, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`. `Deadly` does the same in steel and ash.
+- Everything that can be pressed or opened has the worn iron frame of `Roll`, in both modes: bar, menu, switches, panels, dialogs, lists (`iron.css`). Inside the frame the panels keep their smoked glass. The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
 - Two quick taps never zoom the page; pinching still does.
 - On the iPhone's Home Screen the scene fades to black behind the clock, where iOS blurs the page, and the bar starts 12 px lower.
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.
-- The dice land in the order they were rolled. A moment later they slide into line from the highest to the lowest, the discarded ones behind the others.
+- The dice stay where they land, in the order they were rolled. Sorting them looked fake, even as an animation.
 - With the phone on its side, the result is on the left and the controls on the right.
 
 - With two players, the button that turns the screen is to the right of `Roll`, 54 px, away from `+`. A tap by mistake costs nothing: another tap brings everything back.

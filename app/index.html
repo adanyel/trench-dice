@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="dice.css">
   <link rel="stylesheet" href="advanced.css">
   <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="iron.css">
   <link rel="stylesheet" href="letters.css">
   <script type="module" src="js/main.js"></script>
 </head>
@@ -34,24 +35,24 @@
           <button id="kind-hit" type="button" aria-pressed="true">Action</button>
           <button id="kind-injury" type="button" aria-pressed="false">Injury</button>
         </div>
-        <button class="plain blood simple-only" id="bloodbath" type="button" aria-pressed="false">Bloodbath<span aria-hidden="true"> on</span></button>
+        <div class="tabs simple-only" role="group" aria-label="Injury roll">
+          <button id="bloodbath" type="button" aria-pressed="false">Bloodbath</button>
+          <button id="deadly" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
+        </div>
         <button class="luck" id="luck" type="button" hidden><b></b><span></span></button>
         <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
       </header>
 
-      <div class="panel left" id="options" role="group" aria-label="Bloodbath options" hidden>
-        <button class="switch" id="deadly" type="button" role="switch" aria-checked="false">
-          <span>Deadly weapon<small>Adds 4 dice instead of 3</small></span>
-        </button>
+      <div class="panel left" id="options" role="group" aria-label="Injury options" hidden>
         <div class="injury">
           <span>Injury modifier</span>
           <button id="injury-minus" type="button" aria-label="Lower the injury modifier">−</button>
           <div class="count"><output id="injury">0</output><button class="zero" id="injury-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
           <button id="injury-plus" type="button" aria-label="Raise the injury modifier">+</button>
         </div>
-        <p>Costs 6 Blood Markers, or 3 if the target is Down.</p>
+        <p id="cost">A Bloodbath costs 6 Blood Markers, or 3 if the target is Down.</p>
       </div>
 
       <div class="panel right" id="menu" role="group" aria-label="Menu" hidden>
@@ -163,7 +164,7 @@
     </section>
   </main>
 
-  <dialog class="log" id="log" aria-label="Log">
+  <dialog autofocus class="log" id="log" aria-label="Log">
     <header>
       <button class="plain" id="close-log" type="button">Close</button>
       <button class="plain" id="new-game" type="button">New game</button>
@@ -175,7 +176,7 @@
     </div>
   </dialog>
 
-  <dialog class="log" id="themes" aria-label="Themes, dice and lettering">
+  <dialog autofocus class="log" id="themes" aria-label="Themes, dice and lettering">
     <header>
       <button class="plain" id="close-themes" type="button">Close</button>
     </header>
@@ -188,12 +189,16 @@
       <h2 class="past" id="whose">Dice</h2>
       <div class="skins" id="skins"></div>
       <div class="colours" id="dice-colours"></div>
+      <h2 class="past">Symbols</h2>
+      <div class="skins" id="pips"></div>
+      <h2 class="past">The six</h2>
+      <div class="skins" id="sixes"></div>
       <h2 class="past">Lettering</h2>
       <div class="letters" id="letters"></div>
     </div>
   </dialog>
 
-  <dialog class="log" id="about" aria-label="About">
+  <dialog autofocus class="log" id="about" aria-label="About">
     <header>
       <button class="plain" id="close-about" type="button">Close</button>
     </header>
@@ -210,7 +215,7 @@
         <p>Yes. Every die is drawn by the random number generator of your device, the kind made for encryption keys, whose results can't be predicted.</p>
         <p>It gives a number from 0 to 255. The app keeps the first 252, which split evenly into six groups of 42, one for each face. The last four would make some faces more likely, so they are thrown away and drawn again. Each face has exactly 1 chance in 6.</p>
         <p>No roll knows about the others. Modifiers only choose which dice count, and the dice are set before the animation starts. The app never evens out a bad streak: real dice have streaks too.</p>
-        <p>The dice land in the order they were rolled, the one kept in the log. Only then do they slide into line from the highest to the lowest, to be read at a glance.</p>
+        <p>The dice stay in the order they were rolled. The ones that don't count go dark, and nothing is moved or hidden.</p>
         <p>You can check it: the <a href="https://github.com/adanyel/trench-dice/blob/main/app/js/dice.js" target="_blank" rel="noopener noreferrer">code that rolls the dice</a> is public.</p>
         <h2 class="past">Your data</h2>
         <p>This app collects no data. Your rolls and settings stay on this device: there are no accounts, no ads and no trackers.</p>

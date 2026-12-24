@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_MOD, average, keep, lineUp, odds, percent, roll, rollDice } from '../app/js/dice.js';
+import { MAX_MOD, average, keep, odds, percent, roll, rollDice } from '../app/js/dice.js';
 
 const total = (dice, mod, base = 2) => keep(dice, base, mod).reduce((s, i) => s + dice[i], 0);
 
@@ -94,12 +94,11 @@ test('every face comes from exactly 42 of the 256 bytes', () => {
   for (let face = 1; face <= 6; face++) assert.equal(faces.filter((d) => d === face).length, 42);
 });
 
-test('dice stay as they fell, and line up from the highest only for the eye', () => {
+test('dice stay in the order they fell', () => {
   const bytes = (faces) => () => faces.map((f) => f - 1);
   const good = roll({ mod: 2 }, bytes([2, 6, 1, 4])), bad = roll({ mod: -2 }, bytes([3, 6, 3, 3]));
   assert.deepEqual([good.dice, good.kept, good.total], [[2, 6, 1, 4], [1, 3], 10]);
-  assert.deepEqual(lineUp(good), [1, 3, 0, 2]);
-  assert.deepEqual([bad.kept, lineUp(bad)], [[0, 2], [1, 0, 2, 3]]); // of equal dice, those that count first
+  assert.deepEqual([bad.dice, bad.kept], [[3, 6, 3, 3], [0, 2]]);
 });
 
 test('percentages never round up to certain', () => {

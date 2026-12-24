@@ -32,9 +32,6 @@
 #backdrop .deep.rolled { opacity: 0.2; }
 #backdrop text.rolled { fill: #fff6e2; font-size: 17px; font-weight: 600; }
 
-[data-theme="advanced"] .bar :is(.tabs, .burger) { border: 1px solid #453a31; border-radius: 8px; background: linear-gradient(#221d1a, #0f0c0b); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgb(255 235 205 / 0.1), 0 2px 5px #000; }
-[data-theme="advanced"] .bar .tabs button { border-radius: 6px; }
-[data-theme="advanced"] .bar .tabs button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#5b1712, #310a07); box-shadow: inset 0 1px 0 rgb(255 190 150 / 0.2); }
 /* The dice come first: they and the total take all the height the chart leaves. */
 [data-theme="advanced"] .result { flex: 1; justify-content: space-evenly; pointer-events: none; }
 [data-theme="advanced"] .tray { order: -1; }
@@ -47,6 +44,7 @@
 [data-theme="advanced"] .idle .dice .die { filter: brightness(0.62) drop-shadow(0 7px 8px rgb(0 0 0 / 0.75)); }
 [data-theme="advanced"] .idle .face svg { visibility: hidden; } /* blank until thrown: pips would look like a result */
 [data-theme="advanced"] .die { filter: drop-shadow(0 7px 8px rgb(0 0 0 / 0.75)); }
+[data-theme="advanced"] .die.out { filter: brightness(0.36) saturate(0.5); }
 [data-theme="advanced"] .halo {
   display: grid;
   grid-template: auto auto / auto auto;
@@ -80,18 +78,22 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 #backdrop .rolled:not(.deep) { opacity: 1 !important; }
 #backdrop .deep { opacity: 0.09 !important; }
 
-/* One strip worth 100%, shared out between the results. The figures under it are its key. */
-.shares { flex: none; display: flex; gap: 2px; height: 12px; margin-top: calc(var(--chart) + 36px); --chart: clamp(56px, 27cqh, 180px); }
+/* One strip worth 100%, shared out between the results: scratched enamel in an iron frame. The figures under it are its key. */
+.shares { position: relative; isolation: isolate; flex: none; display: flex; height: 26px; padding: 5px 7px; margin: calc(var(--chart) + 32px) -3px 0; --chart: clamp(56px, 27cqh, 180px); }
+.shares::before { content: ""; position: absolute; z-index: -1; inset: 3px; border-radius: 6px; background: #0a0605; }
+.shares::after { content: ""; position: absolute; inset: 0; border: 7px solid transparent; border-image: url(pieces/plate.webp) 22 / 7px; }
 .result:not(.idle) ~ .shares { --chart: clamp(50px, 17cqh, 116px); }
-.shares i { flex: 1 1 0; min-width: 2px; background: var(--colour); transition: flex-grow 240ms ease-out; }
-.shares i:first-child { border-radius: 4px 0 0 4px; }
-.shares i:last-child { border-radius: 0 4px 4px 0; }
-.shares i:only-child { border-radius: 4px; }
-.shares .none, .chances .none { --colour: var(--none); }
-.shares .miss, .chances .miss { --colour: var(--miss); }
-.shares .good, .chances .good { --colour: var(--tone); }
-.shares .best, .chances .best { --colour: var(--best); }
-.shares i:not(.lit) { opacity: 0.4; }
+.shares i { flex: 1 1 0; min-width: 9px; transition: flex-grow 240ms ease-out; }
+.shares i + i { box-shadow: inset 1px 0 #0a0605, inset 2px 0 rgb(255 230 190 / 0.5), inset 3px 0 #0a0605; }
+.shares i:first-child { border-radius: 5px 0 0 5px; }
+.shares i:last-child { border-radius: 0 5px 5px 0; }
+.shares i:only-child { border-radius: 5px; }
+.shares i, .chances dd::before { background: url(pieces/roll.webp) 45% 50% / 330px; --light: 1; }
+.shares .none, .chances .none dd::before { filter: grayscale(1) brightness(calc(0.5 * var(--light))); }
+.shares .miss, .chances .miss dd::before { filter: grayscale(0.85) brightness(calc(1.3 * var(--light))); }
+.shares .good, .chances .good dd::before { filter: hue-rotate(34deg) brightness(calc(2.5 * var(--light))) saturate(0.85); }
+.shares .best, .chances .best dd::before { filter: brightness(calc(1.8 * var(--light))) saturate(1.25); }
+.shares i:not(.lit) { --light: 0.55; }
 
 .chances { flex: none; display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; text-align: left; line-height: 1.15; }
 /* The likeliest result before the roll, and the one that came up after it, stand out from the others. */
@@ -99,7 +101,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances .lit { opacity: 1; }
 .chances div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .chances dd { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1; white-space: nowrap; }
-.chances dd::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--colour); vertical-align: 0.12em; }
+.chances dd::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: 0.12em; }
 .chances dt { font-size: 0.9375rem; color: #cbbca3; }
 .chances dt b { display: block; font-weight: 400; color: var(--ash); }
 .chances .lit dt { font-weight: 600; color: #fff6e2; }
@@ -133,10 +135,8 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 
 /* The other view: large dice in the middle, and the chart barely visible behind them. */
 .view { display: flex; align-items: center; justify-content: space-between; padding: 2px 0 10px; font-size: 1.1875rem; font-weight: 600; }
-.view .tabs { border: 1px solid #453a31; border-radius: 9px; background: #0a0706; }
 .panel .view button { min-height: 44px; padding: 0 16px; border-radius: 8px; font-size: 1.125rem; text-align: center; }
-.view .tabs button[aria-pressed="true"] { color: #fff6e2; background: linear-gradient(#5b1712, #310a07); }
-.dice-first .shares, .dice-first .result:not(.idle) ~ .shares { --chart: 0px; margin-top: 34px; height: 8px; }
+.dice-first .shares, .dice-first .result:not(.idle) ~ .shares { --chart: 0px; }
 .dice-first #backdrop .grid { display: none; }
 .dice-first #backdrop text { opacity: 0.75; }
 .dice-first #backdrop path { opacity: 0.2; }
@@ -177,7 +177,8 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 @media (max-height: 600px) {
   .wire { display: none; }
   .chances dt b { display: none; }
-  .shares { height: 9px; }
+  .shares { height: 17px; padding: 3px 4px; }
+  .shares::after { border-width: 6px; border-image-width: 6px; }
   [data-theme="advanced"] .dice[data-size="small"], [data-theme="advanced"] .dice[data-size="tiny"] { --die: 8.4cqh; gap: 4px; }
 }
 @media (max-height: 600px) and (orientation: portrait) {
@@ -190,16 +191,9 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .chances { padding-bottom: calc(var(--below) + 10px); }
 }
 
-/* Iron frames, the same as Roll's, for the switches, the two rolls and the menu. 36 px to the eye and 44 to the finger. */
+/* The two switches of the injury roll, framed like the rest: see iron.css. */
 [data-theme="advanced"] .extras .switch { width: 122px; font-size: 1.0625rem; }
 [data-theme="advanced"] .extras #frenzy, [data-theme="advanced"] .extras #lethal { justify-self: center; }
-[data-theme="advanced"] .bar :is(.tabs, .burger) { position: relative; isolation: isolate; border: 0; border-radius: 0; background: none; box-shadow: none; }
-[data-theme="advanced"] .bar .tabs { height: 48px; padding: 5px 6px; }
-[data-theme="advanced"] .bar .tabs button { position: relative; min-height: 38px; padding: 0 13px; border-radius: 6px; }
-[data-theme="advanced"] .bar .tabs button::after { content: ""; position: absolute; inset: -5px 0; } /* the finger gets the whole height */
-[data-theme="advanced"] .bar .tabs button[aria-pressed="true"] { background: linear-gradient(#7a1d14, #430e09); }
-[data-theme="advanced"] .bar :is(.tabs, .burger)::before { content: ""; position: absolute; z-index: -1; inset: 0; }
-[data-theme="advanced"] .bar :is(.tabs, .burger)::before,
 [data-theme="advanced"] .extras .switch[aria-checked]::before { inset-inline: 0; border: 12px solid transparent; border-radius: 0; border-image: url(pieces/plate.webp) 24 fill / 12px; background: none; box-shadow: none; }
 [data-theme="advanced"] .extras .switch[aria-checked]::before { inset: 4px 0; transition: none; }
 [data-theme="advanced"] .extras #frenzy[aria-checked="true"]::before { border-image-source: url(pieces/roll.webp); border-image-slice: 48 fill; filter: brightness(1.2) saturate(1.3); }

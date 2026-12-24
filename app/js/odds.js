@@ -10,7 +10,7 @@ const MOST_ARMOUR = -INJURY.min;
 // `onInjury(by)` changes the modifier of a Bloodbath, which belongs to the next roll.
 export function createOdds(box, onInjury) {
   const $ = (selector) => box.querySelector(selector);
-  const svg = $('svg');
+  const svg = $('.chart');
   let asked = null; // the next roll, as last passed in
   let toHit = true;
   let armour = 0;

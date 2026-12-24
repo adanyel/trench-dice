@@ -27,10 +27,6 @@ export function keep(dice, base, mod) {
     .sort((a, b) => a - b);
 }
 
-// The positions of the dice from the highest to the lowest, those that count first when equal. Only for the eye: the roll stays as it fell.
-export const lineUp = ({ dice, kept }) => dice.map((_, i) => i)
-  .sort((a, b) => dice[b] - dice[a] || kept.includes(b) - kept.includes(a) || a - b);
-
 // `injury` is the flat injury modifier: it changes the total, never the dice.
 export function roll({ base = 2, mod = 0, injury = 0 } = {}, bytes) {
   const dice = rollDice(base + Math.abs(mod), bytes);
