@@ -18,7 +18,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Who rolls | One person, or two who share the phone with `2 players`, a switch in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right: log, odds, `Themes and dice`, `Advanced`, `2 players`, `Keep after roll`, `Dice effects`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right: log, odds, `Themes and dice`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Dice effects`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Five illustrated themes and one in solid colours chosen by the player; ten kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -65,10 +65,12 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 - `To hit` and `Injury` at the top left pick the roll. One roll at a time, and each keeps its own modifiers while the other is on screen.
 - `Injury` has `Injury modifier` (-3 to +3) and `Enemy armour` (0 to -3). Here they change the **total of the roll**, not only the chart, together never below -3.
-- `Bloodbath` and `Deadly` are separate switches, both off at the start: either one adds 3 dice together, both add 4 (pages 22 and 25). Only a Bloodbath turns the screen red.
+- `Bloodbath` and `Deadly` are separate switches, both off at the start: either one adds 3 dice together, both add 4 (pages 22 and 25). A Bloodbath turns the screen red. `Deadly` alone turns it cold and grey, with dice of black iron, and `Roll` becomes `Deadly`. With both on the Bloodbath wins.
+- Among the percentages the likeliest result is larger and bright, the others dimmed. After the roll it is the result that came up.
 - Before the roll: blank dice, as many as will be thrown, and a line such as `5 dice, keep 4 highest`.
 - After the roll: the bar of the total lights up and the name of the result appears, such as `8 Down`. The chart stays on that roll until the next one is touched.
 - Tapping a bar shows its odds, as in the simple mode.
+- `View` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
 - After a roll only the modifiers of that kind of roll go back to 0, unless `Keep after roll` is on.
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
 - The theme does not apply, the chosen dice do: they tint the background and `Roll`.

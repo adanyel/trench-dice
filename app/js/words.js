@@ -10,6 +10,9 @@ export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // Three dice are a Bloodbath, unless they come from a DEADLY weapon alone.
 export const isBloodbath = ({ base, deadly }) => base === DEADLY || (base === BLOODBATH && !deadly);
 
+// The dice a roll asks for whatever the player has chosen, or null when it leaves them alone.
+export const ownDice = (roll) => (isBloodbath(roll) ? 'blood' : roll.deadly ? 'deadly' : null);
+
 export function describe(roll) {
   const { base, mod, injury = 0, deadly, dice } = roll;
   const parts = [isBloodbath(roll) ? (base === DEADLY ? 'Deadly Bloodbath' : 'Bloodbath') : deadly ? 'Deadly' : `${dice.length} dice`];

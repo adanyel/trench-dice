@@ -8,6 +8,7 @@ const TAU = Math.PI * 2;
 const HABITS = {
   bone: { burst: { smoke: 3, colour: '#b9a684' } },
   blood: { bleeds: true, rest: { smoke: 0.25 }, colour: '#7d1410', burst: { blood: 9 } },
+  deadly: { rest: { smoke: 0.9, glint: 0.1 }, colour: '#93a5a1', burst: { spark: 5, smoke: 3 } },
   iron: { rest: { glint: 0.1 }, burst: { spark: 6 } },
   brass: { rest: { glint: 0.16 }, burst: { spark: 6 } },
   obsidian: { rest: { smoke: 0.9, glint: 0.08 }, colour: '#6d6a92', burst: { smoke: 4 } },

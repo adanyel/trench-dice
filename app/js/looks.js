@@ -122,6 +122,19 @@ export function setLook({ skin, dice: colour, ...shared }) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other })); } catch { /* lasts until closing */ }
 }
 
+// Fetches the pictures of the dice ahead of time. Safari leaves a die clear when its picture arrives after it was drawn,
+// so `arrived(skin)` is where to draw it again.
+const kept = [];
+export function fetchDice(arrived) {
+  for (const { id } of DICE) {
+    if (['bone', 'blood', 'plain'].includes(id)) continue; // drawn without pictures
+    const picture = new Image();
+    picture.src = `pieces/${id}.webp`;
+    kept.push(picture); // or the browser may forget it before it is needed
+    picture.decode().then(() => arrived(id), () => {});
+  }
+}
+
 // Dresses a box of dice, or a sample in the list, in the given skin.
 export function dress(box, skin) {
   box.classList.toggle('bloody', skin === 'blood');

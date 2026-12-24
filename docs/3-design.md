@@ -35,10 +35,12 @@ The player picks the background and the `Roll` button, from seven ready colours 
 - The dice come first. They and the total take all the height the chart leaves; the chart stays low and muted, and steps back further once the dice are thrown.
 - The bars go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
 - Colour is meaning, the same with any dice: red for a critical success or Out of Action, amber for a success or Down, dull earth for a failure or Minor Hit, darker still for No Effect. The name of the result takes the same colour. Names and thresholds are always written, so colour is never the only sign.
+- In the `Dice` view the bars are at 20% opacity or less, without a scale, and fill all the height behind the dice: shape and colour can be read, but nothing competes with the dice. The bar that came up is only a little lighter, because the total is written over it.
 - Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `To hit`, `7+` includes the critical successes, which are the last piece of the strip.
-- Iron and soot, not glass: square iron buttons at the top, and `Bloodbath` and `Deadly` as plates framed like `Roll`, dark when off and red when on. Barbed wire parts the odds from the controls.
+- Iron and soot, not glass: square iron buttons at the top, and the worn iron frame only for `−`, `+` and `Roll`. The modifiers sit in dark slots, `Bloodbath` and `Deadly` are flat plates, red and steel when on: 38 px to the eye, 44 to the finger. Barbed wire parts the odds from the controls.
 - The trench and the ruins stand behind the dice, dark and nearly grey, and fade out before the bars.
 - The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
+- `Deadly` is cold where the Bloodbath is hot: ash light, dice of black iron with a pale edge, `Roll` in steel. Never red, or the two would be confused.
 - The bar of the last total is almost white and glows. In the strip the other results fade.
 - Dice waiting to be thrown are blank and faded: pips would look like a result.
 - On phones shorter than 600 px, and on their side, dice, total and chart all shrink together.
@@ -90,7 +92,7 @@ Both ship with the project along with their licence. Reading the digits from a m
 - With the Bloodbath on, four things change together: a filled switch that reads `on`, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`.
 - The bar, the panels and the lists are smoked glass: dark, blurred, with a thin brass edge (`glass.css`). The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
 - Two quick taps never zoom the page; pinching still does.
-- On the iPhone's Home Screen the scene fades to black behind the clock, where iOS blurs the page.
+- On the iPhone's Home Screen the scene fades to black behind the clock, where iOS blurs the page, and the bar starts 12 px lower.
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.

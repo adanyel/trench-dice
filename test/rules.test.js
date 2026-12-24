@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { atLeast, forecast, netInjury, outcome, shares, summary } from '../app/js/rules.js';
-import { describe, isBloodbath, remark } from '../app/js/words.js';
+import { atLeast, forecast, likeliest, netInjury, outcome, shares, summary } from '../app/js/rules.js';
+import { describe, isBloodbath, ownDice, remark } from '../app/js/words.js';
 
 test('results change exactly at the thresholds of the rulebook', () => {
   const names = (kind, totals) => totals.map((t) => outcome(kind, t).name);
@@ -46,4 +46,19 @@ test('the shares of the results always fill the whole strip', () => {
   }
   const hit = shares(forecast({ kind: 'hit', base: 2, mod: 0, shift: 0 }));
   assert.deepEqual(hit.map(({ name, p }) => [name, Math.round(p * 36)]), [['Failure', 15], ['Success', 20], ['Critical success', 1]]);
+});
+
+test('the likeliest result is the one with the largest percentage', () => {
+  const top = (roll) => likeliest(forecast(roll));
+  assert.deepEqual(top({ kind: 'hit', base: 2, mod: 0, shift: 0 }).sort(), ['Critical success', 'Success']);
+  assert.deepEqual(top({ kind: 'hit', base: 2, mod: -2, shift: 0 }), ['Failure']);
+  assert.deepEqual(top({ kind: 'injury', base: 2, mod: 0, shift: 0 }), ['Minor Hit']);
+  assert.deepEqual(top({ kind: 'injury', base: 3, mod: 0, shift: 0 }), ['Out of Action']);
+});
+
+test('a Bloodbath and a DEADLY weapon bring their own dice', () => {
+  assert.equal(ownDice({ base: 2 }), null);
+  assert.equal(ownDice({ base: 3 }), 'blood');
+  assert.equal(ownDice({ base: 3, deadly: true }), 'deadly');
+  assert.equal(ownDice({ base: 4, deadly: true }), 'blood');
 });

@@ -47,6 +47,17 @@ export function shares({ kind, chances }) {
   })).filter(({ p }) => p > 1e-12).reverse();
 }
 
+// The names of the likeliest results, as counted under the chart, where a success includes the critical ones.
+export function likeliest({ kind, chances }) {
+  const parts = shares({ kind, chances });
+  if (kind === 'hit') {
+    const hits = atLeast(chances, 7);
+    return parts.map(({ name }) => name).filter((name) => (name === 'Failure' ? 1 - hits >= hits : hits >= 1 - hits));
+  }
+  const most = Math.max(...parts.map(({ p }) => p));
+  return parts.filter(({ p }) => p > most - 1e-9).map(({ name }) => name);
+}
+
 // The lines under the chart: [range, name, probability as text, colour].
 export function summary({ kind, chances }) {
   const reach = (total) => atLeast(chances, total);

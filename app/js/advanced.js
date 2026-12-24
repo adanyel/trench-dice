@@ -4,8 +4,8 @@
 import { createChart } from './chart.js';
 import { INJURY, MAX_MOD, percent } from './dice.js';
 import { place } from './place.js';
-import { forecast, netInjury, outcome, shares, summary } from './rules.js';
-import { flat, isBloodbath, minus } from './words.js';
+import { forecast, likeliest, netInjury, outcome, shares, summary } from './rules.js';
+import { flat, minus, ownDice } from './words.js';
 
 const MOST_ARMOUR = -INJURY.min;
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,8 @@ export function createAdvanced(onChange) {
   const chart = createChart($('backdrop'), () => {
     const screen = place($('screen')), stats = place($('shares'));
     if (!stats.width) return null;
-    const top = place($('result')).bottom + 8;
+    const dice = place($('result'));
+    const top = document.documentElement.classList.contains('dice-first') ? dice.top + 34 : dice.bottom + 8;
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
   const watch = new ResizeObserver(chart.draw);
@@ -46,15 +47,17 @@ export function createAdvanced(onChange) {
     const drawn = forecast((({ injury, ...roll }) => ({ ...roll, shift: injury }))(thrown ?? plan()));
     chart.show(drawn, total);
     const rows = summary(drawn);
-    const lit = total === null ? null : outcome(drawn.kind, total).name;
+    // What came up stands out; before the roll, what is likeliest. A critical success stands out only once rolled.
+    const names = total === null ? likeliest(drawn) : [outcome(drawn.kind, total).name];
+    const lit = (name) => (names.includes(name) ? ' lit' : '');
     const parts = shares(drawn);
-    $('shares').innerHTML = parts.map(({ name, tone, p }) => `<i class="${tone}${name === lit ? ' lit' : ''}" style="flex-grow:${p}"></i>`).join('');
+    $('shares').innerHTML = parts.map(({ name, tone, p }) => `<i class="${tone}${lit(name)}" style="flex-grow:${p}"></i>`).join('');
     // Same order as the bars above: worst on the left, best on the right.
     const [worst] = parts;
     const figures = drawn.kind === 'injury' ? [...rows].reverse()
       : [...(worst.name === 'Failure' ? [['2–6', 'Failure', percent(worst.p), 'miss']] : []), ...rows];
     $('chances').innerHTML = figures.map(([range, name, p, tone]) =>
-      `<div class="${tone}${name === lit ? ' lit' : ''}"><dt>${name}<b>${range}</b></dt><dd>${p}</dd></div>`).join('');
+      `<div class="${tone}${total === null && name === 'Critical success' ? '' : lit(name)}"><dt>${name}<b>${range}</b></dt><dd>${p}</dd></div>`).join('');
     $('backdrop').setAttribute('aria-label', `Odds of each total. ${rows.map(([range, name, p]) => `${name}, ${range}: ${p}`).join('. ')}`);
     $('every-chance').innerHTML = `<tr><th>Total</th><th>Odds</th></tr>${drawn.chances.map(([t, p]) => `<tr><td>${minus(t)}</td><td>${percent(p)}</td></tr>`).join('')}`;
   }
@@ -94,7 +97,7 @@ export function createAdvanced(onChange) {
     plan,
     show,
     get landed() { return total !== null; },
-    get bloodbath() { return isBloodbath(plan()); },
+    get dice() { return ownDice(plan()); },
     step(by) { touch({ mod: clamp(sets[kind].mod + by, -MAX_MOD, MAX_MOD) }); },
     // The chart stays on this roll while the controls go back to the next one.
     launch(roll, keep) {

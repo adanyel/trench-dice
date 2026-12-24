@@ -26,11 +26,17 @@
 
 /* Opened from the Home Screen, some versions of iOS make the page shorter than the screen by the height of the
    status bar. The page can still draw down to the edge, and 100vh is the height of the whole screen there. */
-:root.alone { --tall: 100vh; }
+:root.alone {
+  --tall: 100vh;
+  --drop: min(12px, env(safe-area-inset-top)); /* keeps everything clear of the blur iOS adds behind the clock */
+  --above: calc(env(safe-area-inset-top) + var(--drop));
+}
 
 /* The second player sits opposite: the page is upside down, so its top is where the phone has its home bar.
    Lists and questions are outside the main screen and turn on their own. */
 :root.flipped { --above: env(safe-area-inset-bottom); --below: env(safe-area-inset-top); }
+/* The clock is by the second player's Roll. */
+:root.alone.flipped { --above: env(safe-area-inset-bottom); --below: calc(env(safe-area-inset-top) + var(--drop)); }
 main { transition: rotate 420ms cubic-bezier(0.3, 0.7, 0.2, 1); }
 .flipped main, .flipped dialog { rotate: 180deg; }
 
