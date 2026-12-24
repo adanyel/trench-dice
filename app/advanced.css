@@ -28,9 +28,9 @@
 #backdrop .picked { stroke: var(--bone); stroke-width: 2; }
 #backdrop path.picked { fill: inherit; }
 #backdrop text.picked { stroke: none; }
-#backdrop path.rolled { fill: #fff6e2; filter: drop-shadow(0 0 9px var(--glow)); }
+#backdrop path.rolled { fill: var(--came); filter: drop-shadow(0 0 9px var(--shine)); }
 #backdrop .deep.rolled { opacity: 0.2; }
-#backdrop text.rolled { fill: #fff6e2; font-size: 17px; font-weight: 600; }
+#backdrop text.rolled { fill: var(--came); font-size: 17px; font-weight: 600; }
 
 /* The dice come first: they and the total take all the height the chart leaves. */
 [data-theme="advanced"] .result { flex: 1; justify-content: space-evenly; pointer-events: none; }
@@ -58,14 +58,10 @@
 }
 [data-theme="advanced"] .total { grid-row: span 2; align-self: center; min-width: max-content; font-size: clamp(3.5rem, 20cqh, 7.5rem); color: #f6e7c8; text-shadow: 0 0 34px color-mix(in srgb, var(--glow) 60%, transparent); }
 [data-theme="advanced"] .verdict { align-self: end; font-size: clamp(1.5rem, 5.5cqh, 2.125rem); font-weight: 600; line-height: 1.05; }
-[data-theme="advanced"] .verdict[data-tone="best"] { color: #ff6a50; }
-[data-theme="advanced"] .verdict[data-tone="good"] { color: #f0b867; }
 [data-theme="advanced"] .made { min-height: 0; font-size: 1.0625rem; font-weight: 400; line-height: 1.2; color: #cbbca3; }
 /* A line of its own under both, between two thin rules. */
 [data-theme="advanced"] .fate { grid-column: 1 / -1; justify-self: center; margin-top: 4px; padding: 2px 16px 4px; font-size: 1.125rem; color: #cbbca3; border-block: 1px solid rgb(230 217 191 / 0.25); background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.6) 20% 80%, transparent); }
 [data-theme="advanced"] .fate b { margin-left: 4px; font-size: 1.5rem; line-height: 1.1; }
-[data-theme="advanced"] .fate.unlucky b { color: #ff6a50; }
-[data-theme="advanced"] .fate.lucky b { color: #f0b867; }
 [data-theme="advanced"] .idle .halo { display: block; text-align: center; }
 [data-theme="advanced"] .idle .total, [data-theme="advanced"] .idle .verdict { display: none; }
 [data-theme="advanced"] .idle .made { font-size: 1.375rem; font-weight: 600; color: var(--bone); }
@@ -145,8 +141,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dice-first #backdrop .deep { opacity: 0.05 !important; }
 .dice-first main:has(.result:not(.idle)) #backdrop :is(.none, .miss, .good, .best):not(.rolled, .deep, text) { opacity: 0.13; }
 .dice-first #backdrop path.rolled:not(.deep) { opacity: 0.24 !important; }
-.dice-first #backdrop text:is(.rolled, .picked) { opacity: 1; }
-.dice-first #backdrop path.picked:not(.deep) { opacity: 0.6 !important; }
+.dice-first #backdrop text.rolled { opacity: 1; }
 .dice-first[data-theme="advanced"] .die { perspective: 1400px; } /* so large, the dice would swell and touch */
 .dice-first[data-theme="advanced"] .idle .dice .die { filter: brightness(0.8) drop-shadow(0 10px 14px #000); }
 /* On shorter screens the dice keep the size they have in the other view: there is no room for more. */

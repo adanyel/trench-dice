@@ -62,3 +62,14 @@ test('a Bloodbath and a DEADLY weapon bring their own dice', () => {
   assert.equal(ownDice({ base: 3, deadly: true }), 'deadly');
   assert.equal(ownDice({ base: 4, deadly: true }), 'blood');
 });
+
+test('every result has a colour of its own, on the page and in the fire', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (file) => readFileSync(new URL(`../app/${file}`, import.meta.url), 'utf8');
+  const tones = new Set([['hit', [2, 7, 12]], ['injury', [0, 2, 7, 9]]].flatMap(([kind, totals]) => totals.map((t) => outcome(kind, t).tone)));
+  assert.equal(tones.size, 4);
+  for (const tone of tones) {
+    assert.match(read('outcome.css'), new RegExp(`\\[data-came="${tone}"\\] \\{ --came:`));
+    assert.match(read('js/themes.js'), new RegExp(`\\n  ${tone}: \\[\\[`));
+  }
+});

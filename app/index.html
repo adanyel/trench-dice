@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="iron.css">
   <link rel="stylesheet" href="letters.css">
   <link rel="stylesheet" href="side.css">
+  <link rel="stylesheet" href="outcome.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -95,9 +96,14 @@
         <button class="item" id="open-about" type="button">About</button>
         </div>
       </div>
+      <div class="flanks" id="flanks">
+        <button id="side-minus" type="button" aria-label="Remove one die, minus 1D"></button>
+        <button id="side-plus" type="button" aria-label="Add one die, plus 1D"></button>
+      </div>
       <p class="warning" id="warning" hidden>Rolls can't be saved on this device. Turn off Private Browsing to keep a log.</p>
       <div class="result" id="result" aria-hidden="true">
         <div class="halo" id="halo">
+          <i class="sign less"></i><i class="sign more"></i>
           <p class="total" id="total"></p>
           <div class="words">
             <p class="verdict advanced-only" id="verdict"></p>

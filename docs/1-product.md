@@ -69,8 +69,10 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - Among the percentages the likeliest result is larger and bright, the others dimmed. After the roll it is the result that came up.
 - Before the roll: blank dice, as many as will be thrown, and a line such as `5 dice, keep 4 highest`.
 - After the roll: the bar of the total lights up and the name of the result appears, such as `8 Down`. The chart stays on that roll until the next one is touched.
-- Tapping a bar shows its odds, as in the simple mode.
+- The result takes a colour before it is read: ash for a failure, gold for a success, gold melting into red for a critical success. The fire in the background follows until the next roll is touched.
+- In the `Chart` view, tapping a bar shows its odds, as in the simple mode.
 - `View` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
+- In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the barbed wire. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
 - After a roll only the modifiers of that kind of roll go back to 0, unless `Keep after roll` is on.
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
 - The theme does not apply, the chosen dice do: they tint the background and `Roll`.

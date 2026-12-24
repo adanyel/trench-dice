@@ -7,7 +7,7 @@ import { SIDES, createLog, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, setLook, setSecond, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { chance, count, judge, luck, rarity } from './luck.js';
-import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, setAdvanced, setFire, setHeat, setMood, setTheme, startThemes } from './themes.js';
+import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, setAdvanced, setFire, setHeat, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
@@ -94,11 +94,19 @@ function bleedButton(bloodbath) {
   effects.bleed(bloodbath && { left, width, bottom: top + height - (currentTheme().id === 'plain' ? 1 : 9) }, [ground.offsetWidth, ground.offsetHeight]);
 }
 
+// The colour of a result, on everything that tells it: see outcome.css.
+function tinge(tone) {
+  if (tone) $('screen').dataset.came = tone;
+  else delete $('screen').dataset.came;
+  setOutcome(tone);
+}
+
 // Expects the dice to be drawn already, so the discarded ones can fade out.
 function showResult(result) {
   const { kept, total } = result;
   shown = result;
   $('result').classList.remove('idle');
+  tinge(null);
   [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(i)));
   $('total').textContent = total;
   $('made').textContent = describe(result);
@@ -112,13 +120,14 @@ function showResult(result) {
   if (advanced) {
     const { name, tone } = outcome(result.kind, total);
     $('verdict').textContent = name;
-    $('verdict').dataset.tone = tone;
+    tinge(tone);
     expert.land(result);
   }
   giveOff();
 }
 
 function showIdle() {
+  tinge(null);
   const next = plan();
   const count = next.base + Math.abs(mod);
   draw(Array(count).fill(6), waiting ? ownDice(next) : null);
@@ -131,6 +140,7 @@ function showIdle() {
 
 // The dice the next roll will throw, faded, so the background shows its odds without an old result over them.
 function showPlan() {
+  tinge(null);
   const { base: used, mod: dice, injury: shift } = expert.plan();
   const count = used + Math.abs(dice);
   draw(Array(count).fill(6), expert.dice);
@@ -189,8 +199,8 @@ function showControls(dice, own) {
   const bloodbath = own === 'blood';
   $('mod').textContent = signed(dice);
   $('mod-zero').hidden = !dice;
-  $('minus').disabled = dice <= -MAX_MOD;
-  $('plus').disabled = dice >= MAX_MOD;
+  $('minus').disabled = $('side-minus').disabled = dice <= -MAX_MOD;
+  $('plus').disabled = $('side-plus').disabled = dice >= MAX_MOD;
   setHeat(dice / MAX_MOD);
   $('screen').classList.toggle('bloodbath', bloodbath);
   $('screen').classList.toggle('deadly', own === 'deadly');
@@ -221,6 +231,8 @@ function step(by) {
   redraw();
 }
 
+let landed = -Infinity; // when the last dice stopped
+
 async function throwDice() {
   if (rolling) return;
   openPanel(null);
@@ -232,6 +244,7 @@ async function throwDice() {
   const own = ownDice(result);
   waiting = false;
   throwing = own && result;
+  tinge(null);
   if (advanced) {
     expert.launch(next, keepAfterRoll);
     $('result').classList.remove('idle');
@@ -259,6 +272,7 @@ async function throwDice() {
     $('screen').classList.remove('rolling');
     rolling = false;
   }
+  landed = performance.now();
   throwing = null;
   showNext();
 
@@ -451,8 +465,11 @@ function openPanel(opener) {
   }
 }
 
+let closing = false; // this tap closed a panel
 document.addEventListener('pointerdown', ({ target }) => {
-  if (!target.closest('.panel') && !target.closest('.bar button')) openPanel(null);
+  const outside = !target.closest('.panel') && !target.closest('.bar button');
+  closing = outside && Object.values(panels).some((panel) => !$(panel).hidden);
+  if (outside) openPanel(null);
 });
 document.addEventListener('keydown', ({ key }) => {
   if (key !== 'Escape') return;
@@ -464,7 +481,7 @@ document.addEventListener('keydown', ({ key }) => {
 
 // In the advanced mode the background is the chart: a tap on a bar reads its odds.
 $('sky').addEventListener('pointerdown', ({ target, clientX }) => {
-  if (!advanced || rolling || !$('menu').hidden || target.closest('button, .panel')) return;
+  if (!advanced || diceFirst || rolling || !$('menu').hidden || target.closest('button, .panel')) return;
   const idle = !expert.landed;
   $('made').textContent = expert.pick(clientX) || '';
   if (!$('made').textContent) {
@@ -540,6 +557,9 @@ function setView(dice) {
   try { localStorage.setItem(VIEW_KEY, dice ? 'dice' : 'chart'); } catch { /* lasts until closing */ }
   openPanel(null);
   showView();
+  expert.unpick();
+  if (expert.landed) $('made').textContent = describe(shown);
+  else showPlan();
   fit();
   showNext();
 }
@@ -668,6 +688,16 @@ $('yes').onclick = () => $('confirm').close('yes');
 $('no').onclick = () => $('confirm').close('no');
 $('minus').onclick = () => step(-1);
 $('plus').onclick = () => step(1);
+// In the Dice view the two halves of the screen are the buttons. They are so large that a hand may brush them:
+// they wait a second after a roll, or the result would vanish, and the tap that closes the menu does nothing else.
+const REST_MS = 1000;
+for (const [id, by] of [['side-minus', -1], ['side-plus', 1]]) {
+  $(id).onclick = () => {
+    if (rolling || closing || performance.now() - landed < REST_MS) return;
+    step(by);
+    $(id).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
+  };
+}
 $('mod-zero').onclick = () => (advanced ? expert.zero() : step(-mod));
 $('roll').onclick = throwDice;
 $('open-log').onclick = $('luck').onclick = () => { openPanel(null); showLog(); openSheet('log'); };

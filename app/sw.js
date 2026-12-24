@@ -15,6 +15,7 @@ const FILES = [
   'iron.css',
   'letters.css',
   'side.css',
+  'outcome.css',
   'manifest.webmanifest',
   'js/advanced.js',
   'js/awake.js',

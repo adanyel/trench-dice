@@ -15,6 +15,7 @@ app/                      everything that gets published
   advanced.css            look of the advanced mode
   iron.css                iron frames of buttons, switches and panels
   side.css                the phone on its side
+  outcome.css             colours of a result and the halves to tap in the `Dice` view
   js/dice.js              works out the roll, never touches the screen
   js/effects.js           blood, smoke, sparks and glints
   js/steady.js            stops the zoom of two quick taps

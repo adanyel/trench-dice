@@ -128,6 +128,7 @@ export function createAdvanced(onChange) {
       thrown = total = null;
       chart.unpick();
     },
+    unpick() { chart.unpick(); },
     // Returns the odds of the tapped bar in words, or an empty text when it was let go.
     pick(clientX) {
       chart.pick(clientX);

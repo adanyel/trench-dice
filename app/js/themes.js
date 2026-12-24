@@ -28,6 +28,7 @@ let chosen = null; // the theme to go back to after the advanced mode
 let fire = null;
 let heat = 0;
 let mood = null; // 'blood', 'deadly' or null
+let came = null; // the tone of the result on screen in the advanced mode, or null
 let covered = false;
 let burning = true; // the fire behind the advanced mode, which can be put out
 
@@ -66,12 +67,21 @@ function lightOf(colour) {
   return rgb.map((v) => Math.min(2.2, v / grey));
 }
 
+// The fire behind a result: ash after a failure, gold after a success, red gold after the best one.
+const RESULT_LIGHT = {
+  none: [[0.42, 0.43, 0.45], 0.97],
+  miss: [[0.62, 0.63, 0.65], 0.97],
+  good: [[2, 0.72, 0.08], 0.88],
+  best: [[2.2, 0.5, 0.08], 0.8],
+};
+
 // Call after the dice or the colours change.
 export function refreshLook() {
   document.querySelector('meta[name="theme-color"]').content = theme.colour ?? currentLook().screen;
   const tint = currentTint();
   if (mood === 'blood') fire?.tint([1.75, 0.07, 0.05], 0.82);
   else if (mood === 'deadly') fire?.tint(lightOf('#9fb0ae'), 0.9);
+  else if (came) fire?.tint(...RESULT_LIGHT[came]);
   else fire?.tint(tint ? lightOf(tint.colour) : null, tint?.strength ?? 0);
 }
 
@@ -141,6 +151,13 @@ export function setHeat(value) {
 // The drawn themes change colour in the styles; the animated ones in their own light.
 export function setMood(value) {
   mood = value;
+  refreshLook();
+}
+
+// With a Bloodbath or a DEADLY weapon the scene keeps their light: only the result itself takes the colour.
+export function setOutcome(tone) {
+  if (tone === came) return;
+  came = tone;
   refreshLook();
 }
 
