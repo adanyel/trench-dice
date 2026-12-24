@@ -24,6 +24,7 @@ export function createAdvanced(onChange) {
     const screen = place($('screen')), stats = place($('shares'));
     if (!stats.width) return null;
     const dice = place($('result'));
+    if (dice.right <= stats.left) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 26, floor: stats.top - 28, deep: screen.height }; // on its side, the dice are to the left
     const top = document.documentElement.classList.contains('dice-first') ? dice.top + 34 : dice.bottom + 8;
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
@@ -115,11 +116,12 @@ export function createAdvanced(onChange) {
       total = result.total;
       show();
     },
-    // Back to the start, for the other player.
-    reset() {
-      sets.hit = fresh();
-      sets.injury = fresh();
-      kind = 'hit';
+    // What is set for the next roll, and back to it, or to the start: each player keeps their own.
+    get settings() { return { hit: { ...sets.hit }, injury: { ...sets.injury }, kind }; },
+    restore(settings) {
+      sets.hit = settings?.hit ?? fresh();
+      sets.injury = settings?.injury ?? fresh();
+      kind = settings?.kind ?? 'hit';
       this.clear();
     },
     clear() {

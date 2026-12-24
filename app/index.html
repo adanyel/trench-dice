@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="glass.css">
   <link rel="stylesheet" href="iron.css">
   <link rel="stylesheet" href="letters.css">
+  <link rel="stylesheet" href="side.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -39,7 +40,9 @@
           <button id="bloodbath" type="button" aria-pressed="false">Bloodbath</button>
           <button id="deadly" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
-        <button class="luck" id="luck" type="button" hidden><b></b><span></span></button>
+        <button class="plain burger take" id="turn" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10A8 8 0 0 0 5 7.5M4.5 3v5h5M4.5 14A8 8 0 0 0 19 16.500M19.5 21v-5h-5"/></svg>
+        </button>
         <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
@@ -73,6 +76,13 @@
         <button class="switch" id="two" type="button" role="switch" aria-checked="false">
           <span>2 players<small>Adds a button that turns the screen</small></span>
         </button>
+        <div class="view" id="sides" role="group" aria-label="Your side" hidden>
+          <span>Side</span>
+          <div class="tabs">
+            <button id="side-faithful" type="button" aria-pressed="true">Faithful</button>
+            <button id="side-heretics" type="button" aria-pressed="false">Heretics</button>
+          </div>
+        </div>
         <button class="switch" id="keep" type="button" role="switch" aria-checked="false">
           <span>Keep after roll<small>Off: the next roll starts from 2 dice</small></span>
         </button>
@@ -157,10 +167,8 @@
       </div>
       <p class="next" id="next"></p>
       <button class="roll" id="roll" type="button"><span>Roll</span></button>
+      <button class="luck" id="luck" type="button" hidden><b></b> <span></span></button>
       <canvas class="effects" id="over-roll" aria-hidden="true"></canvas>
-      <button class="turn" id="turn" type="button" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M3.5 8.5 8 4l4.5 4.5M16 4v16M11.5 15.5 16 20l4.5-4.5"/></svg>
-      </button>
     </section>
   </main>
 

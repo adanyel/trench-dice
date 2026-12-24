@@ -112,10 +112,6 @@ main {
 .burger { width: 48px; }
 .burger svg { display: block; margin: 0 auto; width: 26px; fill: none; stroke: currentColor; stroke-width: 2; filter: drop-shadow(0 1px 3px #000); }
 
-/* How the dice have treated the player so far; a tap opens the log. */
-.luck { min-height: 44px; padding: 0 4px; line-height: 1.1; font-size: 1rem; text-align: center; white-space: nowrap; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
-.luck b { display: block; font-size: 1.0625rem; font-weight: 600; }
-
 /* Panels opened from the bar */
 .panel {
   position: absolute;
@@ -243,8 +239,6 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
   box-shadow: inset 0 0 calc(var(--die) * 0.14) var(--face-edge, #6b4a28), inset 0 0 0 1px rgb(40 22 10 / 0.45);
 }
 .face svg, .strike { display: block; width: 100%; height: 100%; fill: var(--pip, var(--earth)); color: var(--pip, var(--earth)); }
-.face .groove { fill: var(--groove, rgb(255 240 210 / 0.38)); color: var(--groove, rgb(255 240 210 / 0.38)); }
-.sheet { position: absolute; width: 0; height: 0; }
 .f1 { transform: translateZ(calc(var(--die) / 2)); }
 .f2 { transform: rotateY(90deg) translateZ(calc(var(--die) / 2)); }
 .f3 { transform: rotateX(90deg) translateZ(calc(var(--die) / 2)); }
@@ -282,10 +276,6 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 }
 .stepper button:disabled { opacity: 0.4; }
 .stepper output { display: block; font-size: 2.25rem; font-weight: 600; line-height: 1.1; }
-.turn { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--foot) + 3px); width: 54px; height: 54px; }
-.turn svg { display: block; width: 26px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 359px) { .luck { white-space: normal; max-width: 96px; line-height: 1; } }
-@media (max-width: 359px) { .turn { right: 4px; width: 46px; height: 46px; } }
 .next { margin: 6px 0 10px; }
 .roll {
   position: relative;
@@ -481,11 +471,9 @@ details[open] { padding-bottom: 20px; }
 }
 
 /* Phone on its side: result on the left, controls on the right. */
-@media (orientation: landscape) and (max-height: 500px) {
-  main { grid-template: minmax(0, 1fr) / 1fr minmax(280px, 40%); }
-  .ground { display: flex; flex-direction: column; justify-content: center; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.idle .dice .die .face svg { visibility: hidden; } /* blank until thrown: pips would look like a result */
+.idle .dice .die { filter: brightness(0.8); }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLog, rollsOf } from '../app/js/log.js';
+import { createLog, rollsOf, sideOf } from '../app/js/log.js';
 
 const memory = (initial = {}) => {
   const data = new Map(Object.entries(initial));
@@ -62,4 +62,12 @@ test('rolls without a player belong to the first one', () => {
   const rolls = [seven, { ...seven, player: 1 }, { ...seven, player: 2 }];
   assert.equal(rollsOf(rolls, 1).length, 2);
   assert.equal(rollsOf(rolls, 2).length, 1);
+});
+
+test('a game keeps the sides it was played with', () => {
+  assert.equal(sideOf([{}, { player: 2 }], 1), 'Faithful');
+  assert.equal(sideOf([{}, { player: 2 }], 2), 'Heretics');
+  const swapped = [{ player: 2, side: 'Heretics' }, { player: 1, side: 'Heretics' }];
+  assert.equal(sideOf(swapped, 1), 'Heretics');
+  assert.equal(sideOf(swapped, 2), 'Faithful');
 });

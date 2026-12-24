@@ -2,17 +2,17 @@
 
 /* Controls: forged iron and chipped red enamel, rendered by assets/pieces.py. */
 
-.stepper button, .turn, .roll {
+.stepper button, .roll {
   color: #dccba9;
   background: url(pieces/knob.webp) center / 100% 100% no-repeat;
   filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.75));
   text-shadow: 0 -1px 1px #000, 0 1px 0 rgb(255 235 205 / 0.25), 0 0 8px #000;
 }
 .roll { color: #f1e0c0; background-image: url(pieces/roll.webp); filter: hue-rotate(var(--turn)) brightness(0.92) saturate(calc(1.3 * var(--vivid))) drop-shadow(0 6px 6px rgb(0 0 0 / 0.75)); }
-.stepper button:active, .turn:active, .roll:active { transform: translateY(2px); }
-.stepper button:active, .turn:active { filter: brightness(0.65); }
+.stepper button:active, .roll:active { transform: translateY(2px); }
+.stepper button:active { filter: brightness(0.65); }
 .roll:active { filter: hue-rotate(var(--turn)) saturate(calc(1.3 * var(--vivid))) brightness(0.6); }
-.stepper button:focus-visible, .turn:focus-visible { border-radius: 50%; }
+.stepper button:focus-visible { border-radius: 50%; }
 .roll:focus-visible { border-radius: 20px; }
 .next { color: var(--quiet, #bfae95); }
 .bar .plain { text-shadow: 0 1px 5px #000, 0 0 2px #000; }
@@ -192,8 +192,8 @@
 [data-theme="plain"] .next { color: inherit; opacity: 0.8; }
 [data-theme="plain"] .die { filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.4)); }
 [data-theme="plain"] .die.out { filter: brightness(0.6) opacity(0.55); }
-[data-theme="plain"] .stepper button, [data-theme="plain"] .turn, [data-theme="plain"] .roll { filter: none; text-shadow: none; }
-[data-theme="plain"] .stepper button, [data-theme="plain"] .turn { border-radius: 50%; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
+[data-theme="plain"] .stepper button, [data-theme="plain"] .roll { filter: none; text-shadow: none; }
+[data-theme="plain"] .stepper button { border-radius: 50%; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
 [data-theme="plain"] .roll { border-radius: 31px; color: var(--button-ink); background: var(--button-colour); }
 [data-theme="plain"] .bloodbath .roll { color: #fff0d8; background: #d3240f; }
 [data-theme="plain"] .bloodbath .roll::after { border-radius: 31px; inset: 0; }
@@ -203,10 +203,3 @@
 [data-theme="plain"] .bar .tabs button[aria-pressed="true"] { color: #fff0d8; background: #d3240f; box-shadow: none; }
 [data-theme="plain"] .bar .tabs #deadly[aria-pressed="true"] { color: #101414; background: #9fb0ae; }
 [data-theme="plain"] .stepper button:active, [data-theme="plain"] .roll:active { filter: brightness(0.75); }
-
-/* In landscape the controls get their own panel. */
-@media (orientation: landscape) and (max-height: 500px) {
-  [data-theme="land"] .ground { background: #150c0a; }
-  [data-theme="land"] .result { padding-bottom: 14px; }
-  [data-animated] .ground { background: rgb(8 5 4 / 0.94); }
-}

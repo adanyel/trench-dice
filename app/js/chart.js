@@ -35,15 +35,16 @@ function paint({ left, right, top, floor, deep }, { kind, chances, plain, ceilin
   for (let p = 0; p <= ceiling + 1e-9; p += gap) {
     grid += `<path d="M${f(left)} ${f(y(p))}H${f(right)}"/><text x="${f(left - 6)}" y="${f(y(p) + 4)}" text-anchor="end">${Math.round(p * 100)}%</text>`;
   }
-  const every = count > 16 ? 2 : 1;
+  const every = count > 16 || step < 17 ? 2 : 1;
   const bars = chances.map(([t, p]) => {
     const tall = floor - y(p), r = Math.min(3, tall, bar / 2);
     const shape = `M${f(x(t) - bar / 2)} ${f(floor)}v${f(r - tall)}q0 ${f(-r)} ${f(r)} ${f(-r)}h${f(bar - 2 * r)}q${f(r)} 0 ${f(r)} ${f(r)}v${f(tall - r)}z`;
     const { tone } = outcome(kind, t);
+    const crowded = !(t === picked || t === rolled) && step < 24 && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
     const mark = `${t === picked ? ' picked' : ''}${t === rolled ? ' rolled' : ''}`;
     return (deep && p > 0 ? `<path class="deep ${tone}${mark}" d="M${f(x(t) - bar / 2)} ${f(floor + 24)}h${f(bar)}V${f(deep)}h${f(-bar)}z"/>` : '')
       + `<path class="${tone}${mark}" d="${shape}"/>`
-      + (mark || (t - first) % every === 0 ? `<text class="total-label${mark}" x="${f(x(t))}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
+      + (mark || (!crowded && (t - first) % every === 0) ? `<text class="total-label${mark}" x="${f(x(t))}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
   }).join('');
   const line = (list) => curve(list.map(([t, p]) => [x(t), y(p)]));
   return `<g class="grid">${grid}</g>${bars}`

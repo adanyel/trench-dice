@@ -14,6 +14,7 @@ app/                      everything that gets published
   dice.css                dice surfaces and how they are picked
   advanced.css            look of the advanced mode
   iron.css                iron frames of buttons, switches and panels
+  side.css                the phone on its side
   js/dice.js              works out the roll, never touches the screen
   js/effects.js           blood, smoke, sparks and glints
   js/steady.js            stops the zoom of two quick taps
@@ -26,7 +27,7 @@ app/                      everything that gets published
   js/throw.js             3D dice and the throw
   js/themes.js            current theme and fitting it to the screen
   js/looks.js             chosen dice, symbols and colours
-  js/symbols.js           symbols cut into the dice
+  js/symbols.js           faces of the dice and which ink suits them
   js/rules.js             thresholds of the rulebook and forecasts
   js/words.js             how rolls are written
   js/chart.js             chart of the odds
@@ -37,6 +38,7 @@ app/                      everything that gets published
   js/fire.js              animated trench (WebGL)
   photo/                  rendered 3D trench
   pieces/                 rendered buttons and dice surfaces
+  pieces/carved/          symbols of the dice, each in three inks
   previews/               theme previews
   fonts/                  typefaces and licences
   icons/                  made from assets/icon.svg
@@ -45,6 +47,8 @@ app/                      everything that gets published
 assets/icon.svg           original drawing of the icon
 assets/trench.py          3D model of the trench, for Blender
 assets/pieces.py          models of buttons and dice, for Blender
+assets/carve.js           models of the symbols (WebGL)
+assets/carve.mjs          renders them with Chrome into app/pieces/carved
 assets/pack-pieces.sh     prepares those images for the app
 assets/pack.sh            prepares the trench images for the app
 test/                     tests for dice, rules, log, luck, export, looks, offline list and syntax
@@ -72,7 +76,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 {
   version: 1,
   games: [
-    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly?, player? }] }
+    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly?, player?, side? }] }
   ]
 }
 ```
@@ -80,8 +84,8 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 - Every roll is saved before its animation.
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
 - Rolls of the simple mode have no `kind` and no `deadly`.
-- Rolls have a `player` only when `2 players` is on; without it they count as player 1.
-- Mode, number of players, theme, dice with their colours, `Keep after roll` and `Dice effects` have entries of their own.
+- Rolls have a `player` only when `2 players` is on; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
+- Mode, number of players, their sides, theme, dice with their colours, `Keep after roll` and `Dice effects` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.

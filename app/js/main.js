@@ -3,8 +3,8 @@ import { keepAwake } from './awake.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
-import { createLog, rollsOf } from './log.js';
-import { COLOURS, DICE, currentLook, dress, fetchDice, setLook, setSecond, startLook } from './looks.js';
+import { SIDES, createLog, rollsOf, sideOf } from './log.js';
+import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, setLook, setSecond, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { chance, count, judge, luck, rarity } from './luck.js';
 import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, setAdvanced, setFire, setHeat, setMood, setTheme, startThemes } from './themes.js';
@@ -12,11 +12,11 @@ import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
 import { neverZoom } from './steady.js';
-import { PIPS, SIXES, symbolSheet } from './symbols.js';
+import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto } from './throw.js';
 import { NORMAL, describe, flat, isBloodbath, ownDice, plural, remark, signed } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -44,6 +44,8 @@ let throwing = null; // the roll in the air, when it asks for dice of its own
 let advanced = false;
 let two = false; // two players share the phone
 let player = 1; // who holds it now
+let swapped = false; // player 1 is a Heretic
+try { swapped = localStorage.getItem(SIDES_KEY) === 'swapped'; } catch { /* start from Faithful */ }
 try { two = localStorage.getItem(PLAYERS_KEY) === '2'; } catch { /* start from one */ }
 try { advanced = localStorage.getItem(MODE_KEY) === 'advanced'; } catch { /* start from the simple mode */ }
 try { keepAfterRoll = localStorage.getItem(KEEP_KEY) === 'yes'; } catch { /* start from reset */ }
@@ -60,6 +62,11 @@ let waiting = false; // a Bloodbath or a DEADLY weapon was switched on and its d
 function draw(values, own) {
   dress($('dice'), own ?? currentLook().skin); // a Bloodbath always gets the demonic ones, a DEADLY weapon the black iron
   drawDice($('dice'), values, solid());
+}
+
+// Safari may leave a die clear when a picture on it arrives late.
+function redrawDice() {
+  if (!rolling) $('dice').replaceChildren(...$('dice').children);
 }
 
 /* What they give off */
@@ -113,9 +120,11 @@ function showResult(result) {
 
 function showIdle() {
   const next = plan();
-  draw(Array(next.base).fill(6), waiting ? ownDice(next) : null);
+  const count = next.base + Math.abs(mod);
+  draw(Array(count).fill(6), waiting ? ownDice(next) : null);
   $('total').textContent = '';
-  $('made').textContent = waiting ? `${describe({ ...next, mod: 0, injury: 0 })} ready` : 'Set your dice, then roll';
+  $('made').textContent = !waiting ? 'Set your dice, then roll'
+    : next.base === NORMAL ? `${count} dice ready` : `${describe({ ...next, mod: 0, injury: 0 })} ready`;
   $('result').classList.add('idle');
   giveOff();
 }
@@ -207,6 +216,9 @@ function step(by) {
   if (advanced) return expert.step(by);
   mod = Math.max(-MAX_MOD, Math.min(MAX_MOD, mod + by));
   showNext();
+  if (rolling) return;
+  waiting = !!mod || bloody || deadly; // the dice on screen are the ones about to be thrown; back at 0, the last roll returns
+  redraw();
 }
 
 async function throwDice() {
@@ -214,7 +226,7 @@ async function throwDice() {
   openPanel(null);
   showOdds(false); // the dice land where the chart is
   const next = advanced ? expert.plan() : plan();
-  const result = { ...roll(next), ...(advanced && { kind: next.kind }), ...('deadly' in next && { deadly: next.deadly }), ...(two && { player }) };
+  const result = { ...roll(next), ...(advanced && { kind: next.kind }), ...('deadly' in next && { deadly: next.deadly }), ...(two && { player, side: sideName(player) }) };
   log.add(result); // saved before the animation, so closing the app can't lose it
   $('warning').hidden = log.saved;
   const own = ownDice(result);
@@ -262,6 +274,9 @@ async function throwDice() {
 
 /* Two players */
 
+const sideName = (n) => SIDES[+((n === 2) !== swapped)];
+let left = {}; // what each player had set when the phone went to the other side
+
 const lastRoll = () => (two ? rollsOf(log.current.rolls, player) : log.current.rolls).at(-1) ?? null;
 
 function showLuck() {
@@ -271,23 +286,29 @@ function showLuck() {
   const all = log.current.rolls.length;
   $('log-size').textContent = all ? plural(all, 'roll') : '';
   $('luck').hidden = !two && !rolls.length;
-  first.textContent = two ? `Warband ${player}` : found;
-  second.textContent = two ? found : plural(rolls.length, 'roll');
+  first.textContent = two ? sideName(player) : found;
+  second.textContent = two ? found : `in ${plural(rolls.length, 'roll')}`;
 }
 
-// Each player starts from plain dice, and finds their own last roll.
+function nameSides() {
+  $('turn').setAttribute('aria-label', `Turn the screen to the ${sideName(3 - player)}`);
+  $('screen').dataset.name = sideName(player);
+  $('sides').hidden = !two;
+  $('side-faithful').setAttribute('aria-pressed', sideName(player) === SIDES[0]);
+  $('side-heretics').setAttribute('aria-pressed', sideName(player) === SIDES[1]);
+}
+
+// Each player finds the phone as they left it: their last roll and what they had set for the next one.
 function passTo(next) {
   player = next;
   openPanel(null);
   showOdds(false);
-  bloody = deadly = false;
-  mod = injury = 0;
-  waiting = false;
-  expert.reset();
+  ({ bloody, deadly, mod, injury, waiting } = left[player]?.simple ?? { bloody: false, deadly: false, mod: 0, injury: 0, waiting: false });
+  expert.restore(left[player]?.advanced);
   document.documentElement.classList.toggle('flipped', player === 2);
   setSecond(player === 2);
   $('turn').hidden = !two;
-  $('turn').setAttribute('aria-label', `Turn the screen to warband ${3 - player}`);
+  nameSides();
   $('two').setAttribute('aria-checked', two);
   shown = lastRoll();
   redraw();
@@ -296,15 +317,39 @@ function passTo(next) {
   fit();
 }
 
+// The name of who gets the phone, large, while the screen turns.
+let naming = 0;
+function announce() {
+  const { classList } = document.documentElement;
+  classList.remove('passing');
+  void $('screen').offsetWidth; // starts again after a quick second tap
+  classList.add('passing');
+  clearTimeout(naming);
+  naming = setTimeout(() => classList.remove('passing'), 900);
+}
+
 $('turn').onclick = () => {
   if (rolling) return;
+  left[player] = { simple: { bloody, deadly, mod, injury, waiting }, advanced: expert.settings };
   passTo(3 - player);
-  $('spoken').textContent = `Warband ${player}`;
+  announce();
+  $('spoken').textContent = sideName(player);
 };
+// Whoever has the phone picks their side, and the other gets the other one.
+function takeSide(name) {
+  if (name === sideName(player)) return;
+  swapped = !swapped;
+  try { localStorage.setItem(SIDES_KEY, swapped ? 'swapped' : 'usual'); } catch { /* lasts until closing */ }
+  nameSides();
+  showLuck();
+}
+$('side-faithful').onclick = () => takeSide(SIDES[0]);
+$('side-heretics').onclick = () => takeSide(SIDES[1]);
 $('two').onclick = () => {
   if (rolling) return;
   two = !two;
   try { localStorage.setItem(PLAYERS_KEY, two ? '2' : '1'); } catch { /* lasts until closing */ }
+  left = {};
   passTo(1);
 };
 
@@ -316,7 +361,7 @@ const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', h
 const WORST = 3; // rolls named at the top; the list below marks them all
 
 // How the game went: the rolls against the odds, for each player when there are two.
-function summary(rolls) {
+function summary(rolls, name) {
   const named = (title, list) => (list.length ? [el('h3', { textContent: title }),
     el('ul', { className: 'odd-ones' }, ...list.slice(0, WORST).map((r) => el('li', {},
       el('b', { textContent: r.total }), ` with ${describe(r)}`,
@@ -330,13 +375,13 @@ function summary(rolls) {
   const rule = el('p', { className: 'drift rule', textContent: 'Unlucky: under 7 when 7 or more had at least 2 chances in 3. Lucky: 7 or more when it had at most 1 in 3.' });
   if (!rolls.some((r) => r.player === 2)) return [...report(rolls), rule];
   return [el('div', { className: 'sides' }, ...[1, 2].map((n) =>
-    el('section', {}, el('p', { className: 'who', textContent: `Warband ${n}` }), ...report(rollsOf(rolls, n))))), rule];
+    el('section', {}, el('p', { className: 'who', textContent: name(n) }), ...report(rollsOf(rolls, n))))), rule];
 }
 
-function rollList(rolls) {
+function rollList(rolls, name) {
   const both = rolls.some((r) => r.player === 2);
   return el('ol', { className: 'rolls' }, ...rolls.toReversed().map((r) => el('li', {},
-    el('time', {}, clock.format(r.at), ...(both ? [el('small', { textContent: `W${r.player ?? 1}` })] : [])),
+    el('time', {}, clock.format(r.at), ...(both ? [el('small', { textContent: name(r.player ?? 1) })] : [])),
     el('span', { textContent: signed(r.mod) }),
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
@@ -350,7 +395,7 @@ function showLog() {
   const { rolls } = log.current;
   $('new-game').hidden = !rolls.length;
   $('current').replaceChildren(...(rolls.length
-    ? [...summary(rolls), rollList(rolls)]
+    ? [...summary(rolls, sideName), rollList(rolls, sideName)]
     : [el('p', { textContent: 'No rolls yet. Every roll you make is saved here.' })]));
 
   $('save-csv').hidden = !rolls.length && !log.previous.length;
@@ -360,6 +405,7 @@ function showLog() {
 }
 
 function gameEntry(game) {
+  const name = (n) => sideOf(game.rolls, n); // as they were called then
   const amount = plural(game.rolls.length, 'roll');
   const remove = el('button', { type: 'button', className: 'plain delete', textContent: 'Delete game' });
   remove.onclick = async () => {
@@ -370,8 +416,8 @@ function gameEntry(game) {
   };
   return el('details', {},
     el('summary', {}, el('span', { textContent: day.format(game.startedAt) }), el('span', { textContent: amount })),
-    ...summary(game.rolls),
-    rollList(game.rolls),
+    ...summary(game.rolls, name),
+    rollList(game.rolls, name),
     remove);
 }
 
@@ -433,7 +479,7 @@ function toggle(bath, weapon) {
   if (rolling) return;
   const on = bath > bloody || weapon > deadly;
   setInjury(bath, weapon);
-  waiting = bloody || deadly;
+  waiting = !!mod || bloody || deadly;
   openPanel(on ? 'bloodbath' : null);
   redraw();
 }
@@ -472,7 +518,7 @@ $('advanced').onclick = () => {
   try { localStorage.setItem(MODE_KEY, advanced ? 'advanced' : 'simple'); } catch { /* lasts until closing */ }
   openPanel(null);
   showOdds(false);
-  waiting = !advanced && (bloody || deadly);
+  waiting = !advanced && (!!mod || bloody || deadly);
   expert.clear();
   $('advanced').setAttribute('aria-checked', advanced);
   setAdvanced(advanced);
@@ -521,7 +567,7 @@ function showThemes() {
     return choice;
   }));
   $('theme-colours').replaceChildren(...(currentTheme().id === 'plain' ? [colourRow('screen'), colourRow('button')] : []));
-  $('whose').textContent = two ? `Dice for warband ${player}` : 'Dice';
+  $('whose').textContent = two ? `Dice for the ${sideName(player)}` : 'Dice';
   showSkins();
   showLetters();
 }
@@ -546,12 +592,13 @@ function showSkins() {
   $('skins').replaceChildren(...DICE.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
     dress(sample, id);
-    sample.innerHTML = face(5);
+    sample.innerHTML = face(5, { ...currentLook(), ink: wornBy(sample) });
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === skin);
     choice.disabled = rolling;
     choice.onclick = () => {
       setLook({ skin: id });
+      fetchSymbols(redrawDice);
       refreshLook();
       redraw();
       if (id === 'plain') showSkins();
@@ -569,12 +616,13 @@ function showSymbols() {
   const list = (all, part, value) => all.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
     dress(sample, look.skin);
-    sample.innerHTML = face(value, { ...look, [part]: id });
+    sample.innerHTML = face(value, { ...look, [part]: id, ink: wornBy(sample) });
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === look[part]);
     choice.disabled = rolling;
     choice.onclick = () => {
       setLook({ [part]: id });
+      fetchSymbols(redrawDice);
       redraw();
       showSymbols();
     };
@@ -606,6 +654,10 @@ function colourRow(part) {
     input.value = colour;
     refreshLook();
     mark();
+    if (part !== 'dice') return;
+    showSymbols(); // light symbols on a dark colour and the other way round
+    fetchSymbols(redrawDice);
+    if (!rolling) redraw();
   };
   input.oninput = () => pick(input.value);
   mark();
@@ -633,7 +685,8 @@ $('new-game').onclick = async () => {
     log.newGame();
     showLog();
     shown = null;
-    waiting = bloody || deadly;
+    left = {};
+    waiting = !!mod || bloody || deadly;
     redraw();
     showLuck();
   }
@@ -644,7 +697,6 @@ $('new-game').onclick = async () => {
 // Opened from the Home Screen: the page takes the whole height of the screen (see style.css).
 document.documentElement.classList.toggle('alone', navigator.standalone === true);
 
-document.body.insertAdjacentHTML('beforeend', symbolSheet());
 $('warning').hidden = log.saved;
 startLetters();
 startLook();
@@ -653,9 +705,8 @@ showFire();
 $('advanced').setAttribute('aria-checked', advanced);
 showView();
 passTo(1);
-fetchDice((skin) => {
-  if (!rolling && skin === $('dice').dataset.skin) $('dice').replaceChildren(...$('dice').children);
-});
+fetchDice((skin) => { if (skin === $('dice').dataset.skin) redrawDice(); });
+fetchSymbols(redrawDice);
 showKeep();
 showLively();
 keepAwake();

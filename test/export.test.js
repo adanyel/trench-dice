@@ -9,8 +9,8 @@ const bath = { at, base: 4, mod: 0, injury: -1, dice: [6, 5, 4, 3], kept: [0, 1,
 test('one line for each roll, games numbered from the oldest', () => {
   const lines = toCsv([{ rolls: [miss] }, { rolls: [] }, { rolls: [bath] }]).trimEnd().split('\r\n');
   assert.equal(lines.length, 3);
-  assert.equal(lines[1], '1,2026-12-24,21:05:09,2,Action,no,no,2,0,1 2 3 2,2 3,5,91,unlucky');
-  assert.match(lines[2], /^2,2026-12-24,21:05:09,1,,yes,yes,0,-1,6 5 4 3,6 5 4 3,17,/);
+  assert.equal(lines[1], '1,2026-12-24,21:05:09,Heretics,Action,no,no,2,0,1 2 3 2,2 3,5,91,unlucky');
+  assert.match(lines[2], /^2,2026-12-24,21:05:09,,,yes,yes,0,-1,6 5 4 3,6 5 4 3,17,/);
   for (const line of lines) assert.equal(line.split(',').length, 14);
 });
 

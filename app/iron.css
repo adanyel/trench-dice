@@ -51,3 +51,29 @@
 @media (max-width: 359px) {
   :root:not([data-theme="plain"]) .bar .tabs button { padding: 0 9px; font-size: 1.0625rem; }
 }
+
+/* The second player: the bar takes their light too, so it is clear at a glance who has the phone */
+.flipped:root:not([data-theme="plain"]) main:not(.bloodbath, .deadly) .bar .tabs button[aria-pressed="true"] { background: linear-gradient(color-mix(in srgb, var(--glow) 55%, #14100e), color-mix(in srgb, var(--glow) 25%, #0c0908)); }
+.flipped[data-theme="advanced"] main:not(.bloodbath, .deadly) { background: radial-gradient(130% 75% at 50% 100%, color-mix(in srgb, var(--glow) 34%, transparent), transparent), linear-gradient(color-mix(in srgb, var(--glow) 16%, #0c0908), #060404); }
+
+/* While the screen turns: the name of who gets it */
+.passing main::after { content: attr(data-name); position: absolute; z-index: 6; inset: 0; display: grid; place-items: center; font: 600 min(4.5rem, 18vw)/1 var(--title); color: #f6e7c8; text-shadow: 0 0 34px var(--glow), 0 3px 6px #000; background: linear-gradient(transparent 20%, rgb(5 3 3 / 0.88) 42% 58%, transparent 80%), rgb(5 3 3 / 0.35); pointer-events: none; animation: named 0.88s ease-in both; }
+@keyframes named { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
+
+/* The way in for the other player: like the menu button, in the light of their own dice, so they know it is theirs */
+.bar .take { margin-left: auto; color: #fff1d8; }
+.bar .take[hidden] { display: none; }
+.bar .take:not([hidden]) + .burger { margin-left: 8px; }
+.bar .take svg { filter: none; stroke-width: 2.2; }
+[data-theme="plain"] .bar .take { background: color-mix(in srgb, var(--theirs) 70%, #14100e); }
+:root:not([data-theme="plain"]) .bar .take::after { content: ""; position: absolute; z-index: -1; inset: 7px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--theirs) 74%, #14100e), color-mix(in srgb, var(--theirs) 40%, #0c0908) 85%); }
+
+/* Who is playing and how their luck is going: one small line under Roll */
+.ground:has(.luck:not([hidden])) { padding-bottom: calc(max(12px, var(--below)) + 2px); }
+.ground .luck { position: relative; z-index: 2; display: flex; align-items: baseline; justify-content: center; gap: 8px; width: fit-content; min-height: 0; margin: 7px auto 0; padding: 0 16px; font-size: 1rem; line-height: 1.25; white-space: nowrap; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
+.ground .luck[hidden] { display: none; }
+.ground .luck::after { content: ""; position: absolute; inset: 0 0 -18px; }
+.ground .luck b { display: inline; font: 600 1.1875rem/1.1 var(--title); color: color-mix(in srgb, var(--glow) 45%, #ffe9c4); }
+@media (orientation: landscape) and (max-height: 500px) { .ground:has(.luck:not([hidden])) { padding-bottom: 0; } }
+[data-theme="plain"] .ground .luck { text-shadow: none; }
+[data-theme="plain"] .ground .luck b { color: inherit; }

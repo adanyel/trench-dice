@@ -43,3 +43,12 @@ test('two players never get the same light, whatever dice they pick', () => {
     assert.notEqual(light?.colour ?? null, colour, `${a} and ${b}`);
   }
 });
+
+test('dice of similar colours still give two lights that differ', () => {
+  const dice = '#a3191a';
+  for (const [a, b] of [['bone', 'ember'], ['iron', 'marble'], ['marble', 'iron'], ['iron', 'obsidian'], ['lapis', 'obsidian'], ['blood', 'ember']]) {
+    const picked = DICE.find((d) => d.id === b);
+    assert.notEqual(secondLight({ skin: a, dice }, { skin: b, dice }).colour, picked.tint, `${a} and ${b}`);
+  }
+  assert.equal(secondLight({ skin: 'bone', dice }, { skin: 'lapis', dice }).colour, '#2f5fd0');
+});

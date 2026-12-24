@@ -1,6 +1,6 @@
 // What the player picks beyond the theme: the dice, and the colours of the plain theme.
 
-import { PIPS, SIXES } from './symbols.js';
+import { PIPS, SIXES, inkOn, picture } from './symbols.js';
 
 const KEY = 'trench-dice-look';
 
@@ -52,21 +52,31 @@ const isCold = (light) => {
   return saturation > 0.1 && degrees > 150 && degrees < 290;
 };
 
+// Lights of one family look alike on the scene: Bone and Embers are both a warm fire, Gunmetal and Marble both grey.
+const family = (light) => {
+  const [degrees, saturation] = light ? hue(light.colour) : [0, 1];
+  return { grey: saturation < 0.3, tone: isCold(light) ? 'cold' : saturation > 0.2 && degrees > 60 && degrees <= 150 ? 'green' : 'warm' };
+};
+const alike = (a, b) => (a.grey && b.grey) || a.tone === b.tone;
+
 // What the second player has, given the first player's dice and their own choice, if any.
 export function secondDice(first, own) {
   return { ...own, skin: own.skin ?? (isCold(lightFrom(first)) ? 'brass' : 'lapis') };
 }
 
-// The second player's light. With the same dice as the first it changes anyway, to tell the two apart.
+// The second player's light. With dice of a similar colour to the first's it changes anyway, to tell the two apart.
 export function secondLight(first, own) {
   const light = lightFrom(own), before = lightFrom(first);
-  if (light?.colour !== before?.colour) return light;
-  return { colour: isCold(before) ? '#c98a2e' : '#3f7fc0', strength: 0.5 };
+  if (!alike(family(light), family(before))) return light;
+  return { colour: isCold(before) ? '#c98a2e' : '#3f7fc0', strength: 0.72 };
 }
 
 const dice = () => (second ? { ...secondDice(look, other), pips: other.pips ?? look.pips, six: other.six ?? look.six } : { skin: look.skin, dice: look.dice });
 
 export const currentTint = () => (second ? secondLight(look, dice()) : lightFrom(look));
+
+// The light of whoever doesn't have the phone, for the button that is theirs. Bone keeps the fire of the scene.
+const theirs = () => (second ? lightFrom(look) : secondLight(look, secondDice(look, other)))?.colour ?? '#d9601f';
 
 export function setSecond(on) {
   second = on;
@@ -82,17 +92,25 @@ export function hue(colour) {
   return [Math.round(turn * 60), spread / high];
 }
 
+// `share` from 0, all `a`, to 1, all `b`.
+const blend = (a, b, share) => `#${[1, 3, 5].map((i) => {
+  const [x, y] = [a, b].map((c) => parseInt(c.slice(i, i + 2), 16));
+  return Math.round(x + (y - x) * share).toString(16).padStart(2, '0');
+}).join('')}`;
+
 function apply() {
   const { style } = document.documentElement;
   const tint = currentTint();
   style.setProperty('--tint', tint?.colour ?? 'transparent');
   style.setProperty('--glow', tint?.colour ?? '#e8551a');
   style.setProperty('--tint-strength', tint?.strength ?? 0);
+  style.setProperty('--theirs', theirs());
   // The enamel of the button is red, so turning it by the hue gives the wanted colour.
   const [degrees, saturation] = tint ? hue(tint.colour) : [0, 1];
   style.setProperty('--turn', `${degrees}deg`);
   style.setProperty('--vivid', Math.round((0.1 + saturation * 1.2) * 100) / 100);
-  const now = currentLook();
+  const now = { ...currentLook() };
+  if (second) for (const part of ['screen', 'button']) now[part] = blend(now[part], tint?.colour ?? '#c98a2e', 0.4); // Plain Colours has no scene to tint
   for (const part of Object.keys(COLOURS)) {
     style.setProperty(`--${part}-colour`, now[part]);
     style.setProperty(`--${part}-ink`, ink(now[part]));
@@ -136,12 +154,33 @@ const kept = [];
 export function fetchDice(arrived) {
   for (const { id } of DICE) {
     if (['bone', 'blood', 'plain'].includes(id)) continue; // drawn without pictures
-    const picture = new Image();
-    picture.src = `pieces/${id}.webp`;
-    kept.push(picture); // or the browser may forget it before it is needed
-    picture.decode().then(() => arrived(id), () => {});
+    const image = new Image();
+    image.src = `pieces/${id}.webp`;
+    kept.push(image); // or the browser may forget it before it is needed
+    image.decode().then(() => arrived(id), () => {});
   }
 }
+
+// The same for the symbols: those in use, for both players and with the dice of a Bloodbath and of a DEADLY weapon.
+const carved = new Set();
+export function fetchSymbols(arrived) {
+  const mine = [look, { ...look, ...secondDice(look, other), pips: other.pips ?? look.pips, six: other.six ?? look.six }];
+  const wanted = mine.flatMap(({ skin, dice, pips, six }) => [inkOn(skin, isLight(dice)), 'gold', 'pale']
+    .flatMap((ink) => [pips !== 'dots' && picture(pips, ink), six !== 'normal' && picture(six, ink)]));
+  for (const src of new Set(wanted.filter(Boolean))) {
+    if (carved.has(src)) continue;
+    carved.add(src);
+    const image = new Image();
+    image.src = src;
+    kept.push(image);
+    image.decode().then(arrived, () => {});
+  }
+}
+
+const isLight = (colour) => ink(colour) === '#15100e';
+
+// The ink for the symbols on a box of dice, or on a sample, already dressed.
+export const wornBy = (box) => inkOn(box.classList.contains('bloody') ? 'blood' : box.dataset.skin, isLight(currentLook().dice));
 
 // Dresses a box of dice, or a sample in the list, in the given skin.
 export function dress(box, skin) {

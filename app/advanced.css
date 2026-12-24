@@ -40,6 +40,7 @@
 [data-theme="advanced"] .dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --die: min(19cqh, 19cqw, 88px); }
 [data-theme="advanced"] .dice[data-size="small"] { --die: min(11cqh, 14cqw, 64px); gap: 10px; max-width: calc(5 * var(--die) + 42px); }
 [data-theme="advanced"] .dice[data-size="tiny"] { --die: min(10cqh, 12.5cqw, 58px); gap: 8px; max-width: calc(6 * var(--die) + 42px); }
+[data-theme="advanced"] main:has(#extras:not([hidden])) .dice[data-size="large"] { --die: min(16cqh, 23cqw, 92px); } /* clear of the bar */
 [data-theme="advanced"] .dice::before { display: none; } /* it would darken the result under the dice */
 [data-theme="advanced"] .idle .dice .die { filter: brightness(0.62) drop-shadow(0 7px 8px rgb(0 0 0 / 0.75)); }
 [data-theme="advanced"] .idle .face svg { visibility: hidden; } /* blank until thrown: pips would look like a result */

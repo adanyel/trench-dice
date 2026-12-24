@@ -69,3 +69,11 @@ export function createLog(storage, now = Date.now) {
 
 // Rolls made before a second player joined belong to the first one.
 export const rollsOf = (rolls, player) => rolls.filter((r) => (r.player ?? 1) === player);
+
+// What each player fought for. The name is saved with the roll, so a later swap doesn't rename old games.
+export const SIDES = ['Faithful', 'Heretics'];
+export function sideOf(rolls, player) {
+  const last = rolls.findLast((r) => r.side);
+  if (!last) return SIDES[player - 1];
+  return last.player === player ? last.side : SIDES.find((side) => side !== last.side);
+}

@@ -41,13 +41,15 @@ export function fit() {
   if (!theme) return;
   const screen = box($('screen')), sky = box($('sky'));
   const m = { w: screen.w, h: screen.h, sky, halo: box($('halo')), total: box($('total')) };
-  const sideways = sky.w < screen.w - 1;
+  const sideways = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+  m.sideways = sideways;
   m.horizon = sideways ? sky.h * 0.92 : box($('ground')).top;
   if (theme === ADVANCED) {
     // Only a backdrop: the flames rise from the bottom of the screen, behind everything, and the smoke is almost black.
     fire?.shade(0.34);
     fire?.layout(m.w, m.h, m.h, m.w / 2, m.w);
   } else if (theme.draw) $('scene').innerHTML = theme.draw(m);
+  else if (sideways) fire?.layout(m.w, m.h, m.h * (theme.bare ? 0.97 : 0.52), box($('dice')).x, m.w * 0.62);
   else fire?.layout(m.w, m.h, m.halo.bottom + (box($('dice')).top - m.halo.bottom) * 0.72, sky.x, sky.w);
 }
 
@@ -150,8 +152,10 @@ export function coverScene(value) {
 
 export function impact() {
   fire?.blast();
-  if (!theme.animated) return;
-  $('screen').animate(
-    [[0, 0], [-7, 5], [6, -4], [-4, -3], [3, 2], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` })),
+  const shake = (node, force) => node.animate(
+    [[0, 0], [-7, 5], [6, -4], [-4, -3], [3, 2], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * force}px, ${y * force}px)` })),
     { duration: 320, easing: 'ease-out' });
+  if (theme.animated) shake($('screen'), 1);
+  // In the advanced mode the chart and the figures stay still, or they could not be read.
+  else if (theme === ADVANCED) for (const node of [$('scene'), $('dice').parentElement]) shake(node, 0.5);
 }

@@ -46,12 +46,12 @@ export function noMansLand({ w, h, sky, halo, horizon }) {
     <rect y="${horizon + 4}" width="${w}" height="${Math.max(0, h - horizon)}" filter="url(#soil)" opacity=".28"/>`);
 }
 
-export function stainedGlass({ w, h, sky, total }) {
-  const cx = sky.w / 2, cy = total.y;
+export function stainedGlass({ w, h, sky, total, sideways }) {
+  const cx = sideways ? total.x : sky.w / 2, cy = total.y;
   const inner = total.h * 0.62;
   const k = inner / 68;
   const sill = sky.h - 14;
-  const wide = Math.min(sky.w - 28, 420);
+  const wide = sideways ? 212 : Math.min(sky.w - 28, 420); // on its side, a narrow window with the total in it
   const l = cx - wide / 2, r = cx + wide / 2;
   const top = Math.max(6, cy - 152 * k);
   const shoulder = Math.min(cy + 92 * k, sill - 30);

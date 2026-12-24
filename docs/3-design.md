@@ -24,7 +24,7 @@ The theme is chosen from the menu, under `Themes, dice and lettering`, with prev
 
 - Sky, smoke, flames, embers and the light on the planks are worked out in real time.
 - The modifier is visible: +1D feeds the fire, −1D smothers it.
-- When the dice hit the ground there is an explosion on the horizon and the screen shakes for a third of a second.
+- When the dice hit the ground there is an explosion on the horizon and the screen shakes for a third of a second. In the advanced mode the shake is half as strong and moves only the dice and the fire: the chart and the figures stay still.
 - Now and then distant artillery flashes light up.
 
 ### Plain Colours
@@ -56,7 +56,7 @@ Bone, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain,
 - A Bloodbath always uses the Demon dice, whichever are chosen.
 - Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
 
-- Symbols are cut into the face: dark shapes with a light lower edge, in the colour of the dots of those dice. No more than 13% of the face each, so that a 5 and a 6 can be counted at a glance. All are drawn for this app (`js/symbols.js`).
+- Symbols look carved by hand and worn, never like icons: skull, goat and bone are modelled in 3D and turned into ink, with cracks and light from one side; the others are cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon and Lapis. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`).
 
 ## Buttons
 
@@ -81,7 +81,7 @@ They all ship with the project along with their licences. Reading the digits fro
 
 ```
 ┌───────────────────────────┐
-│ Bloodbath               ≡ │
+│ Bloodbath  Deadly     ⟳ ≡ │
 │                           │
 │       ▣     ▢     ▣       │  ▣ kept  ▢ discarded
 │                           │
@@ -95,6 +95,7 @@ They all ship with the project along with their licences. Reading the digits fro
 │      ┌─────────────┐      │
 │      │    Roll     │      │
 │      └─────────────┘      │
+│   Faithful 3 unlucky, …   │
 └───────────────────────────┘
 ```
 
@@ -108,11 +109,12 @@ They all ship with the project along with their licences. Reading the digits fro
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.
 - The dice stay where they land, in the order they were rolled. Sorting them looked fake, even as an animation.
-- With the phone on its side, the result is on the left and the controls on the right.
+- With the phone on its side, the total is on the left, the dice in the middle and the controls on the right, over a scene as wide as the screen. In the advanced mode the chart takes the middle and the dice stand over their total. The menu opens in two columns.
 
-- With two players, the button that turns the screen is to the right of `Roll`, 54 px, away from `+`. A tap by mistake costs nothing: another tap brings everything back.
-- The turn takes 0.4 seconds, so it is clear that the same page went to the other side. It is instant with reduced motion.
-- The second player gets another light on the scene and another `Roll`, never another meaning: red, amber and brown say the same in the chart, and a Bloodbath is always red.
+- With two players, the button that turns the screen is beside the menu, 48 px: next to the player opposite, who takes the turn as on a chess clock, and far from `Roll`. It has the frame of the menu button and the light of the other player's dice. A tap by mistake costs nothing: another tap brings everything back, modifiers included.
+- Under `Roll`, in small letters, the name of who is playing in the colour of their light, and their luck. The bar at the top stays free.
+- The turn takes 0.4 seconds, so it is clear that the same page went to the other side. The name of who gets the phone stands in the middle for half a second and then fades. With reduced motion the turn is instant.
+- The second player gets another light on the scene and another `Roll`, even when the dice of the two have similar colours, never another meaning: red, amber and brown say the same in the chart, and a Bloodbath is always red.
 
 ### First launch
 

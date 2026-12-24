@@ -77,13 +77,14 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Reading a roll
 
+- Before the roll, the dice on screen are the ones about to be thrown, blank: each `+` or `−` adds one. Back at 0, the last roll returns.
 - Dice stay in the order they were rolled. The ones that don't count go dark and are struck through; nothing is moved or hidden.
 - An unlucky or lucky roll says how rare it was, in both modes: `Unlucky 1 in 259` is the chance of a total that low or lower, `Lucky 1 in 36` of one that high or higher, with the same dice and modifiers. Other rolls say nothing.
 - A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
 
 ## Symbols on the dice
 
-Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams, bones, crosses, bullet holes or coffins, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram or sigil. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
+Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams, broken bones, crosses, bullet holes or coffins, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram or sigil. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 ## Lettering
 
@@ -91,13 +92,14 @@ Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams,
 
 ## Two players
 
-`2 players` in the menu adds a round button with two arrows, to the right of `Roll`.
+The phone lies on the table between the players, and whoever is about to roll takes the turn. `2 players` in the menu adds a button with two turning arrows beside the menu: at the top, so on the side of the player opposite, in the colour of their light.
 
 - A tap turns the whole screen upside down for the player opposite, menus and log included, and changes its colour. A Bloodbath is red for both.
 - Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. Theme and background are shared.
-- On screen the two are `Warband 1` and `Warband 2`.
+- The two are `Faithful` and `Heretics`. The name of who is playing is under `Roll`, and shows large in the middle while the screen turns.
+- `Side` in the menu, under `2 players`, gives the other side to whoever has the phone, and theirs to the opponent. It is remembered. Earlier games keep the names they were played with.
 - Every roll is saved with its player. Rolls made before the switch was on belong to player 1.
-- After each turn the modifiers start from 0, even with `Keep after roll`, and the last roll of that player is back on screen. In the advanced mode the dice are blank and `Action` is selected.
+- Each player keeps what they had set for the next roll until they roll: modifiers, `Bloodbath`, `Deadly` and, in the advanced mode, the kind of roll. A tap by mistake loses nothing. The last roll of that player is back on screen too; in the advanced mode the dice are blank.
 - The app always reopens on player 1.
 
 ## Luck
@@ -109,7 +111,7 @@ The question after a game is which likely rolls failed, so luck is counted in ro
 - **Lucky**: 7 or more, when it had at most 1 chance in 3. With 2 dice that means making it with -1D or worse.
 - Every other roll went as it could be expected, and does not count.
 
-The count, such as `3 unlucky, 1 lucky`, is always at the top of the screen, between the button on the left and the menu, and covers the whole game. With two players it is about the one holding the phone. It changes when the dice have stopped, and a tap opens the log.
+The count, such as `3 unlucky, 1 lucky`, is always in small letters under `Roll` and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped, and a tap opens the log.
 
 The app cannot know which rolls mattered most: it only knows which ones went against the odds. The chances are in [Dice](2-dice.md#luck).
 
@@ -137,12 +139,12 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
 - Each row has the time, the modifier, every die (discarded ones faded) and the total. The latest is at the top.
 - At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with how rare it was: `Unlucky, 1 in 259`.
-- With two players there is one summary for each, side by side, under `Warband 1` and `Warband 2`. Each roll says `W1` or `W2`.
+- With two players there is one summary for each, side by side, under `Faithful` and `Heretics`. Each roll names its side.
 - Rolls made in the advanced mode also say `Action` or `Injury`.
 - The log survives closing the app and restarting the phone.
 - `New game` asks for confirmation and starts a new game. Earlier games can still be read, with the date and time they started.
 - A game is deleted only with an explicit command and a confirmation. Single rolls cannot be edited.
-- `Download CSV`, after the games, saves every roll of every game for a spreadsheet: game, date, time, warband, kind of roll, modifiers, dice, total, chance of 7+ and whether it was unlucky or lucky. On a phone it opens the share sheet, to save the file or send it.
+- `Download CSV`, after the games, saves every roll of every game for a spreadsheet: game, date, time, side, kind of roll, modifiers, dice, total, chance of 7+ and whether it was unlucky or lucky. On a phone it opens the share sheet, to save the file or send it.
 
 ## Out of scope
 

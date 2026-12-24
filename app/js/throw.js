@@ -1,6 +1,6 @@
 // Drawing and throwing the dice on screen.
 
-import { currentLook } from './looks.js';
+import { currentLook, wornBy } from './looks.js';
 import { place } from './place.js';
 import { faceArt } from './symbols.js';
 
@@ -12,15 +12,16 @@ const FLICKER_MS = 420;
 
 const STRIKE = '<svg class="strike" viewBox="0 0 100 100"><path d="M12 88 88 12"/></svg>';
 
-export const face = (value, look = currentLook()) => `<div class="face front">${faceArt(value, look)}</div>`;
-const cube = (value, look = currentLook()) => `<div class="cube" style="transform:rotateX(${TURN[value][0]}deg) rotateY(${TURN[value][1]}deg)">${
+export const face = (value, look) => `<div class="face front">${faceArt(value, look)}</div>`;
+const cube = (value, look) => `<div class="cube" style="transform:rotateX(${TURN[value][0]}deg) rotateY(${TURN[value][1]}deg)">${
   [1, 2, 3, 4, 5, 6].map((v) => `<div class="face f${v}">${faceArt(v, look)}</div>`).join('')}</div>`;
 
 const size = (count) => (count <= 3 ? 'large' : count <= 5 ? 'medium' : count <= 10 ? 'small' : 'tiny');
 
 export function drawDice(box, values, solid) {
   box.dataset.size = size(values.length);
-  box.innerHTML = values.map((v) => `<div class="die">${solid ? cube(v) : face(v)}${STRIKE}</div>`).join('');
+  const look = { ...currentLook(), ink: wornBy(box) };
+  box.innerHTML = values.map((v) => `<div class="die">${solid ? cube(v, look) : face(v, look)}${STRIKE}</div>`).join('');
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

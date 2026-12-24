@@ -48,6 +48,10 @@ Dice that land as rolled and then slide into line, the Hellfire theme, the same 
 
 Dice stay in the order they were rolled, `Bloodbath` and `Deadly` side by side in the simple mode too, iron frames everywhere, the strip of results in enamel, symbols in place of the dots and a six of its own: built and published on 24 December 2026.
 
+## Version 9
+
+Carved symbols, a light shake in the advanced mode, dice that appear as they are added, a layout for the phone on its side, and a new way to share the phone: `Faithful` and `Heretics`, a turn taken from the other side of the table, modifiers kept for each player, name and luck under `Roll`: built, tried in Chrome and in the iOS Simulator and published on 24 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.
