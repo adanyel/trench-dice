@@ -69,11 +69,16 @@
   text-align: left;
   text-shadow: 0 1px 4px #000, 0 0 14px #000;
 }
-[data-theme="advanced"] .total { grid-row: span 2; align-self: center; min-width: 0; font-size: clamp(3.5rem, 20cqh, 7.5rem); color: #f6e7c8; text-shadow: 0 0 34px color-mix(in srgb, var(--glow) 60%, transparent); }
+[data-theme="advanced"] .total { grid-row: span 2; align-self: center; min-width: max-content; font-size: clamp(3.5rem, 20cqh, 7.5rem); color: #f6e7c8; text-shadow: 0 0 34px color-mix(in srgb, var(--glow) 60%, transparent); }
 [data-theme="advanced"] .verdict { align-self: end; font-size: clamp(1.5rem, 5.5cqh, 2.125rem); font-weight: 600; line-height: 1.05; }
 [data-theme="advanced"] .verdict[data-tone="best"] { color: #ff6a50; }
 [data-theme="advanced"] .verdict[data-tone="good"] { color: #f0b867; }
 [data-theme="advanced"] .made { min-height: 0; font-size: 1.0625rem; font-weight: 400; line-height: 1.2; color: #cbbca3; }
+/* A line of its own under both, between two thin rules. */
+[data-theme="advanced"] .fate { grid-column: 1 / -1; justify-self: center; margin-top: 4px; padding: 2px 16px 4px; font-size: 1.125rem; color: #cbbca3; border-block: 1px solid rgb(230 217 191 / 0.25); background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.6) 20% 80%, transparent); }
+[data-theme="advanced"] .fate b { margin-left: 4px; font-size: 1.5rem; line-height: 1.1; }
+[data-theme="advanced"] .fate.unlucky b { color: #ff6a50; }
+[data-theme="advanced"] .fate.lucky b { color: #f0b867; }
 [data-theme="advanced"] .idle .halo { display: block; text-align: center; }
 [data-theme="advanced"] .idle .total, [data-theme="advanced"] .idle .verdict { display: none; }
 [data-theme="advanced"] .idle .made { font-size: 1.375rem; font-weight: 600; color: var(--bone); }
@@ -118,7 +123,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 [data-theme="advanced"] .next { display: none; }
 [data-theme="advanced"] .roll { margin-top: 10px; }
 .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
-/* Iron frames are for the dice and Roll. These are quieter: a dark slot and a flat plate, 38 px to the eye and 44 to the finger. */
+/* The counters are quieter than the switches: a dark slot, 38 px to the eye and 44 to the finger. */
 .dose { position: relative; isolation: isolate; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; }
 .dose::after { content: ""; position: absolute; z-index: -1; inset: auto 0 3px; height: 38px; border: 1px solid #3a3029; border-radius: 7px; background: linear-gradient(#0a0706, #15100e); box-shadow: inset 0 2px 5px #000; }
 .dose span { grid-column: 1 / -1; line-height: 1.2; color: #cbbca3; }
@@ -128,11 +133,8 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dose output { font-size: 1.375rem; font-weight: 600; line-height: 1; }
 .extras .switch { z-index: 0; min-height: 44px; padding: 0; font-size: 1.125rem; font-weight: 600; text-align: center; color: #b9aa91; }
 .extras .switch::after { display: none; }
-.extras .switch::before { z-index: -1; inset: 3px 0; width: auto; height: auto; margin: 0; }
-.extras .switch::before, .extras .switch[aria-checked="true"]::before { border: 1px solid #453a31; border-radius: 7px; background: linear-gradient(#221d1a, #0f0c0b); box-shadow: inset 0 1px 0 rgb(255 235 205 / 0.1), 0 2px 4px #000; }
+.extras .switch::before { z-index: -1; width: auto; height: auto; margin: 0; }
 .extras .switch[aria-checked="true"] { color: #fff6e2; text-shadow: 0 1px 3px #000; }
-.extras #frenzy[aria-checked="true"]::before { border-color: #b8402c; background: linear-gradient(#8a1a10, #3d0a06); }
-.extras #lethal[aria-checked="true"]::before { border-color: #a9b8b3; background: linear-gradient(#6d7976, #2f3736); }
 .extras .switch:active { transform: translateY(1px); }
 [data-theme="advanced"] .stepper { grid-template-columns: 54px minmax(6.5rem, 150px) 54px; }
 [data-theme="advanced"] .stepper button { height: 54px; font-size: 1.75rem; }
@@ -140,7 +142,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 /* A DEADLY weapon: cold ash and black iron, never mistaken for the red of a Bloodbath. */
 [data-theme="advanced"] main.deadly { --glow: #9fb0ae; --tint: #9fb0ae; background: radial-gradient(130% 60% at 50% 0, #2c3535, transparent), linear-gradient(#0d1010, #050606); }
 [data-theme="advanced"] main.deadly::before { --dusk: #8fa3a3; opacity: 0.95; }
-.deadly .roll { font: 600 2rem/1 "Grenze Gotisch", Grenze, serif; color: #f6f7f0; text-shadow: 0 0 10px #000, 0 2px 2px #000; filter: grayscale(1) brightness(1.2) contrast(1.1) drop-shadow(0 0 13px rgb(190 214 208 / 0.5)); }
+.deadly .roll { font: 600 2rem/1 var(--title); color: #f6f7f0; text-shadow: 0 0 10px #000, 0 2px 2px #000; filter: grayscale(1) brightness(1.2) contrast(1.1) drop-shadow(0 0 13px rgb(190 214 208 / 0.5)); }
 .deadly .roll:active { filter: grayscale(1) brightness(0.7); }
 
 /* The other view: large dice in the middle, and the chart barely visible behind them. */
@@ -201,4 +203,25 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 @media (orientation: landscape) and (max-height: 500px) {
   .wire { display: none; }
   .chances { padding-bottom: calc(var(--below) + 10px); }
+}
+
+/* Iron frames, the same as Roll's, for the switches, the two rolls and the menu. 36 px to the eye and 44 to the finger. */
+[data-theme="advanced"] .extras .switch { width: 122px; font-size: 1.0625rem; }
+[data-theme="advanced"] .extras #frenzy { justify-self: end; margin-right: 4px; }
+[data-theme="advanced"] .extras #lethal { justify-self: start; margin-left: 4px; }
+[data-theme="advanced"] .bar :is(.tabs, .burger) { position: relative; isolation: isolate; border: 0; border-radius: 0; background: none; box-shadow: none; }
+[data-theme="advanced"] .bar .tabs { height: 48px; padding: 5px 6px; }
+[data-theme="advanced"] .bar .tabs button { position: relative; min-height: 38px; padding: 0 13px; border-radius: 6px; }
+[data-theme="advanced"] .bar .tabs button::after { content: ""; position: absolute; inset: -5px 0; } /* the finger gets the whole height */
+[data-theme="advanced"] .bar .tabs button[aria-pressed="true"] { background: linear-gradient(#7a1d14, #430e09); }
+[data-theme="advanced"] .bar :is(.tabs, .burger)::before { content: ""; position: absolute; z-index: -1; inset: 0; }
+[data-theme="advanced"] .bar :is(.tabs, .burger)::before,
+[data-theme="advanced"] .extras .switch[aria-checked]::before { inset-inline: 0; border: 12px solid transparent; border-radius: 0; border-image: url(pieces/plate.webp) 24 fill / 12px; background: none; box-shadow: none; }
+[data-theme="advanced"] .extras .switch[aria-checked]::before { inset: 4px 0; transition: none; }
+[data-theme="advanced"] .extras #frenzy[aria-checked="true"]::before { border-image-source: url(pieces/roll.webp); border-image-slice: 48 fill; filter: brightness(1.2) saturate(1.3); }
+[data-theme="advanced"] .extras #lethal[aria-checked="true"]::before { border-image-source: url(pieces/steel.webp); }
+@media (max-width: 359px), (orientation: landscape) and (max-height: 500px) {
+  .dose { grid-template-columns: 44px 1fr 44px; }
+  .dose .zero { --away: 12px; }
+  .dose .zero svg { width: 10px; }
 }

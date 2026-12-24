@@ -1,0 +1,45 @@
+/* The lettering: `--title` for the total and the red buttons, `--text` for everything else, `--press` for Roll.
+   Each set is scaled so that it takes about the same room as the first one. */
+
+@font-face { font-family: "Pirata One"; src: url(fonts/pirata-one.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: Texturina; src: url(fonts/texturina.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "Germania One"; src: url(fonts/germania-one.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "Special Elite"; src: url(fonts/special-elite.woff2) format("woff2"); }
+@font-face { font-family: UnifrakturCook; src: url(fonts/unifraktur-cook.woff2) format("woff2"); font-weight: 400 700; }
+/* In these the 1 looks like an I and the 0 like an o: figures and signs come from the next typeface in the list. */
+@font-face { font-family: "IM Fell English"; src: url(fonts/im-fell-english.woff2) format("woff2"); unicode-range: U+20-24, U+26-2A, U+2C-2F, U+3A-3B, U+3D, U+3F-2211, U+2213-FFFF; }
+@font-face { font-family: "IM Fell English SC"; src: url(fonts/im-fell-english-sc.woff2) format("woff2"); font-weight: 400 700; unicode-range: U+20-24, U+26-2A, U+2C-2F, U+3A-3B, U+3D, U+3F-2211, U+2213-FFFF; }
+@font-face { font-family: Almendra; src: url(fonts/almendra.woff2) format("woff2"); font-weight: 400; unicode-range: U+20-24, U+26-2A, U+2C-2F, U+3A-3B, U+3D, U+3F-2211, U+2213-FFFF; }
+@font-face { font-family: Almendra; src: url(fonts/almendra-bold.woff2) format("woff2"); font-weight: 600 700; unicode-range: U+20-24, U+26-2A, U+2C-2F, U+3A-3B, U+3D, U+3F-2211, U+2213-FFFF; }
+
+:root, [data-letters="trench"] { --title: "Grenze Gotisch", Grenze, serif; --text: Grenze, Georgia, serif; --press: var(--text); } /* a blackletter R is hard to read */
+[data-letters="gothic"] { --title: "Pirata One", Grenze, serif; --text: Texturina, Grenze, serif; --press: var(--title); }
+[data-letters="soldier"] { --title: "Germania One", Grenze, serif; --text: var(--title); --press: var(--title); }
+[data-letters="bible"] { --title: "IM Fell English SC", "Grenze Gotisch", serif; --text: "IM Fell English", Grenze, serif; --press: var(--title); }
+[data-letters="dispatch"] { --title: "Special Elite", Grenze, serif; --text: var(--title); --press: var(--title); }
+[data-letters="cathedral"] { --title: UnifrakturCook, Grenze, serif; --text: Almendra, Grenze, serif; --press: var(--title); }
+:root[data-letters="gothic"] { font-size: 87.5%; }
+:root[data-letters="soldier"] { font-size: 96%; }
+:root[data-letters="dispatch"] { font-size: 86%; }
+:root[data-letters="cathedral"] { font-size: 97%; }
+
+body { font-family: var(--text); }
+.total, .blood, :is(.bloodbath, .deadly) .roll { font-family: var(--title); }
+.roll { font-family: var(--press); }
+.total, .blood, .roll { font-synthesis: none; }
+/* These two sit high on the line, and typewriter letters are wide. */
+:root[data-letters="gothic"] { --sink: 0.18; }
+:root[data-letters="dispatch"] { --sink: 0.38; --clock: 3.9rem; }
+[data-letters="dispatch"] :is(.luck, .luck b) { font-size: 0.9375rem; }
+:is([data-letters="gothic"], [data-letters="dispatch"]) .chances .lit dd { font-size: 1.75rem; }
+
+[data-letters="dispatch"] :is(.tabs button, .extras .switch, .blood, .count output) { padding-top: 0.2em; }
+[data-letters="dispatch"] .roll span { top: 0.08em; }
+:is(.stepper, .dose, .adjust, .injury) button { font-family: Grenze, serif; } /* the signs keep the place they were set for */
+
+/* The list, under the dice */
+.pages > .letters { margin-top: 16px; }
+.letters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.letters button { display: flex; align-items: baseline; justify-content: space-between; min-height: 56px; padding: 10px 14px; border: 1px solid rgb(226 178 108 / 0.2); border-radius: 12px; background: rgb(0 0 0 / 0.3); text-align: left; line-height: 1.2; font: 400 18px/1.2 var(--text); }
+.letters b { white-space: nowrap; font: 400 27px/1 var(--title); font-synthesis: none; color: #f0dcb4; }
+.letters button[aria-pressed="true"] { outline: 3px solid var(--bone); outline-offset: 2px; }

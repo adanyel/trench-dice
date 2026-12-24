@@ -46,9 +46,11 @@ export function createOdds(box, onInjury) {
     $('#bonus-row').hidden = $('#armour-row').hidden = hitting;
     $('#bonus-note').textContent = bloodbath ? 'Also changes the roll' : 'Only for these odds';
     $('#bonus').textContent = flat(injury);
+    $('#bonus-zero').hidden = !injury;
     $('#bonus-less').disabled = injury <= INJURY.min;
     $('#bonus-more').disabled = injury >= INJURY.max;
     $('#armour').textContent = minus(-armour || 0);
+    $('#armour-zero').hidden = !armour;
     $('#armour-less').disabled = armour <= 0;
     $('#armour-more').disabled = armour >= MOST_ARMOUR;
 
@@ -73,6 +75,8 @@ export function createOdds(box, onInjury) {
   $('#odds-injury').onclick = () => view(false);
   $('#bonus-less').onclick = () => shiftInjury(-1);
   $('#bonus-more').onclick = () => shiftInjury(1);
+  $('#bonus-zero').onclick = () => shiftInjury(-(asked.base !== 2 ? asked.injury : bonus));
+  $('#armour-zero').onclick = () => wear(-armour);
   $('#armour-less').onclick = () => wear(-1);
   $('#armour-more').onclick = () => wear(1);
   return show;

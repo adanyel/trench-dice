@@ -36,8 +36,8 @@ The player picks the background and the `Roll` button, from seven ready colours 
 - The bars go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
 - Colour is meaning, the same with any dice: red for a critical success or Out of Action, amber for a success or Down, dull earth for a failure or Minor Hit, darker still for No Effect. The name of the result takes the same colour. Names and thresholds are always written, so colour is never the only sign.
 - In the `Dice` view the bars are at 20% opacity or less, without a scale, and fill all the height behind the dice: shape and colour can be read, but nothing competes with the dice. The bar that came up is only a little lighter, because the total is written over it.
-- Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `To hit`, `7+` includes the critical successes, which are the last piece of the strip.
-- Iron and soot, not glass: square iron buttons at the top, and the worn iron frame only for `−`, `+` and `Roll`. The modifiers sit in dark slots, `Bloodbath` and `Deadly` are flat plates, red and steel when on: 38 px to the eye, 44 to the finger. Barbed wire parts the odds from the controls.
+- Under the chart a single strip is worth 100% and is shared out in proportion between the results; the figures below are its key. In `Action`, `7+` includes the critical successes, which are the last piece of the strip.
+- Iron and soot, not glass: the worn iron frame of `Roll` also goes around the two kinds of roll, the menu, `Bloodbath` and `Deadly`, which are 122 px wide, soot when off, red enamel and steel when on: 36 px to the eye, 44 to the finger. The counters sit in dark slots. Barbed wire parts the odds from the controls.
 - The trench and the ruins stand behind the dice, dark and nearly grey, and fade out before the bars.
 - The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
 - `Deadly` is cold where the Bloodbath is hot: ash light, dice of black iron with a pale edge, `Roll` in steel. Never red, or the two would be confused.
@@ -61,10 +61,18 @@ Plates of forged iron with a worn edge, round for `−` and `+`, chipped red ena
 
 ## Typefaces
 
-- **Grenze Gotisch** for the total and `Bloodbath`.
-- **Grenze** for everything else, `Roll` included: the blackletter R is hard to read.
+| Lettering | Total and red buttons | Everything else |
+|---|---|---|
+| Trench | Grenze Gotisch | Grenze, `Roll` included: the blackletter R is hard to read |
+| Gothic | Pirata One | Texturina |
+| Soldier | Germania One | Germania One |
+| Old Bible | IM Fell English SC | IM Fell English |
+| Dispatch | Special Elite | Special Elite |
+| Cathedral | UnifrakturCook | Almendra |
 
-Both ship with the project along with their licence. Reading the digits from a metre away is still to be tried on an iPhone.
+In Old Bible and in the text of Cathedral the 1 looks like an I and the 0 like an o, so figures and signs are Grenze's. Each set is scaled to take the same room as the first.
+
+They all ship with the project along with their licences. Reading the digits from a metre away is still to be tried on an iPhone.
 
 ## Main screen
 
@@ -96,7 +104,7 @@ Both ship with the project along with their licence. Reading the digits from a m
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.
-- The dice stay in the order they were rolled.
+- The dice are lined up from the highest to the lowest.
 - With the phone on its side, the result is on the left and the controls on the right.
 
 - With two players, the button that turns the screen is to the right of `Roll`, 54 px, away from `+`. A tap by mistake costs nothing: another tap brings everything back.

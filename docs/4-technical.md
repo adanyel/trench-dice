@@ -18,7 +18,8 @@ app/                      everything that gets published
   js/steady.js            stops the zoom of two quick taps
   js/export.js            the log as a CSV file
   js/log.js               games and saving
-  js/luck.js              which rolls went against the odds
+  js/letters.js           chosen lettering (typefaces in letters.css)
+  js/luck.js              which rolls went against the odds, and how rare they were
   js/place.js             positions in the page, even when it is turned
   js/main.js              screens and controls
   js/throw.js             3D dice and the throw
@@ -35,7 +36,7 @@ app/                      everything that gets published
   photo/                  rendered 3D trench
   pieces/                 rendered buttons and dice surfaces
   previews/               theme previews
-  fonts/                  typefaces and licence
+  fonts/                  typefaces and licences
   icons/                  made from assets/icon.svg
   manifest.webmanifest
   sw.js                   offline use

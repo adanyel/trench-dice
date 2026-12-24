@@ -93,3 +93,14 @@ test('every face comes from exactly 42 of the 256 bytes', () => {
   const faces = rollDice(252, () => all);
   for (let face = 1; face <= 6; face++) assert.equal(faces.filter((d) => d === face).length, 42);
 });
+
+test('dice are lined up from the highest, and that never changes what counts', () => {
+  const bytes = (faces) => () => faces.map((f) => f - 1);
+  const good = roll({ mod: 2 }, bytes([2, 6, 1, 4])), bad = roll({ mod: -2 }, bytes([2, 6, 1, 4]));
+  assert.deepEqual([good.dice, good.kept, good.total], [[6, 4, 2, 1], [0, 1], 10]);
+  assert.deepEqual([bad.dice, bad.kept, bad.total], [[6, 4, 2, 1], [2, 3], 3]);
+});
+
+test('percentages never round up to certain', () => {
+  assert.deepEqual([0, 0.0004, 0.9996, 1].map(percent), ['0%', '<0.1%', '>99.9%', '100%']);
+});

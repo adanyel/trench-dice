@@ -54,7 +54,7 @@ body {
   height: var(--tall, 100%);
   overflow: hidden;
   color: var(--bone);
-  font: 400 1.125rem/1.35 Grenze, Georgia, serif;
+  font: 400 1.125rem/1.35 var(--text);
   font-variant-numeric: lining-nums;
 }
 /* From the Home Screen, iOS blurs whatever lies behind the clock and offers no way to stop it.
@@ -108,7 +108,7 @@ main {
   padding: calc(var(--above) + 6px) var(--side) 0;
 }
 .bar { display: flex; justify-content: space-between; margin: 0 -12px; flex: none; position: relative; z-index: 3; }
-.blood { align-self: center; border-radius: 10px; font: 600 1.5rem/1 "Grenze Gotisch", Grenze, serif; }
+.blood { align-self: center; border-radius: 10px; font: 600 1.5rem/1 var(--title); }
 .blood span { display: none; }
 .blood[aria-pressed="true"] { margin-left: 12px; background: radial-gradient(120% 160% at 50% 0, #a81a10, #4d0706); color: #ffe9cc; box-shadow: inset 0 1px 1px rgb(255 190 150 / 0.4), inset 0 -3px 8px rgb(0 0 0 / 0.5), 0 0 16px rgb(220 40 15 / 0.55); }
 .blood[aria-pressed="true"] span { display: inline; }
@@ -147,7 +147,7 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 .switch::after { width: 20px; height: 20px; margin: -10px 25px 0 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #8f8172, #3b332c); box-shadow: 0 2px 4px #000; }
 .switch[aria-checked="true"]::before { background: #8e1b14; }
 .switch[aria-checked="true"]::after { margin-right: 3px; background: radial-gradient(circle at 40% 30%, #fff1d6, #b39c78); }
-.injury { display: grid; grid-template-columns: 1fr 46px 34px 46px; align-items: center; font-weight: 600; font-size: 1.1875rem; }
+.injury { display: grid; grid-template-columns: 1fr 44px 58px 44px; align-items: center; font-weight: 600; font-size: 1.1875rem; }
 .injury button { height: 46px; min-height: 0; background: url(pieces/knob.webp) center / 100% 100%; text-align: center; font-size: 1.5rem; line-height: 1; padding-bottom: 5px; }
 .injury button:disabled { opacity: 0.4; }
 .injury output { text-align: center; font-size: 1.375rem; }
@@ -166,10 +166,24 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 .total {
   height: 1em;
   min-width: 1.2em;
-  font: 600 clamp(4.5rem, 24cqh, 8.5rem)/0.84 "Grenze Gotisch", Grenze, serif;
+  font: 600 clamp(4.5rem, 24cqh, 8.5rem)/calc(0.84 + var(--sink, 0)) var(--title);
 }
 .made { text-wrap: balance; min-height: 1.35em; font-size: 1.25rem; font-weight: 600; }
-.rolling .total, .rolling .made { visibility: hidden; }
+.rolling .total, .rolling .made, .rolling .fate { visibility: hidden; }
+.words { display: contents; }
+
+/* How rare a lucky or unlucky roll was */
+.fate { font-size: 1.0625rem; line-height: 1.2; }
+.fate b { font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
+.idle .fate { display: none; }
+
+/* A counter: a tap on its number takes it back to 0 */
+.count { position: relative; }
+.count output { display: block; }
+:root .count > button.zero { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; height: 44px; min-height: 0; padding: 0; background: none; border-radius: 8px; filter: none; }
+.zero svg { position: absolute; top: 50%; left: calc(50% + var(--away, 17px)); width: 12px; translate: 0 -50%; fill: none; stroke: #a89981; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.dial .zero { --away: 36px; }
+.dial .zero svg { width: 16px; }
 
 /* Blood, smoke and sparks: see effects.js. */
 .effects { position: absolute; top: 0; left: 0; pointer-events: none; }
@@ -327,7 +341,7 @@ dialog { border: 0; color: var(--bone); background: var(--sheet, var(--earth)); 
 .rolls { list-style: none; padding: 0; margin-top: 16px; }
 .rolls li {
   display: grid;
-  grid-template-columns: 3.2rem 2.8rem 1fr 2.2rem;
+  grid-template-columns: var(--clock, 3.2rem) 2.8rem 1fr 2.2rem;
   align-items: baseline;
   padding: 6px 0;
   font-variant-numeric: tabular-nums lining-nums;
@@ -425,7 +439,7 @@ details[open] { padding-bottom: 20px; }
 .tabs button { min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 1.1875rem; color: var(--ash); }
 .tabs button[aria-pressed="true"] { color: var(--bone); background: linear-gradient(#4a3d34, #2a211c); box-shadow: inset 0 1px 0 rgb(255 225 185 / 0.25); }
 .tabs button:disabled { opacity: 0.4; }
-.adjust { display: grid; grid-template-columns: 1fr 44px 40px 44px; align-items: center; margin-top: 6px; font-weight: 600; font-size: 1.1875rem; line-height: 1.15; }
+.adjust { display: grid; grid-template-columns: 1fr 44px 58px 44px; align-items: center; margin-top: 6px; font-weight: 600; font-size: 1.1875rem; line-height: 1.15; }
 .adjust small { display: block; font-size: 1rem; font-weight: 400; color: var(--ash); }
 .adjust button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; }
 .adjust button:disabled { opacity: 0.4; }

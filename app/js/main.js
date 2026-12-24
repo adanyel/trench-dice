@@ -5,7 +5,8 @@ import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
 import { createLog, rollsOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, setLook, setSecond, startLook } from './looks.js';
-import { chance, count, judge, luck } from './luck.js';
+import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
+import { chance, count, judge, luck, rarity } from './luck.js';
 import { THEMES, coverScene, currentTheme, fit, impact, refreshLook, setAdvanced, setBlood, setHeat, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
@@ -50,6 +51,8 @@ try { keepAfterRoll = localStorage.getItem(KEEP_KEY) === 'yes'; } catch { /* sta
 
 const solid = () => currentTheme().id !== 'glass'; // glass panes flicker instead of falling
 
+const LUCK = { lucky: 'Lucky', unlucky: 'Unlucky' };
+
 let shown = null; // the last roll, or null before the first one
 let waiting = false; // a Bloodbath was switched on and its dice are waiting to be thrown
 
@@ -91,6 +94,13 @@ function showResult(result) {
   [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(i)));
   $('total').textContent = total;
   $('made').textContent = describe(result);
+  const verdict = judge(result);
+  $('fate').hidden = !verdict;
+  $('fate').className = `fate ${verdict}`;
+  if (verdict) {
+    $('fate').firstElementChild.textContent = LUCK[verdict];
+    $('fate').lastElementChild.textContent = rarity(result);
+  }
   if (advanced) {
     const { name, tone } = outcome(result.kind, total);
     $('verdict').textContent = name;
@@ -152,6 +162,7 @@ function showNext() {
     + (injury === 0 ? '' : `, then ${flat(injury)}`);
   $('deadly').setAttribute('aria-checked', base === DEADLY);
   $('injury').textContent = flat(injury);
+  $('injury-zero').hidden = !injury;
   $('injury-minus').disabled = injury <= INJURY.min;
   $('injury-plus').disabled = injury >= INJURY.max;
 }
@@ -160,6 +171,7 @@ function showNext() {
 function showControls(dice, own) {
   const bloodbath = own === 'blood';
   $('mod').textContent = signed(dice);
+  $('mod-zero').hidden = !dice;
   $('minus').disabled = dice <= -MAX_MOD;
   $('plus').disabled = dice >= MAX_MOD;
   setHeat(dice / MAX_MOD);
@@ -236,7 +248,8 @@ async function throwDice() {
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
   const keptText = dice.length > kept.length ? ` Kept ${kept.map((i) => dice[i]).join(', ')}.` : '';
   const verdict = advanced ? ` ${outcome(result.kind, total).name}.` : '';
-  $('spoken').textContent = `Total ${total}.${verdict} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
+  const fate = judge(result) && ` ${LUCK[judge(result)]}, ${rarity(result)}.`;
+  $('spoken').textContent = `Total ${total}.${verdict}${fate} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
 /* Two players */
@@ -320,7 +333,7 @@ function rollList(rolls) {
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
       ...(remark(r) ? [el('small', { className: isBloodbath(r) ? 'bloodied' : '', textContent: remark(r) })] : []),
-      ...(judge(r) ? [el('small', { className: judge(r), textContent: `${judge(r) === 'lucky' ? 'Lucky' : 'Unlucky'}, ${percent(chance(r))} chance of 7+` })] : [])),
+      ...(judge(r) ? [el('small', { className: judge(r), textContent: `${LUCK[judge(r)]}, ${rarity(r)}` })] : [])),
     el('strong', { textContent: r.total }),
   )));
 }
@@ -419,6 +432,7 @@ $('deadly').onclick = () => {
   setBloodbath(base === DEADLY ? BLOODBATH : DEADLY);
   redraw();
 };
+$('injury-zero').onclick = () => stepInjury(-injury);
 $('injury-minus').onclick = () => stepInjury(-1);
 $('injury-plus').onclick = () => stepInjury(1);
 
@@ -498,6 +512,22 @@ function showThemes() {
   $('theme-colours').replaceChildren(...(currentTheme().id === 'plain' ? [colourRow('screen'), colourRow('button')] : []));
   $('whose').textContent = two ? `Dice for warband ${player}` : 'Dice';
   showSkins();
+  showLetters();
+}
+
+// Each one written in its own letters.
+function showLetters() {
+  $('letters').replaceChildren(...LETTERS.map(({ id, name }) => {
+    const choice = el('button', { type: 'button' }, el('span', { textContent: name }), el('b', { textContent: '7 12' }));
+    choice.dataset.letters = id;
+    choice.setAttribute('aria-pressed', id === currentLetters());
+    choice.onclick = () => {
+      setLetters(id);
+      showLetters();
+      document.fonts.ready.then(() => { fit(); showNext(); });
+    };
+    return choice;
+  }));
 }
 
 function showSkins() {
@@ -553,6 +583,7 @@ $('yes').onclick = () => $('confirm').close('yes');
 $('no').onclick = () => $('confirm').close('no');
 $('minus').onclick = () => step(-1);
 $('plus').onclick = () => step(1);
+$('mod-zero').onclick = () => (advanced ? expert.zero() : step(-mod));
 $('roll').onclick = throwDice;
 $('open-log').onclick = $('luck').onclick = () => { openPanel(null); showLog(); openSheet('log'); };
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
@@ -581,6 +612,7 @@ $('new-game').onclick = async () => {
 document.documentElement.classList.toggle('alone', navigator.standalone === true);
 
 $('warning').hidden = log.saved;
+startLetters();
 startLook();
 startThemes(advanced);
 $('advanced').setAttribute('aria-checked', advanced);
@@ -593,7 +625,7 @@ showKeep();
 showLively();
 keepAwake();
 neverZoom();
-// The dice also move when the controls under them grow or shrink, as between `To hit` and `Injury`.
+// The dice also move when the controls under them grow or shrink, as between `Action` and `Injury`.
 const settle = new ResizeObserver(() => { giveOff(); bleedButton($('screen').classList.contains('bloodbath')); });
 for (const id of ['screen', 'sky', 'result', 'halo', 'dice', 'ground']) settle.observe($(id));
 if (COFFEE) {

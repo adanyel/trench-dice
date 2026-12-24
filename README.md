@@ -1,8 +1,8 @@
 # Trench Dice
 
-A minimalist dice roller for the tabletop, made as a web app for iPhone: it rolls 2D6 or a Bloodbath, adds +1D or -1D and keeps a log of the game that shows the rolls that went against the odds. Two players can share the phone: a button turns the screen around. In the simple mode reading the results is up to the player; the advanced mode rolls to hit and for injury with the odds as its background, and names the result.
+A minimalist dice roller for the tabletop, made as a web app for iPhone: it rolls 2D6 or a Bloodbath, adds +1D or -1D and keeps a log of the game that shows the rolls that went against the odds. Two players can share the phone: a button turns the screen around. In the simple mode reading the results is up to the player; the advanced mode rolls for actions and for injury with the odds as its background, and names the result.
 
-**Status:** versions 1 to 5 are live at <https://adanyel.github.io/trench-dice/>.
+**Status:** versions 1 to 6 are live at <https://adanyel.github.io/trench-dice/>.
 
 ## Credits
 
@@ -10,7 +10,7 @@ This project is an independent production and is not affiliated with or sponsore
 
 Trench Crusade was created by Mike Franchina, and the tabletop wargame by Mike Franchina, Tuomas Pirinen and James Sherriff. The game, its rules, names and terms belong to Factory Fortress Inc. The official site is <https://www.trenchcrusade.com>.
 
-No logos, artwork or rulebook pages from the game are included. The typefaces, Grenze and Grenze Gotisch by Omnibus-Type, are under the SIL Open Font License.
+No logos, artwork or rulebook pages from the game are included. The typefaces are under the SIL Open Font License, except Special Elite, under the Apache License 2.0; each licence is in [app/fonts](app/fonts), and `About` in the app names their authors.
 
 ## Getting started
 

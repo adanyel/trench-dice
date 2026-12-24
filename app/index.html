@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="dice.css">
   <link rel="stylesheet" href="advanced.css">
   <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="letters.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -30,7 +31,7 @@
     <section class="sky" id="sky" aria-label="Last roll">
       <header class="bar">
         <div class="tabs advanced-only" role="group" aria-label="Kind of roll">
-          <button id="kind-hit" type="button" aria-pressed="true">To hit</button>
+          <button id="kind-hit" type="button" aria-pressed="true">Action</button>
           <button id="kind-injury" type="button" aria-pressed="false">Injury</button>
         </div>
         <button class="plain blood simple-only" id="bloodbath" type="button" aria-pressed="false">Bloodbath<span aria-hidden="true"> on</span></button>
@@ -47,7 +48,7 @@
         <div class="injury">
           <span>Injury modifier</span>
           <button id="injury-minus" type="button" aria-label="Lower the injury modifier">−</button>
-          <output id="injury">0</output>
+          <div class="count"><output id="injury">0</output><button class="zero" id="injury-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
           <button id="injury-plus" type="button" aria-label="Raise the injury modifier">+</button>
         </div>
         <p>Costs 6 Blood Markers, or 3 if the target is Down.</p>
@@ -56,10 +57,10 @@
       <div class="panel right" id="menu" role="group" aria-label="Menu" hidden>
         <button class="item" id="open-log" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg>Log<em id="log-size"></em></button>
         <button class="item simple-only" id="open-odds" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 17c4 0 3-10 6-10s2 10 6 10"/></svg>Odds</button>
-        <button class="item" id="open-themes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg><span class="simple-only">Themes and dice</span><span class="advanced-only">Dice</span></button>
+        <button class="item" id="open-themes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg><span class="simple-only">Themes, dice and lettering</span><span class="advanced-only">Dice and lettering</span></button>
         <div class="settings">
         <button class="switch" id="advanced" type="button" role="switch" aria-checked="false">
-          <span>Advanced<small>To hit and Injury, with the odds as background</small></span>
+          <span>Advanced<small>Action and Injury, with the odds as background</small></span>
         </button>
         <div class="view advanced-only" role="group" aria-label="View">
           <span>View</span>
@@ -87,8 +88,11 @@
       <div class="result" id="result" aria-hidden="true">
         <div class="halo" id="halo">
           <p class="total" id="total"></p>
-          <p class="verdict advanced-only" id="verdict"></p>
-          <p class="made" id="made"></p>
+          <div class="words">
+            <p class="verdict advanced-only" id="verdict"></p>
+            <p class="made" id="made"></p>
+            <p class="fate" id="fate" hidden><span></span> <b></b></p>
+          </div>
         </div>
         <div class="tray"><div class="dice" id="dice"></div></div>
       </div>
@@ -98,7 +102,7 @@
       <div class="odds" id="odds" role="region" aria-label="Odds" hidden>
         <header>
           <div class="tabs" role="group" aria-label="Kind of roll">
-            <button id="odds-hit" type="button" aria-pressed="true">To hit</button>
+            <button id="odds-hit" type="button" aria-pressed="true">Action</button>
             <button id="odds-injury" type="button" aria-pressed="false">Injury</button>
           </div>
           <button class="plain" id="close-odds" type="button">Close</button>
@@ -106,13 +110,13 @@
         <div class="adjust" id="bonus-row" hidden>
           <span>Injury modifier<small id="bonus-note">Only for these odds</small></span>
           <button id="bonus-less" type="button" aria-label="Lower the injury modifier">−</button>
-          <output id="bonus">0</output>
+          <div class="count"><output id="bonus">0</output><button class="zero" id="bonus-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
           <button id="bonus-more" type="button" aria-label="Raise the injury modifier">+</button>
         </div>
         <div class="adjust" id="armour-row" hidden>
           <span>Enemy armour<small>Only for these odds</small></span>
           <button id="armour-less" type="button" aria-label="Less armour">−</button>
-          <output id="armour">0</output>
+          <div class="count"><output id="armour">0</output><button class="zero" id="armour-zero" type="button" aria-label="Enemy armour back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
           <button id="armour-more" type="button" aria-label="More armour">+</button>
         </div>
         <svg class="chart" role="img"></svg>
@@ -130,13 +134,13 @@
         <div class="dose" role="group" aria-label="Injury modifier">
           <span>Injury modifier</span>
           <button id="wound-less" type="button" aria-label="Lower the injury modifier">−</button>
-          <output id="wound">0</output>
+          <div class="count"><output id="wound">0</output><button class="zero" id="wound-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
           <button id="wound-more" type="button" aria-label="Raise the injury modifier">+</button>
         </div>
         <div class="dose" role="group" aria-label="Enemy armour">
           <span>Enemy armour</span>
           <button id="plate-less" type="button" aria-label="Less armour">−</button>
-          <output id="plate">0</output>
+          <div class="count"><output id="plate">0</output><button class="zero" id="plate-zero" type="button" aria-label="Enemy armour back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
           <button id="plate-more" type="button" aria-label="More armour">+</button>
         </div>
         <button class="switch" id="frenzy" type="button" role="switch" aria-checked="false">Bloodbath</button>
@@ -146,7 +150,7 @@
         <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
         <div class="dial">
           <div class="gauge" id="gauge" aria-hidden="true"></div>
-          <output id="mod" aria-label="Modifier">0</output>
+          <div class="count"><output id="mod" aria-label="Modifier">0</output><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
         </div>
         <button id="plus" type="button" aria-label="Add one die, plus 1D">+</button>
       </div>
@@ -171,7 +175,7 @@
     </div>
   </dialog>
 
-  <dialog class="log" id="themes" aria-label="Themes and dice">
+  <dialog class="log" id="themes" aria-label="Themes, dice and lettering">
     <header>
       <button class="plain" id="close-themes" type="button">Close</button>
     </header>
@@ -182,6 +186,8 @@
       <h2 class="past" id="whose">Dice</h2>
       <div class="skins" id="skins"></div>
       <div class="colours" id="dice-colours"></div>
+      <h2 class="past">Lettering</h2>
+      <div class="letters" id="letters"></div>
     </div>
   </dialog>
 
@@ -202,6 +208,7 @@
         <p>Yes. Every die is drawn by the random number generator of your device, the kind made for encryption keys, whose results can't be predicted.</p>
         <p>It gives a number from 0 to 255. The app keeps the first 252, which split evenly into six groups of 42, one for each face. The last four would make some faces more likely, so they are thrown away and drawn again. Each face has exactly 1 chance in 6.</p>
         <p>No roll knows about the others. Modifiers only choose which dice count, and the dice are set before the animation starts. The app never evens out a bad streak: real dice have streaks too.</p>
+        <p>Only then are the dice lined up from the highest to the lowest, to read them at a glance. That changes no roll.</p>
         <p>You can check it: the <a href="https://github.com/adanyel/trench-dice/blob/main/app/js/dice.js" target="_blank" rel="noopener noreferrer">code that rolls the dice</a> is public.</p>
         <h2 class="past">Your data</h2>
         <p>This app collects no data. Your rolls and settings stay on this device: there are no accounts, no ads and no trackers.</p>
@@ -211,6 +218,7 @@
         <h2 class="past">In this app</h2>
         <p>No official art, logo or page of the rulebook is used here.</p>
         <p>Typefaces: Grenze and Grenze Gotisch by <a href="https://github.com/Omnibus-Type" target="_blank" rel="noopener noreferrer">Omnibus-Type</a>, under the SIL Open Font License.</p>
+        <p>Also Pirata One by Rodrigo Fuenzalida and Nicolas Massi, Texturina by Omnibus-Type, Germania One by John Vargas Beltrán, IM Fell English by Igino Marini, UnifrakturCook by j. ‘mach’ wust and Peter Wiegel, and Almendra by Ana Sanfelippo, under the same licence. Special Elite by Astigmatic is under the Apache License 2.0.</p>
       </div>
     </div>
   </dialog>

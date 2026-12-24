@@ -4,7 +4,7 @@ import { chance, judge } from './luck.js';
 import { NORMAL, isBloodbath } from './words.js';
 
 const HEAD = ['Game', 'Date', 'Time', 'Warband', 'Roll', 'Bloodbath', 'Deadly', 'Dice modifier', 'Injury modifier', 'Dice', 'Kept', 'Total', 'Chance of 7+ (%)', 'Luck'];
-const KINDS = { hit: 'To hit', injury: 'Injury' };
+const KINDS = { hit: 'Action', injury: 'Injury' };
 
 const two = (n) => String(n).padStart(2, '0');
 export const day = (at) => { const d = new Date(at); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };

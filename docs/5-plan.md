@@ -36,6 +36,10 @@ Two players on one phone and the luck of the game at the top of the screen: buil
 
 Blood, smoke, sparks and reflections on the dice, smoked glass for the bar, menus and lists, dice of their own for the second player, iron, soot and barbed wire for the advanced mode, why the dice are fair, privacy and offline notes in `About`, and the log as a CSV file: built, tried in Chrome and in the iOS Simulator and published on 24 December 2026.
 
+## Version 6
+
+`Deadly` with a look of its own, the `Dice` view, iron frames, sorted dice, how rare a lucky or unlucky roll was, a tap to reset a counter, `Action` in place of `To hit` and six letterings: built, tried in Chrome and in the iOS Simulator and published on 24 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.

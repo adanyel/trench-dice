@@ -1,4 +1,4 @@
-// The advanced mode: the odds are the background, and there are two rolls, to hit and for injury,
+// The advanced mode: the odds are the background, and there are two rolls, for an action and for injury,
 // each with modifiers of its own that count in the roll as well as in the chart.
 
 import { createChart } from './chart.js';
@@ -68,9 +68,11 @@ export function createAdvanced(onChange) {
     $('kind-injury').setAttribute('aria-pressed', kind === 'injury');
     $('extras').hidden = kind === 'hit';
     $('wound').textContent = flat(injury);
+    $('wound-zero').hidden = !injury;
     $('wound-less').disabled = injury <= INJURY.min;
     $('wound-more').disabled = injury >= INJURY.max;
     $('plate').textContent = minus(-armour || 0);
+    $('plate-zero').hidden = !armour;
     $('plate-less').disabled = armour <= 0;
     $('plate-more').disabled = armour >= MOST_ARMOUR;
     $('frenzy').setAttribute('aria-checked', bloodbath);
@@ -90,6 +92,8 @@ export function createAdvanced(onChange) {
   $('wound-more').onclick = step('injury', 1, INJURY.min, INJURY.max);
   $('plate-less').onclick = step('armour', -1, 0, MOST_ARMOUR);
   $('plate-more').onclick = step('armour', 1, 0, MOST_ARMOUR);
+  $('wound-zero').onclick = () => touch({ injury: 0 });
+  $('plate-zero').onclick = () => touch({ armour: 0 });
   $('frenzy').onclick = () => touch({ bloodbath: !sets.injury.bloodbath });
   $('lethal').onclick = () => touch({ deadly: !sets.injury.deadly });
 
@@ -99,6 +103,7 @@ export function createAdvanced(onChange) {
     get landed() { return total !== null; },
     get dice() { return ownDice(plan()); },
     step(by) { touch({ mod: clamp(sets[kind].mod + by, -MAX_MOD, MAX_MOD) }); },
+    zero() { touch({ mod: 0 }); },
     // The chart stays on this roll while the controls go back to the next one.
     launch(roll, keep) {
       thrown = roll;

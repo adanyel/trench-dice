@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chance, count, judge, luck } from '../app/js/luck.js';
+import { chance, count, judge, luck, rarity } from '../app/js/luck.js';
 
 const rolled = (mod, total, more) => ({ base: 2, mod, total, ...more });
 
@@ -32,4 +32,12 @@ test('the least likely rolls come first', () => {
   assert.deepEqual(found.lucky.map((r) => r.mod), [-2, -1]);
   assert.equal(count(found), '3 unlucky, 2 lucky');
   assert.equal(count(luck([])), '0 unlucky, 0 lucky');
+});
+
+test('how rare: a total this bad or worse, or this good or better', () => {
+  assert.equal(rarity(rolled(2, 3)), '1 in 259'); // five ways in 1,296
+  assert.equal(rarity(rolled(0, 2)), '1 in 36');
+  assert.equal(rarity(rolled(-1, 12)), '1 in 216');
+  assert.equal(rarity(rolled(0, 9, { injury: -3 })), '1 in 36');
+  assert.equal(rarity(rolled(8, 2)), '1 in 60,466,176');
 });

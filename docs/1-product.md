@@ -50,7 +50,7 @@ The panel recalls the cost in Blood Markers, but the app does not count them. Th
 
 - It starts from the next roll as set, normally 2 dice, and moves with every tap on `+`, `−` or `Bloodbath`: the controls stay usable.
 - Red from 7 up, grey below. With a modifier, a dotted curve shows the same dice without modifiers.
-- `To hit` shows the roll to hit: success (7+) and critical success (12+).
+- `Action` shows the roll for an attack or any risky action: success (7+) and critical success (12+).
 - `Injury` shows the injury roll: Out of Action (9+), Down (7-8), Minor Hit (2-6) and, when possible, No Effect (1 or less). It is the only view with a Bloodbath.
 - `Injury modifier`, only in `Injury`, goes from -3 to +3. On a normal roll it only moves the chart. With a Bloodbath it is the same modifier as in the Bloodbath panel, so it changes the roll too.
 - `Enemy armour`, only in `Injury`, goes from 0 to -3 and is added to `Injury modifier`, never below -3 in all (pages 10 and 22). It only counts in the chart and never changes a roll. With ARMOUR PIERCING set it one point lower, with IGNORE ARMOUR set it to 0.
@@ -63,7 +63,7 @@ In the simple mode this is the only place where the app uses the thresholds of t
 
 The chart of the odds is the background, always visible, and follows every tap. Behind the dice the trench and the ruins are almost lost in the smoke.
 
-- `To hit` and `Injury` at the top left pick the roll. One roll at a time, and each keeps its own modifiers while the other is on screen.
+- `Action` and `Injury` at the top left pick the roll. One roll at a time, and each keeps its own modifiers while the other is on screen.
 - `Injury` has `Injury modifier` (-3 to +3) and `Enemy armour` (0 to -3). Here they change the **total of the roll**, not only the chart, together never below -3.
 - `Bloodbath` and `Deadly` are separate switches, both off at the start: either one adds 3 dice together, both add 4 (pages 22 and 25). A Bloodbath turns the screen red. `Deadly` alone turns it cold and grey, with dice of black iron, and `Roll` becomes `Deadly`. With both on the Bloodbath wins.
 - Among the percentages the likeliest result is larger and bright, the others dimmed. After the roll it is the result that came up.
@@ -75,6 +75,16 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
 - The theme does not apply, the chosen dice do: they tint the background and `Roll`.
 
+## Reading a roll
+
+- Dice are lined up from the highest to the lowest. They are rolled first and sorted after, so the odds don't change. With −1D the discarded ones, the highest, come first.
+- An unlucky or lucky roll says how rare it was, in both modes: `Unlucky 1 in 259` is the chance of a total that low or lower, `Lucky 1 in 36` of one that high or higher, with the same dice and modifiers. Other rolls say nothing.
+- A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
+
+## Lettering
+
+`Lettering`, under the dice in the menu, picks the letters of the whole app: Trench (the first), Gothic, Soldier, Old Bible, Dispatch and Cathedral. It is remembered, and shared by two players.
+
 ## Two players
 
 `2 players` in the menu adds a round button with two arrows, to the right of `Roll`.
@@ -83,7 +93,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. Theme and background are shared.
 - On screen the two are `Warband 1` and `Warband 2`.
 - Every roll is saved with its player. Rolls made before the switch was on belong to player 1.
-- After each turn the modifiers start from 0, even with `Keep after roll`, and the last roll of that player is back on screen. In the advanced mode the dice are blank and `To hit` is selected.
+- After each turn the modifiers start from 0, even with `Keep after roll`, and the last roll of that player is back on screen. In the advanced mode the dice are blank and `Action` is selected.
 - The app always reopens on player 1.
 
 ## Luck
@@ -122,9 +132,9 @@ With a Bloodbath on, blood also drips from the button. Discarded dice give off n
 The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
 - Each row has the time, the modifier, every die (discarded ones faded) and the total. The latest is at the top.
-- At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with its chance.
+- At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with how rare it was: `Unlucky, 1 in 259`.
 - With two players there is one summary for each, side by side, under `Warband 1` and `Warband 2`. Each roll says `W1` or `W2`.
-- Rolls made in the advanced mode also say `To hit` or `Injury`.
+- Rolls made in the advanced mode also say `Action` or `Injury`.
 - The log survives closing the app and restarting the phone.
 - `New game` asks for confirmation and starts a new game. Earlier games can still be read, with the date and time they started.
 - A game is deleted only with an explicit command and a confirmation. Single rolls cannot be edited.

@@ -27,7 +27,7 @@
 }
 [data-animated] .scene::after { display: none; } /* tinted in fire.js instead */
 .bloodbath .scene::after { background: radial-gradient(circle at 50% 40%, #e0301c, #8c0a06); mix-blend-mode: multiply; opacity: 0.9; }
-.bloodbath .roll { --turn: 0deg; --vivid: 1; background-image: url(pieces/blood.webp); font: 600 2rem/1 "Grenze Gotisch", Grenze, serif; text-shadow: 0 0 3px #000, 0 0 8px #000, 0 2px 2px #000; }
+.bloodbath .roll { --turn: 0deg; --vivid: 1; background-image: url(pieces/blood.webp); font: 600 2rem/1 var(--title); text-shadow: 0 0 3px #000, 0 0 8px #000, 0 2px 2px #000; }
 .bloodbath .roll::after {
   content: "";
   position: absolute;
@@ -62,7 +62,7 @@
   35% { transform: scale(1.01); filter: brightness(1.8) blur(0); opacity: 1; }
   100% { transform: none; filter: none; }
 }
-[data-animated] .made { text-shadow: 0 1px 5px #000, 0 0 2px #000; }
+[data-animated] :is(.made, .fate) { text-shadow: 0 1px 5px #000, 0 0 2px #000; }
 [data-animated] .die::after {
   content: "";
   position: absolute;
@@ -110,6 +110,7 @@
 [data-theme="glass"] .total { order: 1; margin: auto 0; color: #1b1420; font-size: clamp(3.6rem, 19cqh, 6.6rem); }
 [data-theme="glass"] .tray { order: 2; }
 [data-theme="glass"] .made { order: 3; margin-top: 6px; text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 3px #000; }
+[data-theme="glass"] .fate { order: 4; text-shadow: 0 0 8px #000, 0 0 3px #000, 0 0 3px #000; }
 [data-theme="glass"] .dice { max-width: 290px; --die: clamp(56px, 14cqh, 72px); }
 [data-theme="glass"] .dice[data-size="medium"] { --die: 48px; gap: 8px; }
 [data-theme="glass"] .dice[data-size="small"] { --die: 44px; gap: 8px; }
@@ -144,7 +145,7 @@
   flex: none;
   width: 1.5em;
   height: 1.08em;
-  line-height: 0.72;
+  line-height: calc(0.72 + var(--sink, 0));
   text-align: center;
   font-size: clamp(3.8rem, 17cqh, 6rem);
   background: linear-gradient(#6d6450, #cfc19f 30%, #cfc19f 70%, #6d6450);
@@ -154,6 +155,7 @@
 }
 [data-theme="gun"] .rolling .total { visibility: visible; color: transparent; }
 [data-theme="gun"] .made { font-size: 1.5rem; line-height: 1.2; }
+[data-theme="gun"] .words { display: block; }
 [data-theme="gun"] .ground { padding-top: 0; }
 [data-theme="gun"] .gauge svg { display: block; width: min(100%, 150px); margin: 0 auto; }
 [data-theme="gun"] .needle { transform-origin: 100px 104px; transition: transform 180ms cubic-bezier(0.3, 1.6, 0.6, 1); }
@@ -172,6 +174,7 @@
 [data-theme="plain"] main.bloodbath { background: #6d0c08; color: #ffe9cc; }
 [data-theme="plain"] .scene { display: none; }
 [data-theme="plain"] .luck, [data-theme="plain"] .bar .plain, [data-theme="plain"] .burger svg { text-shadow: none; filter: none; }
+[data-theme="plain"] .zero svg { stroke: currentColor; opacity: 0.7; }
 [data-theme="plain"] .next { color: inherit; opacity: 0.8; }
 [data-theme="plain"] .die { filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.4)); }
 [data-theme="plain"] .die.out { filter: brightness(0.6) opacity(0.55); }

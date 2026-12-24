@@ -35,7 +35,7 @@ test('three dice are a Bloodbath unless they come from a DEADLY weapon', () => {
   assert.equal(isBloodbath({ ...roll, base: 4, deadly: true }), true);
   assert.equal(describe({ ...roll, deadly: true, injury: -2 }), 'Deadly, injury\u00a0−2');
   assert.equal(remark({ base: 2, mod: 1, dice }), '');
-  assert.equal(remark({ base: 2, mod: 1, dice, kind: 'hit' }), 'To hit');
+  assert.equal(remark({ base: 2, mod: 1, dice, kind: 'hit' }), 'Action');
   assert.equal(remark({ base: 2, mod: 1, dice, kind: 'injury', injury: -2 }), 'Injury −2');
 });
 

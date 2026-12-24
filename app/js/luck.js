@@ -15,6 +15,16 @@ export function judge(roll) {
   return p <= 1 / 3 ? 'lucky' : '';
 }
 
+// How rare a lucky or unlucky roll was: the chance of a total this good, or this bad, as `1 in 259`.
+export function rarity(roll) {
+  const good = roll.total >= GOAL;
+  const p = odds(roll.base, roll.mod).reduce((sum, [t, q]) => {
+    const total = t + (roll.injury ?? 0);
+    return (good ? total >= roll.total : total <= roll.total) ? sum + q : sum;
+  }, 0);
+  return `1 in ${Math.round(1 / p).toLocaleString('en')}`;
+}
+
 // Both lists start from the least likely roll.
 export function luck(rolls) {
   const pick = (kind) => rolls.filter((r) => judge(r) === kind);

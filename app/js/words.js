@@ -23,7 +23,7 @@ export function describe(roll) {
 
 // The small line under a roll in the log: only what the dice don't show already.
 export function remark(roll) {
-  if (roll.kind === 'hit') return 'To hit';
+  if (roll.kind === 'hit') return 'Action';
   if (roll.base !== NORMAL) return describe({ ...roll, mod: 0 });
   return roll.kind === 'injury' ? `Injury${roll.injury ? ` ${flat(roll.injury)}` : ''}` : '';
 }

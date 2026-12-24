@@ -16,7 +16,7 @@ export function rollDice(count, bytes = cryptoBytes) {
   return dice;
 }
 
-// Positions (not values) of the dice that count, in the order they were rolled.
+// Positions (not values) of the dice that count, in the order they are given.
 export function keep(dice, base, mod) {
   const direction = mod < 0 ? 1 : -1;
   return dice
@@ -29,7 +29,7 @@ export function keep(dice, base, mod) {
 
 // `injury` is the flat injury modifier: it changes the total, never the dice.
 export function roll({ base = 2, mod = 0, injury = 0 } = {}, bytes) {
-  const dice = rollDice(base + Math.abs(mod), bytes);
+  const dice = rollDice(base + Math.abs(mod), bytes).sort((a, b) => b - a); // highest first, only to read them at a glance
   const kept = keep(dice, base, mod);
   return { base, mod, injury, dice, kept, total: kept.reduce((sum, i) => sum + dice[i], injury) };
 }
@@ -72,7 +72,7 @@ export function average(base, mod) {
 // Says 0% and 100% only when they are certain. Sums of fractions drift slightly, so the noise goes first.
 export function percent(p) {
   const n = Math.round(p * 1e12) / 1e10;
-  if (n > 0 && n < 0.1) return 'under 0.1%';
-  if (n > 99.9 && n < 100) return 'over 99.9%';
+  if (n > 0 && n < 0.1) return '<0.1%';
+  if (n > 99.9 && n < 100) return '>99.9%';
   return `${(n < 10 || n > 99) && n % 1 ? n.toFixed(1) : Math.round(n)}%`;
 }
