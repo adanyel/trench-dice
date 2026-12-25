@@ -37,9 +37,10 @@ test('FIRE, GAS and SHRAPNEL add a marker each and never change the roll', () =>
 
 test('the labels', () => {
   const texts = (...given) => tags(...given).map(({ text }) => text);
-  assert.deepEqual(texts(pick('keen', 'pierce', 'fire'), 2), ['Critical +2D', 'Armour −2, pierced: −1', '+1 Blood Marker']);
-  assert.deepEqual(texts([], 3), ['Armour −3']);
-  assert.deepEqual(texts(pick('ignore'), 3), ['Armour ignored']);
-  assert.deepEqual(texts(pick('cover', 'high'), 0), ['Cover −1D', 'Higher ground +1D']);
-  assert.deepEqual(texts(pick('keen', 'fire', 'gas'), 2, true), ['+2 Blood Markers']);
+  assert.deepEqual(texts(pick('keen', 'pierce', 'fire'), { armour: 2 }), ['Critical +2D', 'Armour −2, pierced: −1', '+1 Blood Marker']);
+  assert.deepEqual(texts([], { injury: -1 }), ['Injury −1']);
+  assert.deepEqual(texts([], { armour: 3 }), ['Armour −3']);
+  assert.deepEqual(texts(pick('ignore'), { armour: 3 }), ['Armour ignored']);
+  assert.deepEqual(texts(pick('cover', 'high'), { armour: 0 }), ['Cover −1D', 'Higher ground +1D']);
+  assert.deepEqual(texts(pick('keen', 'fire', 'gas'), { armour: 2 }, true), ['+2 Blood Markers']);
 });

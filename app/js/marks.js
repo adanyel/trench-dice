@@ -55,13 +55,14 @@ export const armourLeft = (armour, list) => (list.includes('ignore') ? 0 : Math.
 const bloodTag = (list) => { const n = bloodOf(list); return n ? [{ text: `+${n} Blood Marker${n > 1 ? 's' : ''}`, blood: true }] : []; };
 
 // The short labels under the dice. Once rolled only the Blood Markers are left: the rest is already in the result.
-export function tags(list, armour, rolled) {
+export function tags(list, { armour = 0, injury = 0 }, rolled) {
   if (rolled) return bloodTag(list);
   const named = list.map(find).filter(({ dice, tag }) => dice && tag !== '').map(({ id, name, tag = name, dice }) =>
     ({ text: `${tag} ${flat(dice + (id === 'critical' && list.includes('keen')))}D` }));
   if (list.includes('ignore')) named.push({ text: 'Armour ignored' });
   else if (armour && !list.includes('pierce')) named.push({ text: `Armour ${minus(-armour)}` });
   if (list.includes('pierce')) named.push({ text: armour ? `Armour ${minus(-armour)}, pierced: ${minus(-armourLeft(armour, list) || 0)}` : 'Pierces armour' });
+  if (injury) named.push({ text: `Injury ${flat(injury)}` });
   return [...named, ...bloodTag(list)];
 }
 
@@ -70,4 +71,5 @@ const button = ({ id, name, note, dice, worth = dice ? `${flat(dice)}D` : '' }) 
 export const panel = (most) => Object.entries(MARKS).map(([kind, groups]) => `<div data-kind="${kind}">${groups.map(({ title, row, of }) =>
   `<h3>${title}</h3><div class="${row ? 'line' : 'pairs'}">${of.map(button).join('')}</div>`).join('')}${kind === 'injury'
   ? `<h3>Armour and shield of the target</h3><div class="line">${Array.from({ length: most + 1 }, (_, n) =>
-    `<button type="button" data-armour="${n}" aria-pressed="false">${minus(-n || 0)}</button>`).join('')}</div>` : ''}</div>`).join('');
+    `<button type="button" data-armour="${n}" aria-pressed="false">${minus(-n || 0)}</button>`).join('')}</div>
+    <h3>Other weapons and abilities</h3><div id="wound-place"></div>` : ''}</div>`).join('');

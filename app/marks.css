@@ -11,16 +11,19 @@
 #marks h3 { margin: 9px 2px 5px; font-size: 1rem; font-weight: 600; color: #c9a874; }
 #marks .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 #marks .line { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-#marks button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 48px; padding: 4px 10px; border-radius: 8px; background: rgb(255 226 180 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 226 180 / 0.14); font-size: 1rem; line-height: 1.1; color: #e4d5b8; }
+#marks :is(.pairs, .line) button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 48px; padding: 4px 10px; border-radius: 8px; background: rgb(255 226 180 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 226 180 / 0.14); font-size: 1rem; line-height: 1.1; color: #e4d5b8; }
 #marks .line button { justify-content: center; min-height: 44px; }
 #marks small { display: block; margin-top: 3px; font-size: 0.8125rem; font-weight: 400; color: #a99a80; }
 #marks em { font-style: normal; white-space: nowrap; color: #c9a874; }
-#marks button[aria-pressed="true"] { background: linear-gradient(#7a1d14, #430e09); box-shadow: inset 0 0 0 1px #c2502f; color: #fff0d6; }
+#marks :is(.pairs, .line) button[aria-pressed="true"] { background: linear-gradient(#7a1d14, #430e09); box-shadow: inset 0 0 0 1px #c2502f; color: #fff0d6; }
 #marks [aria-pressed="true"] small { color: #eebfa6; }
 #marks [aria-pressed="true"] em { color: #ffd9a0; }
 
-/* The injury modifier alone, in the middle: the armour is in the panel */
-.extras:has(#plate-row[hidden]) { grid-template-columns: minmax(0, 200px); justify-content: center; }
+/* The injury modifier moves in here, on one line */
+#marks .dose { grid-template-columns: 1fr 44px 64px 44px; padding-left: 10px; border-radius: 8px; background: rgb(255 226 180 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 226 180 / 0.14); opacity: 1; }
+#marks .dose span { grid-column: auto; margin: 0; font-size: 1rem; color: #e4d5b8; }
+#marks .dose button { min-height: 44px; padding: 0 0 5px; text-align: center; }
+#marks .dose .count { text-align: center; }
 
 .tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 6px 0 0; }
 .tags:empty { display: none; }

@@ -68,23 +68,23 @@ export function createAdvanced(onChange) {
   }
 
   function showMarks() {
-    const { armour, marks } = sets[kind];
+    const { injury, armour, marks } = sets[kind];
     $('open-marks').hidden = !marking;
-    $('plate-row').hidden = marking; // the armour is in the panel then
-    $('open-marks').lastElementChild.textContent = marks.length || '';
+    $('extras').hidden = marking || kind === 'hit'; // the panel has both of them
+    $('open-marks').lastElementChild.textContent = marks.length + !!armour + !!injury || ''; // all that is set in the panel
     for (const box of $('marks').children) box.hidden = box.dataset.kind !== kind;
     for (const button of $('marks').querySelectorAll('[data-mark]')) button.setAttribute('aria-pressed', marks.includes(button.dataset.mark));
     for (const button of $('marks').querySelectorAll('[data-armour]')) button.setAttribute('aria-pressed', +button.dataset.armour === armour);
     // A model Out of Action is taken away: no markers to place.
     const gone = total !== null && outcome(thrown.kind, total).name === 'Out of Action';
-    $('tags').innerHTML = gone ? '' : tags(thrown ? thrownMarks : marks, armour, !!thrown).map(({ text, blood }) => `<span${blood ? ' class="blood"' : ''}>${text}</span>`).join('');
+    $('tags').innerHTML = gone ? '' : tags(thrown ? thrownMarks : marks, { armour, injury }, !!thrown).map(({ text, blood }) => `<span${blood ? ' class="blood"' : ''}>${text}</span>`).join('');
   }
 
   function show() {
     const { injury, armour, bloodbath, deadly } = sets[kind];
     $('kind-hit').setAttribute('aria-pressed', kind === 'hit');
     $('kind-injury').setAttribute('aria-pressed', kind === 'injury');
-    $('extras').hidden = $('harm').hidden = kind === 'hit';
+    $('harm').hidden = kind === 'hit';
     $('wound').textContent = flat(injury);
     $('wound-zero').hidden = !injury;
     $('wound-less').disabled = injury <= INJURY.min;
@@ -134,6 +134,7 @@ export function createAdvanced(onChange) {
     // Without the panel nothing it set is left behind.
     set marking(on) {
       marking = on;
+      (on ? $('wound-place') : $('extras')).prepend($('wound-row')); // the same control, in the panel or under the odds
       if (!on) for (const set of Object.values(sets)) set.marks = [];
     },
     // The chart stays on this roll while the controls go back to the next one.
