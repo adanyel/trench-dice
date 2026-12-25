@@ -88,6 +88,7 @@ const FILES = [
   'js/steady.js',
   'js/symbols.js',
   'js/themes.js',
+  'js/solid.js',
   'js/throw.js',
   'js/words.js',
   'fonts/grenze.woff2',

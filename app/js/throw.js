@@ -2,6 +2,7 @@
 
 import { currentLook, wornBy } from './looks.js';
 import { place } from './place.js';
+import { facing, solidSides } from './solid.js';
 import { faceArt } from './symbols.js';
 
 // How far to turn a cube so that a given value faces the player: [around X, around Y].
@@ -17,14 +18,21 @@ const cube = (value, look) => `<div class="cube" style="transform:rotateX(${TURN
   [1, 2, 3, 4, 5, 6].map((v) => `<div class="face f${v}">${faceArt(v, look)}</div>`).join('')}</div>`;
 
 // The D3 and the D66 are dice of their own, in `box.dataset.die`, always in the bone of Default whatever dice are worn:
-// a long die with three sides and pointed ends, and a pair of cubes with numbers, one for the tens and one for the units.
-const number = (n, y = 72) => `<svg viewBox="0 0 100 100"><text class="cut" x="50" y="${y}">${n}</text><text x="50" y="${y}">${n}</text></svg>`;
-const numbered = (value, tens) => `<div class="cube" style="transform:rotateX(${TURN[value][0]}deg) rotateY(${TURN[value][1]}deg)">${
-  [1, 2, 3, 4, 5, 6].map((v) => `<div class="face f${v}">${number(tens ? v * 10 : v, 69)}</div>`).join('')}</div>`;
+// a long die with three sides and pointed ends, and one with 36 (solid.js).
+const number = (n) => `<svg viewBox="0 0 100 100"><text class="cut" x="50" y="72">${n}</text><text x="50" y="72">${n}</text></svg>`;
 const THIRD = { 1: [0, 0], 2: [-120, 0], 3: [-240, 0] };
 const long = (value) => `<div class="cube" style="transform:rotateX(${THIRD[value][0]}deg)">${
   [1, 2, 3].map((v) => `<div class="side" style="--at:${(v - 1) * 120}deg">${number(v)}</div>${
     ['left', 'right'].map((end) => `<div class="tip ${end}" style="--at:${(v - 1) * 120}deg"></div>`).join('')}`).join('')}</div>`;
+
+const many = (value) => `<div class="cube" style="transform:${facing(value)}"><div class="solid">${solidSides(value)}</div></div>`;
+
+// How a die is turned, on its way or at rest, to end with `value` towards the player.
+function turned(die, value, x = 0, y = 0) {
+  if (die === 'D66') return `rotateX(${x}deg) rotateY(${y}deg) ${facing(value)}`;
+  const [restX, restY] = (die === 'D3' ? THIRD : TURN)[value];
+  return `rotateX(${restX + x}deg) rotateY(${restY + y}deg)`;
+}
 
 const size = (count) => (count <= 3 ? 'large' : count <= 5 ? 'medium' : count <= 10 ? 'small' : 'tiny');
 
@@ -32,7 +40,7 @@ export function drawDice(box, values, solid) {
   box.dataset.size = size(values.length);
   const { die } = box.dataset;
   if (die) {
-    box.innerHTML = values.map((v, i) => `<div class="die">${die === 'D3' ? long(v) : numbered(v, i === 0)}</div>`).join('');
+    box.innerHTML = values.map((v) => `<div class="die">${die === 'D3' ? long(v) : many(v)}</div>`).join('');
     return;
   }
   const look = { ...currentLook(), ...wornBy(box) };
@@ -46,6 +54,7 @@ const LIFT = 16; // px the dice float while Roll is held down
 // How much smaller the dice are in the air: a cube that turns takes far more room than one lying flat, and would run into the next.
 const TURNING = 1.62; // times its side, seen from the front
 function smaller(box) {
+  if (box.dataset.die === 'D66') return 1; // round, and alone
   const { columnGap, rowGap } = getComputedStyle(box), side = box.firstElementChild.offsetWidth;
   const gap = Math.min(parseFloat(columnGap) || 0, parseFloat(rowGap) || 0);
   return Math.min(1, (side + gap) / (side * TURNING));
@@ -93,7 +102,7 @@ export async function throwOnto(box, values, { solid, whirled, onImpact, onLand 
   const spin = () => (Math.random() < 0.5 ? -1 : 1) * 360 * (1 + Math.floor(Math.random() * 2));
   // The last falls first: the rows below are in place before those above arrive.
   [...box.children].forEach((die, i) => {
-    const [x, y] = (box.dataset.die === 'D3' ? THIRD : TURN)[values[i]];
+    const spun = (part) => turned(box.dataset.die, values[i], sx * part, sy * part);
     const [sx, sy] = [spin(), spin()];
     const side = from, tilt = (Math.random() - 0.5) * 10;
     const options = { duration: FALL_MS, delay: (values.length - 1 - i) * STAGGER_MS, fill: 'backwards' };
@@ -116,10 +125,10 @@ export async function throwOnto(box, values, { solid, whirled, onImpact, onLand 
       { transform: at(0, 0, tilt) },
     ], options);
     die.firstChild.animate([
-      { transform: `rotateX(${x + sx}deg) rotateY(${y + sy}deg)`, easing: 'linear' },
-      { offset: 0.42, transform: `rotateX(${x + sx * (meat ? 0.02 : 0.4)}deg) rotateY(${y + sy * (meat ? 0.02 : 0.4)}deg)`, easing: 'ease-out' },
-      { offset: meat ? 0.5 : 0.86, transform: `rotateX(${x}deg) rotateY(${y}deg)` },
-      { transform: `rotateX(${x}deg) rotateY(${y}deg)` },
+      { transform: spun(1), easing: 'linear' },
+      { offset: 0.42, transform: spun(meat ? 0.02 : 0.4), easing: 'ease-out' },
+      { offset: meat ? 0.5 : 0.86, transform: spun(0) },
+      { transform: spun(0) },
     ], options);
   });
   await wait(FALL_MS * 0.42);

@@ -351,17 +351,17 @@ async function throwSingle(die = 'D6') {
   $('single').hidden = false;
   sizeSingle();
   $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
-  const own = die !== 'D6', skin = own ? 'bone' : currentLook().skin; // a D3 and a D66 have dice of their own
+  const own = die !== 'D6', shown = own ? [total] : result.dice, skin = own ? 'bone' : currentLook().skin; // a D3 and a D66 have dice of their own
   dress(box, skin);
   if (own) box.dataset.die = die;
   else delete box.dataset.die;
-  const land = () => sound.land(skin, base);
+  const land = () => sound.land(skin, shown.length);
   if (calm.matches) {
-    drawDice(box, result.dice, own || solid());
+    drawDice(box, shown, own || solid());
     land();
   } else {
     single = true;
-    await throwOnto(box, result.dice, { solid: own || solid(), onImpact: impact, onLand: land });
+    await throwOnto(box, shown, { solid: own || solid(), onImpact: impact, onLand: land });
     if (mine !== casting) return;
     single = false;
   }
