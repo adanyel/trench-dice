@@ -25,6 +25,7 @@ const FILES = [
   'js/export.js',
   'js/fire.js',
   'js/idle.js',
+  'js/knocks.js',
   'js/log.js',
   'js/letters.js',
   'js/luck.js',

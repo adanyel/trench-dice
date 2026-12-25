@@ -85,49 +85,64 @@ const MOST = 5; // knocks at once: more is only a din
 const SPREAD = 0.028; // seconds between one die and the next: see throw.js
 const BOUNCE = 0.29; // and until they fall back
 
+const fill = (rate, seconds, each) => {
+  const data = new Float32Array(Math.ceil(rate * seconds));
+  for (let i = 0, dull = 0; i < data.length; i++) {
+    const t = i / rate;
+    dull += (rnd(-1, 1) - dull) * each.dull(t);
+    data[i] = each.sound(dull, t);
+  }
+  return data;
+};
+// The trench around: a short, dark echo. And a gun far away, that goes off as they land.
+const AROUND = {
+  echo: (rate) => fill(rate, 2.2, { dull: (t) => 0.5 * Math.exp(-1.6 * t) + 0.06, sound: (dull, t) => (t < 0.02 ? 0 : dull * Math.exp(-t / 0.42)) }),
+  gun: (rate) => fill(rate, 2, { dull: () => 0.03, sound: (dull, t) => Math.tanh(9 * dull * Math.min(1, t * 30) * Math.exp(-t / 0.45)) * Math.min(1, (2 - t) * 8) }),
+};
+// The samples of a knock, by its material, or of what is around it.
+export const shape = (what, rate) => (AROUND[what] ? AROUND[what](rate) : knock(what, rate));
+
 export function createClatter(ctx, end) {
   const rate = ctx.sampleRate, made = {};
-  const buffer = (sides, seconds, fill) => {
-    const b = ctx.createBuffer(sides, Math.ceil(rate * seconds), rate);
-    for (let side = 0; side < sides; side++) fill(b.getChannelData(side));
-    return b;
+  let sampled = ''; // the material to be heard as soon as it is ready
+  const echo = ctx.createConvolver(), far = ctx.createGain();
+  far.gain.value = 0.42;
+  far.connect(echo).connect(end);
+
+  const keep = (what, data) => {
+    made[what].push(data);
+    if (what === 'echo' && made.echo.length < 2) return; // one for each ear
+    const sides = what === 'echo' ? made.echo : [data], buffer = ctx.createBuffer(sides.length, data.length, rate);
+    sides.forEach((side, i) => buffer.copyToChannel(side, i));
+    made[what][made[what].length - 1] = buffer;
+    if (what === 'echo') echo.buffer = buffer;
+    if (what === sampled) { sampled = ''; land(what, 2); }
   };
-  const cut = (kind) => {
-    const data = knock(kind, rate), b = ctx.createBuffer(1, data.length, rate);
-    b.copyToChannel(data, 0);
-    made[kind].push(b);
-  };
-  // The first is worked out at once, the others a little later, so that nothing on the screen stops.
-  const some = (kind) => {
-    if (!made[kind]) {
-      made[kind] = [];
-      cut(kind);
-      for (let i = 1; i < KINDS; i++) setTimeout(cut, 150 * i, kind);
+  // Worked out by knocks.js; where that cannot run, here, one at a time.
+  let worker = null, asked = [];
+  const here = (what) => setTimeout(() => keep(what, shape(what, rate)), 0);
+  try {
+    worker = new Worker(new URL('./knocks.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data: { what, data } }) => { asked.splice(asked.indexOf(what), 1); keep(what, data); };
+    worker.onerror = () => { worker = null; asked.forEach(here); asked = []; };
+  } catch { /* an old phone */ }
+  const ask = (what, times) => {
+    if (made[what]) return;
+    made[what] = [];
+    for (let i = 0; i < times; i++) {
+      if (!worker) here(what);
+      else { asked.push(what); worker.postMessage({ what, rate }); }
     }
+  };
+  queueMicrotask(() => { ask('echo', 2); ask('gun', 1); }); // after the dice, which may be thrown at once
+  // One of the knocks made so far, or nothing if none is ready: better silent than late.
+  const some = (kind) => {
+    ask(kind, KINDS);
     return made[kind][Math.floor(rnd(0, made[kind].length))];
   };
 
-  // The trench around: a short, dark echo.
-  const echo = ctx.createConvolver(), far = ctx.createGain();
-  far.gain.value = 0.42;
-  echo.buffer = buffer(2, 2.2, (data) => {
-    for (let i = 0, dull = 0; i < data.length; i++) {
-      const t = i / rate;
-      dull += (rnd(-1, 1) - dull) * (0.5 * Math.exp(-1.6 * t) + 0.06);
-      data[i] = t < 0.02 ? 0 : dull * Math.exp(-t / 0.42);
-    }
-  });
-  far.connect(echo).connect(end);
-  // A gun far away, that goes off as they land.
-  const gun = buffer(1, 2, (data) => {
-    for (let i = 0, dull = 0; i < data.length; i++) {
-      const t = i / rate;
-      dull += (rnd(-1, 1) - dull) * 0.03;
-      data[i] = Math.tanh(9 * dull * Math.min(1, t * 30) * Math.exp(-t / 0.45)) * Math.min(1, (2 - t) * 8);
-    }
-  });
-
   const play = (sound, at, loud, speed = 1, pan = 0, distant = 0) => {
+    if (!sound) return;
     const source = ctx.createBufferSource(), level = ctx.createGain(), side = ctx.createStereoPanner(), away = ctx.createGain();
     source.buffer = sound;
     source.playbackRate.value = speed;
@@ -141,18 +156,25 @@ export function createClatter(ctx, end) {
   };
   const hit = (kind, at, loud, speed, distant = 1) => play(some(kind), at, loud, speed, rnd(-0.4, 0.4), distant);
 
+  // `count` dice touch the planks now, one after the other, and bounce once. Meat stays where it falls.
+  function land(kind, count) {
+    const heard = Math.min(count, MOST), gap = (SPREAD * (count - 1)) / Math.max(1, heard - 1), now = ctx.currentTime;
+    for (let i = 0; i < heard; i++) {
+      hit(kind, now + i * gap + rnd(0, 0.012), rnd(0.75, 1) / Math.sqrt(heard), rnd(0.88, 1.1));
+      if (kind !== 'flesh' && i < 3) hit(kind, now + BOUNCE + i * gap + rnd(0, 0.03), rnd(0.2, 0.32), rnd(1.05, 1.25));
+    }
+    play(made.gun?.[0], now + 0.02, 0.3);
+  }
+
   return {
-    ready(skin) { some(material(skin)); },
-    // `count` dice touch the planks now, one after the other, and bounce once. Meat stays where it falls.
-    land(skin, count) {
-      const kind = material(skin), heard = Math.min(count, MOST), gap = (SPREAD * (count - 1)) / Math.max(1, heard - 1);
-      some(kind);
-      const now = ctx.currentTime;
-      for (let i = 0; i < heard; i++) {
-        hit(kind, now + i * gap + rnd(0, 0.012), rnd(0.75, 1) / Math.sqrt(heard), rnd(0.88, 1.1));
-        if (kind !== 'flesh' && i < 3) hit(kind, now + BOUNCE + i * gap + rnd(0, 0.03), rnd(0.2, 0.32), rnd(1.05, 1.25));
-      }
-      play(gun, now + 0.02, 0.3);
+    ready(skin) { ask(material(skin), KINDS); },
+    land(skin, count) { land(material(skin), count); },
+    // To hear them once when the sounds are switched on.
+    sample(skin) {
+      const kind = material(skin);
+      ask(kind, KINDS);
+      if (made[kind].length) land(kind, 2);
+      else sampled = kind;
     },
     // Dice knocking together in the hand, until the function it returns is called.
     shake(skin) {

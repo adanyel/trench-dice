@@ -148,7 +148,7 @@ export function another(event, last) {
 // The phone only lets a page be heard after a tap, so it starts with the first one.
 export function createSound() {
   let ctx = null, trench = null, gate = null, clatter = null, table = null, music = false, dice = false, volume = 1;
-  let speaking = null;
+  let speaking = null, wanted = 'bone';
   const timers = {}, next = {};
   const every = (name, low, high) => {
     clearTimeout(timers[name]);
@@ -171,6 +171,7 @@ export function createSound() {
     table = ctx.createDynamicsCompressor();
     table.connect(ctx.destination);
     clatter = createClatter(ctx, table);
+    clatter.ready(wanted);
     for (const event in CALLS) prepare(event);
   }
 
@@ -220,13 +221,14 @@ export function createSound() {
     // Here the dice themselves show it: `skin` is what they are made of.
     allowDice(value, tapped, skin) {
       dice = value;
+      wanted = skin;
       if (tapped) change();
-      if (tapped && dice) clatter?.land(skin, 2);
+      if (tapped && dice) clatter?.sample(skin);
     },
     land(skin, count) { if (audible()) clatter.land(skin, count); },
     shake: (skin) => (audible() ? clatter.shake(skin) : () => {}),
     // Works out the sound of these dice before they are thrown.
-    ready(skin) { if (clatter && dice) clatter.ready(skin); },
+    ready(skin) { wanted = skin; if (clatter && dice) clatter.ready(skin); },
     // `event` is one of CALLS.
     async say(event) {
       if (!dice || !ctx) return;

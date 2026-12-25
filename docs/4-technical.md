@@ -40,6 +40,7 @@ app/                      everything that gets published
   voice/                  what the voice calls out, made by assets/voice.py
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)
+  js/knocks.js            works out the sounds of the dice in a worker, so that no tap waits for them
   js/idle.js              tells when nobody has touched the app for a while
   photo/                  rendered 3D trench
   pieces/                 rendered buttons and dice surfaces

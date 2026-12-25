@@ -445,7 +445,7 @@ export function createFire(canvas, { photos, bare }) {
   });
 
   let w = 0, h = 0, horizon = 0.4, middle = 0.5;
-  let quality = photos || bare ? 1.75 : 1.25, slow = 0;
+  let quality = photos || bare ? 1.75 : 1.25, slow = 0, touched = 0;
   let place = [0, 0, 1, 1];
   let dim = 1;
   let time = 20, burn = 20, rise = 0;
@@ -481,7 +481,7 @@ export function createFire(canvas, { photos, bare }) {
     frame = requestAnimationFrame(tick);
     const passed = now - before;
     // About 30 pictures a second are enough while something happens, 20 for a fire that only burns: it spares the battery.
-    const calm = blast < 0.02 && Math.abs(heatGoal - heat) < 0.02 && Math.abs(tingeGoal - tinge) < 0.02;
+    const calm = now - touched > 4000 && blast < 0.02 && Math.abs(heatGoal - heat) < 0.02 && Math.abs(tingeGoal - tinge) < 0.02;
     if (passed < (calm ? 46 : 30)) return;
     before = now;
     // On a slow phone, draw fewer pixels rather than fewer pictures.
@@ -519,7 +519,7 @@ export function createFire(canvas, { photos, bare }) {
       draw();
     },
     // -1 to 1: penalty dice choke the fire, bonus dice feed it.
-    heat(value) { heatGoal = value; if (!frame) { heat = value; draw(); } },
+    heat(value) { heatGoal = value; touched = performance.now(); if (!frame) { heat = value; draw(); } },
     // light: how strongly each of red, green and blue comes through; amount: 0 leaves the scene as it is.
     tint(light, amount) {
       tingeGoal = amount;

@@ -282,6 +282,7 @@ async function throwDice(whirled) {
   const own = ownDice(result);
   waiting = false;
   throwing = own && result;
+  sound.ready(skinNow());
   tinge(null);
   if (advanced) {
     expert.launch(next, keepAfterRoll);
