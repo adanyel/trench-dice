@@ -25,6 +25,10 @@ test('what was likely to happen does not count', () => {
   assert.equal(judge(rolled(-2, 2)), '');
 });
 
+test('a single D6 has no luck', () => {
+  for (const total of [1, 6]) assert.equal(judge({ base: 1, mod: 0, injury: 0, kind: 'die', total }), '');
+});
+
 test('the least likely rolls come first', () => {
   const rolls = [rolled(1, 4), rolled(3, 6), rolled(2, 3), rolled(-1, 9), rolled(-2, 7), rolled(0, 2)];
   const found = luck(rolls);

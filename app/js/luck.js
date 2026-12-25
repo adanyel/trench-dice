@@ -1,6 +1,7 @@
 // Which rolls went against the odds. A roll does well with 7 or more: a hit, or at least Down.
 
 import { odds } from './dice.js';
+import { isSingle } from './words.js';
 
 const GOAL = 7;
 
@@ -10,6 +11,7 @@ export const chance = ({ base, mod, injury }) =>
 
 // 'unlucky': missed with at least 2 chances in 3. 'lucky': made it with at most 1 in 3. Otherwise nothing.
 export function judge(roll) {
+  if (isSingle(roll)) return '';
   const p = chance(roll);
   if (roll.total < GOAL) return p >= 2 / 3 ? 'unlucky' : '';
   return p <= 1 / 3 ? 'lucky' : '';

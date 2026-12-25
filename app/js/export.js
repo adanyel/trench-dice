@@ -2,10 +2,10 @@
 
 import { sideOf } from './log.js';
 import { chance, judge } from './luck.js';
-import { NORMAL, isBloodbath } from './words.js';
+import { NORMAL, isBloodbath, isSingle } from './words.js';
 
 const HEAD = ['Game', 'Date', 'Time', 'Side', 'Roll', 'Bloodbath', 'Deadly', 'Dice modifier', 'Injury modifier', 'Dice', 'Kept', 'Total', 'Chance of 7+ (%)', 'Luck'];
-const KINDS = { hit: 'Action', injury: 'Injury' };
+const KINDS = { hit: 'Action', injury: 'Injury', die: 'D6' };
 
 const two = (n) => String(n).padStart(2, '0');
 export const day = (at) => { const d = new Date(at); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
@@ -21,7 +21,7 @@ export function toCsv(games, comma = false) {
     i + 1, day(r.at), hour(r.at), game.rolls.some((x) => x.player === 2) ? sideOf(game.rolls, r.player ?? 1) : '', KINDS[r.kind] ?? '',
     isBloodbath(r) ? 'yes' : 'no', r.deadly || r.base > NORMAL + 1 ? 'yes' : 'no',
     r.mod, r.injury ?? 0, r.dice.join(' '), r.kept.map((k) => r.dice[k]).join(' '), r.total,
-    number(Math.round(chance(r) * 1000) / 10), judge(r)]));
+    isSingle(r) ? '' : number(Math.round(chance(r) * 1000) / 10), judge(r)]));
   return `${[HEAD, ...rows].map((row) => row.join(comma ? ';' : ',')).join('\r\n')}\r\n`;
 }
 

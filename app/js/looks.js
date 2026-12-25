@@ -24,9 +24,11 @@ export const COLOURS = {
   dice: { name: 'Dice colour', swatches: ['#e8dcc2', '#a3191a', '#c98f2b', '#4e7a35', '#2b5fae', '#7a3f9c', '#1c1b20'] },
 };
 
-const look = { skin: 'bone', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
+const FIRST = { skin: 'bone', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
+const look = { ...FIRST };
 // The dice of the second player, who shares everything else. Until they choose, they get dice unlike the first player's.
-const other = { skin: null, pips: null, six: null, dice: '#2b5fae' };
+const FIRST_OTHER = { skin: null, pips: null, six: null, dice: '#2b5fae' };
+const other = { ...FIRST_OTHER };
 
 let second = false; // the second player has the phone
 
@@ -144,6 +146,17 @@ export function setLook({ skin, dice: colour, pips, six, ...shared }) {
   if (colour) own.dice = colour;
   if (pips) own.pips = pips;
   if (six) own.six = six;
+  save();
+}
+
+// Dice, symbols and colours as they were at first, for both players.
+export function resetLook() {
+  Object.assign(look, FIRST);
+  Object.assign(other, FIRST_OTHER);
+  save();
+}
+
+function save() {
   apply();
   try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other })); } catch { /* lasts until closing */ }
 }

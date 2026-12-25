@@ -109,10 +109,11 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 [data-theme="advanced"] .next { display: none; }
 [data-theme="advanced"] .roll { margin-top: 10px; }
 /* Bloodbath and Deadly, on a line of their own under the two kinds of roll */
-[data-theme="advanced"] .bar { display: grid; grid-template-columns: auto 1fr auto auto; row-gap: 4px; }
-.bar .harm { grid-area: 2 / 1 / 3 / 5; justify-self: start; }
-[data-theme="advanced"] .bar .take { grid-area: 1 / 3; }
-[data-theme="advanced"] .bar #open-menu { grid-area: 1 / 4; }
+[data-theme="advanced"] .bar { display: grid; grid-template-columns: auto 1fr auto auto auto; row-gap: 4px; }
+.bar .harm { grid-area: 2 / 1 / 3 / 6; justify-self: start; }
+[data-theme="advanced"] .bar .one { grid-area: 1 / 3; }
+[data-theme="advanced"] .bar .take { grid-area: 1 / 4; }
+[data-theme="advanced"] .bar #open-menu { grid-area: 1 / 5; }
 .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
 /* The same round knobs as the dice counter, smaller. */
 .dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }

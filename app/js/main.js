@@ -4,10 +4,10 @@ import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
 import { SIDES, createLog, rollsOf, sideOf } from './log.js';
-import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, setLook, setSecond, startLook, wornBy } from './looks.js';
+import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, setLook, setSecond, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { chance, count, judge, luck, rarity } from './luck.js';
-import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, setAdvanced, setFire, setHeat, setLively, setMood, setOutcome, setTheme, startThemes } from './themes.js';
+import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
@@ -15,7 +15,7 @@ import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
 import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
-import { NORMAL, describe, flat, isBloodbath, ownDice, plural, remark, signed } from './words.js';
+import { NORMAL, describe, flat, half, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound';
 
@@ -155,8 +155,7 @@ function showPlan() {
 }
 
 function redraw() {
-  if (advanced) return showPlan();
-  if (waiting || !shown) return showIdle();
+  if (advanced ? !expert.landed : waiting || !shown) return advanced ? showPlan() : showIdle();
   draw(shown.dice, ownDice(shown));
   showResult(shown);
 }
@@ -240,7 +239,7 @@ const HOLD_MS = 260; // a tap is shorter
 let pressing = 0, finger = null, stopWhirl = null, held = false;
 
 function startWhirl() {
-  if (rolling || calm.matches) return;
+  if (rolling || single || calm.matches) return;
   openPanel(null);
   showOdds(false);
   held = rolling = true;
@@ -268,7 +267,8 @@ function letGo(thrown) {
 }
 
 async function throwDice(whirled) {
-  if (rolling) return;
+  if (rolling || single) return;
+  closeSingle();
   openPanel(null);
   showOdds(false); // the dice land where the chart is
   const next = advanced ? expert.plan() : plan();
@@ -321,15 +321,56 @@ async function throwDice(whirled) {
   $('spoken').textContent = `Total ${total}.${verdict}${fate} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
+/* A single D6: for a charge, a roll-off, a D3. It lies over the screen and leaves the next roll and the last one alone. */
+
+let casting = 0; // counts the throws, so that an old one can't write over a new one
+let single = false; // in the air
+
+async function throwSingle() {
+  if (rolling || single) return;
+  openPanel(null);
+  showOdds(false);
+  const result = { ...roll({ base: 1 }), kind: 'die', ...(two && { player, side: sideName(player) }) };
+  log.add(result);
+  $('warning').hidden = log.saved;
+  const mine = ++casting, box = $('single-die');
+  $('single').hidden = false;
+  sizeSingle();
+  $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
+  dress(box, currentLook().skin);
+  if (calm.matches) drawDice(box, result.dice, solid());
+  else {
+    single = true;
+    await throwOnto(box, result.dice, { solid: solid(), onImpact: impact });
+    if (mine !== casting) return;
+    single = false;
+  }
+  $('single-total').textContent = result.total;
+  $('single-half').textContent = `D3: ${half(result.total)}`;
+  $('spoken').textContent = `D6: ${result.total}. As a D3: ${half(result.total)}.`;
+  showLuck(); // the number of rolls in the menu
+}
+
+function sizeSingle() {
+  $('single').style.height = `${$('screen').offsetHeight}px`; // over the controls too, below the bar
+}
+
+function closeSingle() {
+  casting++;
+  single = false;
+  $('single').hidden = true;
+}
+
 /* Two players */
 
 const sideName = (n) => SIDES[+((n === 2) !== swapped)];
 let left = {}; // what each player had set when the phone went to the other side
 
-const lastRoll = () => (two ? rollsOf(log.current.rolls, player) : log.current.rolls).at(-1) ?? null;
+const ownRolls = () => (two ? rollsOf(log.current.rolls, player) : log.current.rolls).filter((r) => !isSingle(r));
+const lastRoll = () => ownRolls().at(-1) ?? null;
 
 function showLuck() {
-  const rolls = two ? rollsOf(log.current.rolls, player) : log.current.rolls;
+  const rolls = ownRolls();
   const [first, second] = $('luck').children;
   const found = rolls.length ? count(luck(rolls)) : 'No rolls yet';
   const all = log.current.rolls.length;
@@ -350,6 +391,7 @@ function nameSides() {
 // Each player finds the phone as they left it: their last roll and what they had set for the next one.
 function passTo(next) {
   player = next;
+  closeSingle();
   openPanel(null);
   showOdds(false);
   ({ bloody, deadly, mod, injury, waiting } = left[player]?.simple ?? { bloody: false, deadly: false, mod: 0, injury: 0, waiting: false });
@@ -415,7 +457,8 @@ function summary(rolls, name) {
     el('ul', { className: 'odd-ones' }, ...list.slice(0, WORST).map((r) => el('li', {},
       el('b', { textContent: r.total }), ` with ${describe(r)}`,
       el('small', { textContent: `${percent(chance(r))} chance of 7+` }))))] : []);
-  const report = (own) => {
+  const report = (all) => {
+    const own = all.filter((r) => !isSingle(r));
     const found = luck(own);
     return [el('h2', { textContent: count(found) }),
       el('p', { className: 'drift', textContent: `in ${plural(own.length, 'roll')}` }),
@@ -431,7 +474,7 @@ function rollList(rolls, name) {
   const both = rolls.some((r) => r.player === 2);
   return el('ol', { className: 'rolls' }, ...rolls.toReversed().map((r) => el('li', {},
     el('time', {}, clock.format(r.at), ...(both ? [el('small', { textContent: name(r.player ?? 1) })] : [])),
-    el('span', { textContent: signed(r.mod) }),
+    el('span', { textContent: isSingle(r) ? 'D6' : signed(r.mod) }),
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
       ...(remark(r) ? [el('small', { className: isBloodbath(r) ? 'bloodied' : '', textContent: remark(r) })] : []),
@@ -502,12 +545,14 @@ function openPanel(opener) {
 
 let closing = false; // this tap closed a panel
 document.addEventListener('pointerdown', ({ target }) => {
+  if (!single && !target.closest('#d6')) closeSingle(); // a tap anywhere puts the D6 away, once it has been seen
   const outside = !target.closest('.panel') && !target.closest('.bar button');
   closing = outside && Object.values(panels).some((panel) => !$(panel).hidden);
   if (outside) openPanel(null);
 });
 document.addEventListener('keydown', ({ key }) => {
   if (key !== 'Escape') return;
+  if (!$('single').hidden) return closeSingle();
   const open = Object.keys(panels).find((button) => !$(panels[button]).hidden);
   openPanel(null);
   if (open) $(open).focus();
@@ -516,7 +561,7 @@ document.addEventListener('keydown', ({ key }) => {
 
 // In the advanced mode the background is the chart: a tap on a bar reads its odds.
 $('sky').addEventListener('pointerdown', ({ target, clientX }) => {
-  if (!advanced || diceFirst || rolling || !$('menu').hidden || target.closest('button, .panel')) return;
+  if (!advanced || diceFirst || rolling || !$('menu').hidden || target.closest('button, .panel, .single')) return;
   const idle = !expert.landed;
   $('made').textContent = expert.pick(clientX) || '';
   if (!$('made').textContent) {
@@ -525,6 +570,8 @@ $('sky').addEventListener('pointerdown', ({ target, clientX }) => {
   }
 });
 
+$('d6').onclick = throwSingle;
+addEventListener('resize', sizeSingle);
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 // Plain switches: one tap on, one tap off, and both can be on. Switching on also offers the injury modifier.
 function toggle(bath, weapon) {
@@ -779,6 +826,18 @@ $('close-log').onclick = () => $('log').close();
 $('open-themes').onclick = () => { openPanel(null); showThemes(); openSheet('themes'); };
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
+$('reset-look').onclick = async () => {
+  if (rolling || !await ask('Put theme, dice, symbols, colours and lettering back as they were at first? The log and the other settings stay.', 'Reset look', 'Cancel')) return;
+  resetLook();
+  resetTheme();
+  refreshLook();
+  setLetters(LETTERS[0].id);
+  showFire();
+  showThemes();
+  redraw();
+  showNext();
+  document.fonts.ready.then(() => { fit(); showNext(); });
+};
 $('close-themes').onclick = () => $('themes').close();
 $('save-csv').onclick = () => saveFile(`trench-dice-${isoDay(Date.now())}.csv`, toCsv([...log.previous.toReversed(), log.current], commaDecimals()));
 $('new-game').onclick = async () => {
@@ -789,7 +848,9 @@ $('new-game').onclick = async () => {
     shown = null;
     left = {};
     waiting = !!mod || bloody || deadly;
+    expert.clear();
     redraw();
+    showNext();
     showLuck();
   }
 };

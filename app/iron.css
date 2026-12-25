@@ -61,9 +61,10 @@
 @keyframes named { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
 
 /* The way in for the other player: like the menu button, in the light of their own dice, so they know it is theirs */
-.bar .take { margin-left: auto; color: #fff1d8; }
+.bar .one { margin-left: auto; font-size: 1.125rem; }
+.bar .one ~ .burger { margin-left: 8px; }
+.bar .take { color: #fff1d8; }
 .bar .take[hidden] { display: none; }
-.bar .take:not([hidden]) + .burger { margin-left: 8px; }
 .bar .take svg { filter: none; stroke-width: 2.2; }
 [data-theme="plain"] .bar .take { background: color-mix(in srgb, var(--theirs) 70%, #14100e); }
 :root:not([data-theme="plain"]) .bar .take::after { content: ""; position: absolute; z-index: -1; inset: 7px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--theirs) 74%, #14100e), color-mix(in srgb, var(--theirs) 40%, #0c0908) 85%); }
@@ -86,3 +87,16 @@
 :root:not([data-theme="plain"]) .bar .harm button { min-height: 34px; padding: 0 11px; font-size: 1rem; }
 .ground .luck { opacity: 0.75; }
 @media (prefers-contrast: more) { .dose, .chances div, .ground .luck, .bar :is(.burger, .tabs) { opacity: 1 !important; } }
+
+/* A single D6, over everything but the bar: a tap puts it away */
+.single { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: radial-gradient(circle at 50% 46%, rgb(8 4 3 / 0.8), rgb(6 3 2 / 0.95)); }
+.single[hidden] { display: none; }
+.single .dice, .single .dice[data-size] { --die: 124px !important; width: auto; height: auto; max-width: none; margin: 0; justify-content: center; }
+.single .value { min-height: 1em; margin: 12px 0 0; font: 600 5rem/1 var(--title); color: #f0dcb4; text-shadow: 0 2px 3px #000; }
+.single .half { min-height: 1.4em; margin: 0; font-size: 1.25rem; color: #cbbca3; }
+main:has(.single:not([hidden])) .sky { z-index: 2; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .single { gap: 4px; }
+  .single .dice, .single .dice[data-size] { --die: 92px !important; }
+  .single .value { margin-top: 6px; font-size: 3.75rem; }
+}

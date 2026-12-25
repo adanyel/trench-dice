@@ -14,6 +14,11 @@ test('one line for each roll, games numbered from the oldest', () => {
   for (const line of lines) assert.equal(line.split(',').length, 14);
 });
 
+test('a single D6 has no chance of 7 or more', () => {
+  const line = toCsv([{ rolls: [{ at, base: 1, mod: 0, injury: 0, dice: [5], kept: [0], total: 5, kind: 'die' }] }]).split('\r\n')[1];
+  assert.equal(line, '1,2026-12-24,21:05:09,,D6,no,no,0,0,5,5,5,,');
+});
+
 test('semicolons where decimals take a comma', () => {
   assert.equal(commaDecimals('it-IT'), true);
   assert.equal(commaDecimals('en-GB'), false);

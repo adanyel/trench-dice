@@ -41,6 +41,7 @@
           <button id="bloodbath" type="button" aria-pressed="false">Bloodbath</button>
           <button id="deadly" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
+        <button class="plain burger one" id="d6" type="button" aria-label="Roll a single D6">D6</button>
         <button class="plain burger take" id="turn" type="button" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10A8 8 0 0 0 5 7.5M4.5 3v5h5M4.5 14A8 8 0 0 0 19 16.500M19.5 21v-5h-5"/></svg>
         </button>
@@ -149,6 +150,11 @@
         <dl class="stats"></dl>
         <div class="spoken"><table></table></div>
       </div>
+      <div class="single" id="single" aria-hidden="true" hidden>
+        <div class="tray"><div class="dice" id="single-die"></div></div>
+        <p class="value" id="single-total"></p>
+        <p class="half" id="single-half"></p>
+      </div>
       <p class="spoken" id="spoken" role="status"></p>
     </section>
 
@@ -213,6 +219,7 @@
       <div class="skins" id="sixes"></div>
       <h2 class="past">Lettering</h2>
       <div class="letters" id="letters"></div>
+      <button class="plain save" id="reset-look" type="button">Reset look</button>
     </div>
   </dialog>
 

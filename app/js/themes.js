@@ -92,6 +92,14 @@ export function setTheme(id) {
   wear(chosen);
 }
 
+// The first theme, with the fire lit. In the advanced mode the theme waits behind it.
+export function resetTheme() {
+  chosen = THEMES[0];
+  try { localStorage.setItem(KEY, chosen.id); } catch { /* lasts until closing */ }
+  if (theme !== ADVANCED) wear(chosen);
+  setFire(true);
+}
+
 export const fireBurns = () => burning;
 
 export function setFire(on) {
