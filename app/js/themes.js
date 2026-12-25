@@ -30,6 +30,7 @@ let heat = 0;
 let mood = null; // 'blood', 'deadly' or null
 let came = null; // the tone of the result on screen in the advanced mode, or null
 let covered = false;
+let lively = true; // off: the fire is a still picture and nothing shakes
 let burning = true; // the fire behind the advanced mode, which can be put out
 
 const box = (node) => {
@@ -56,7 +57,7 @@ export function fit() {
 
 function breathe() {
   if (!fire) return;
-  if (document.hidden || covered || calm.matches) fire.pause();
+  if (document.hidden || covered || !lively || calm.matches) fire.pause();
   else fire.play();
 }
 
@@ -97,6 +98,11 @@ export function setFire(on) {
   burning = on;
   try { localStorage.setItem(FIRE_KEY, on ? 'on' : 'off'); } catch { /* the choice lasts until closing */ }
   if (theme === ADVANCED) dressScene();
+}
+
+export function setLively(on) {
+  lively = on;
+  breathe();
 }
 
 export const setAdvanced = (on) => wear(on ? ADVANCED : chosen);
@@ -168,6 +174,7 @@ export function coverScene(value) {
 }
 
 export function impact() {
+  if (!lively) return;
   fire?.blast();
   const shake = (node, force) => node.animate(
     [[0, 0], [-7, 5], [6, -4], [-4, -3], [3, 2], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * force}px, ${y * force}px)` })),

@@ -26,8 +26,29 @@ export function drawDice(box, values, solid) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Resolves when the dice have come to rest on the given values.
-export async function throwOnto(box, values, { solid, onImpact }) {
+const LIFT = 16; // px the dice float while Roll is held down
+
+// The dice whirl where they are, on no value in particular, until the function it returns is called.
+export function whirl(box, count, solid) {
+  const any = () => Array.from({ length: count }, () => 1 + Math.floor(Math.random() * 6));
+  drawDice(box, any(), solid);
+  if (!solid) {
+    const timer = setInterval(() => drawDice(box, any(), false), 70);
+    return () => clearInterval(timer);
+  }
+  [...box.children].forEach((die, i) => {
+    const way = i % 2 ? -1 : 1, x = Math.random() * 360, y = Math.random() * 360;
+    die.animate([{ transform: 'none' }, { transform: `translateY(${-LIFT}px)` }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
+    die.firstChild.animate(
+      [{ transform: `rotateX(${x}deg) rotateY(${y}deg)` }, { transform: `rotateX(${x + way * 720}deg) rotateY(${y + 360}deg)` }],
+      { duration: 560 + Math.random() * 160, iterations: Infinity },
+    );
+  });
+  return () => {}; // the next drawing takes these dice away, and their turning with them
+}
+
+// Resolves when the dice have come to rest on the given values. After a whirl they drop from where they are.
+export async function throwOnto(box, values, { solid, whirled, onImpact }) {
   if (!solid) {
     const end = performance.now() + FLICKER_MS;
     while (performance.now() < end) {
@@ -39,12 +60,12 @@ export async function throwOnto(box, values, { solid, onImpact }) {
   }
 
   drawDice(box, values, true);
-  const drop = place(box).bottom + 40;
+  const drop = whirled ? LIFT : place(box).bottom + 40;
   const spin = () => (Math.random() < 0.5 ? -1 : 1) * 360 * (1 + Math.floor(Math.random() * 2));
   [...box.children].forEach((die, i) => {
     const [x, y] = TURN[values[i]];
     const [sx, sy] = [spin(), spin()];
-    const side = (Math.random() - 0.5) * 120, tilt = (Math.random() - 0.5) * 10;
+    const side = whirled ? 0 : (Math.random() - 0.5) * 120, tilt = (Math.random() - 0.5) * 10;
     const options = { duration: FALL_MS, delay: i * STAGGER_MS, fill: 'backwards' };
     const at = (dx, dy, z) => `translate(${dx}px, ${dy}px) rotate(${z}deg)`;
     die.style.transform = at(0, 0, tilt);

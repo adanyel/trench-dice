@@ -60,6 +60,10 @@ In the advanced mode, results in ash, gold or molten red together with the fire 
 
 `Injury modifier` up to +6. In the advanced mode `Bloodbath` and `Deadly` move to the top, under `Injury`, and the barbed wire over the controls is gone: built and tried in Chrome on 25 December 2026.
 
+## Version 12
+
+Zoom on quick taps stopped again, luck in the corner and opened with two taps, `−` and `+` fixed in the background, `Roll` held down to whirl the dice, `Effects` for everything that moves, and a sound of the trench: built and tried in Chrome on 25 December 2026. To be tried on a real iPhone: the zoom and how the sound comes across.
+
 ## To consider after a few games
 
 - Native app with Capacitor.

@@ -26,32 +26,26 @@ main[data-came="best"] :is(.total, .verdict) {
 #side-plus { --from: 100%; }
 .flanks button:focus-visible { opacity: 1; outline-offset: -4px; }
 .dice-first[data-theme="advanced"] :is(.shares, .chances) { pointer-events: none; }
-.dice-first[data-theme="advanced"] .sign { position: absolute; top: 50%; display: block; width: 34px; height: 34px; margin-top: -17px; opacity: 0.6; }
+/* Part of the background: at the edges, behind the dice, always at the same height whatever is on the screen. */
+.dice-first[data-theme="advanced"] .sign { position: absolute; top: calc(36vh - 60px); display: block; width: 34px; height: 34px; opacity: 0.5; pointer-events: none; }
 .sign::before, .sign.more::after { content: ""; position: absolute; inset: 15px 6px; border-radius: 1px; background: #cdb892; box-shadow: 0 2px 2px #000, 0 -1px 0 #000; }
 .sign.more::after { rotate: 90deg; box-shadow: none; }
-.sign.less { left: 0; }
-.sign.more { right: 0; }
-.dice-first[data-theme="advanced"] .result:not(.idle) .sign { opacity: 0.25; }
-.dice-first[data-theme="advanced"] :is([data-came="best"], [data-came]:has(.fate:not([hidden]))) .sign { display: none; } /* the longest texts need the room */
+.sign.less { left: calc(var(--side) - 16px); }
+.sign.more { right: calc(var(--side) - 16px); }
+.dice-first[data-theme="advanced"] main:has(.result:not(.idle)) .sign { opacity: 0.25; }
 .sky:has(#side-minus:disabled) .sign.less, .sky:has(#side-plus:disabled) .sign.more { opacity: 0.12 !important; }
 .dice-first[data-theme="advanced"] .halo { width: 100%; }
-.dice-first[data-theme="advanced"] .idle .made { padding: 0 40px; }
 
 .dice-first[data-theme="advanced"] main:has(#extras) .stepper { grid-template-columns: minmax(6.5rem, 150px) !important; min-height: 48px; }
 .dice-first[data-theme="advanced"] :is(#minus, #plus) { display: none; }
 
-@media (max-height: 600px), (max-width: 374px) { .dice-first[data-theme="advanced"] .result:not(.idle) .sign { display: none; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .dice-first[data-theme="advanced"] .flanks { right: calc(var(--desk) - 6px); }
-  /* The words are in a column of their own here, so the signs go to the corners under the dice. */
   .dice-first[data-theme="advanced"] .result { position: relative; }
   .dice-first[data-theme="advanced"] .halo { position: static; }
-  .dice-first[data-theme="advanced"] .sign { top: auto; bottom: 0; }
+  .dice-first[data-theme="advanced"] .sign { top: calc(50% - 42px); }
+  .sign.less { left: max(2px, env(safe-area-inset-left) - 20px); }
+  .sign.more { right: 0; }
   .dice-first[data-theme="advanced"] .verdict { align-self: center; }
-  .dice-first[data-theme="advanced"] .idle .made { padding: 0; }
   .dice-first [data-came="best"] .halo::before { inset: 0 calc(100% - 170px) 0 -20px; }
-}
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 740px) {
-  .dice-first[data-theme="advanced"] .sign.less { left: -8px; }
-  .dice-first[data-theme="advanced"] .sign.more { right: -8px; }
 }

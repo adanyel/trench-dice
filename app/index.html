@@ -92,7 +92,10 @@
           <span>Keep after roll<small>Off: the next roll starts from 2 dice</small></span>
         </button>
         <button class="switch" id="lively" type="button" role="switch" aria-checked="true">
-          <span>Dice effects<small>Blood, smoke, sparks and reflections</small></span>
+          <span>Effects<small>Moving fire, blood, smoke and sparks</small></span>
+        </button>
+        <button class="switch" id="sound" type="button" role="switch" aria-checked="true">
+          <span>Sound<small>Wind, distant guns, a few notes</small></span>
         </button>
         </div>
         <div class="more">
@@ -103,11 +106,11 @@
       <div class="flanks" id="flanks">
         <button id="side-minus" type="button" aria-label="Remove one die, minus 1D"></button>
         <button id="side-plus" type="button" aria-label="Add one die, plus 1D"></button>
+        <i class="sign less"></i><i class="sign more"></i>
       </div>
       <p class="warning" id="warning" hidden>Rolls can't be saved on this device. Turn off Private Browsing to keep a log.</p>
       <div class="result" id="result" aria-hidden="true">
         <div class="halo" id="halo">
-          <i class="sign less"></i><i class="sign more"></i>
           <p class="total" id="total"></p>
           <div class="words">
             <p class="verdict advanced-only" id="verdict"></p>

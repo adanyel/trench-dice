@@ -36,7 +36,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 - The dice come first. They and the total take all the height the chart leaves; the chart stays low and muted, and steps back further once the dice are thrown.
 - The bars go on faintly under the controls to the bottom of the screen, so the chart is the background and not a panel.
 - Colour is meaning, the same with any dice: red for a critical success or Out of Action, amber for a success or Down, dull earth for a failure or Minor Hit, darker still for No Effect. After a roll the total, its name, its bar and its percentage take the colour of the result, brighter than in the chart: ash without any glow, gold, or gold melting into red over embers. The fire turns the same way, slowly, through its own light and not a filter; a failure all but puts it out. With a Bloodbath or `Deadly` still set the scene keeps their light. Names and thresholds are always written, so colour is never the only sign.
-- In the `Dice` view the bars are at 20% opacity or less, without a scale, and fill all the height behind the dice: shape and colour can be read, but nothing competes with the dice. The bar that came up is only a little lighter, because the total is written over it. Two worn signs, `−` and `+`, are cut beside the words to say where to tap, fainter after a roll; the half that was tapped glows for less than half a second.
+- In the `Dice` view the bars are at 20% opacity or less, without a scale, and fill all the height behind the dice: shape and colour can be read, but nothing competes with the dice. The bar that came up is only a little lighter, because the total is written over it. Two worn signs, `−` and `+`, say where to tap: they belong to the background, at the edges and behind the dice, and never move; fainter after a roll; the half that was tapped glows for less than half a second.
 - Under the chart a single strip of scratched enamel in an iron frame is worth 100% and is shared out in proportion between the results; the figures below are its key. In `Action`, `7+` includes the critical successes, which are the last piece of the strip.
 - Iron and soot, not glass: the worn iron frame of `Roll` also goes around the two kinds of roll, the menu, `Bloodbath` and `Deadly`, soot when off, red enamel and steel when on: 36 px to the eye, 44 to the finger. The two modifiers have round knobs like the dice counter, 44 px instead of 54.
 
@@ -95,7 +95,7 @@ They all ship with the project along with their licences. Reading the digits fro
 │      ┌─────────────┐      │
 │      │    Roll     │      │
 │      └─────────────┘      │
-│   Faithful 3 unlucky, …   │
+│Faithful 3 unlucky, …      │
 └───────────────────────────┘
 ```
 
@@ -104,6 +104,7 @@ They all ship with the project along with their licences. Reading the digits fro
 - With the Bloodbath on, four things change together: its half of the switch in red enamel, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`. `Deadly` does the same in steel and ash.
 - Everything that can be pressed or opened has the worn iron frame of `Roll`, in both modes: bar, menu, switches, panels, dialogs, lists (`iron.css`). Inside the frame the panels keep their smoked glass. The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
 - Two quick taps never zoom the page; pinching still does.
+- The sound is made by the app (`sound.js`), with no recordings and no melody taken from a game.
 - On the iPhone's Home Screen the scene fades to black behind the clock, where iOS blurs the page, and the bar starts 12 px lower.
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
@@ -112,7 +113,7 @@ They all ship with the project along with their licences. Reading the digits fro
 - With the phone on its side, the total is on the left, the dice in the middle and the controls on the right, over a scene as wide as the screen. In the advanced mode the chart takes the middle and the dice stand over their total. The menu opens in two columns.
 
 - With two players, the button that turns the screen is beside the menu, 48 px: next to the player opposite, who takes the turn as on a chess clock, and far from `Roll`. It has the frame of the menu button and the light of the other player's dice. A tap by mistake costs nothing: another tap brings everything back, modifiers included.
-- Under `Roll`, in small letters, the name of who is playing in the colour of their light, and their luck. The bar at the top stays free.
+- In the bottom left corner, in very small letters, the name of who is playing in the colour of their light, and their luck. The bar at the top stays free.
 - The turn takes 0.4 seconds, so it is clear that the same page went to the other side. The name of who gets the phone stands in the middle for half a second and then fades. With reduced motion the turn is instant.
 - The second player gets another light on the scene and another `Roll`, even when the dice of the two have similar colours, never another meaning: red, amber and brown say the same in the chart, and a Bloodbath is always red.
 

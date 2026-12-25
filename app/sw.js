@@ -33,6 +33,7 @@ const FILES = [
   'js/place.js',
   'js/rules.js',
   'js/scenes.js',
+  'js/sound.js',
   'js/steady.js',
   'js/symbols.js',
   'js/themes.js',

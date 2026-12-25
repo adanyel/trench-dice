@@ -35,6 +35,7 @@ app/                      everything that gets published
   js/odds.js              odds panel of the simple mode
   js/advanced.js          controls and background of the advanced mode
   js/awake.js             keeps the screen on
+  js/sound.js             wind, guns and notes, worked out on the phone
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)
   photo/                  rendered 3D trench
@@ -86,7 +87,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
 - Rolls of the simple mode have no `kind` and no `deadly`.
 - Rolls have a `player` only when `2 players` is on; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
-- Mode, number of players, their sides, theme, dice with their colours, `Keep after roll` and `Dice effects` have entries of their own.
+- Mode, number of players, their sides, theme, dice with their colours, `Keep after roll`, `Effects` and `Sound` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.
@@ -147,7 +148,7 @@ GitHub Pages publishes in a subfolder (`user.github.io/repository/`): every path
 - Opened from the Home Screen, some versions of iOS give the page less height than the screen ([WebKit bug 313800](https://bugs.webkit.org/show_bug.cgi?id=313800)). On an iPhone 13 with iOS 27.3 it is 797 of 844 points. The page can still draw down to the edge, but not with `position: fixed`, which is cut at the short height. There `main.js` adds the class `alone`, and `--tall: 100vh` in `style.css` gives the page and the full-screen lists the whole height. Measuring `innerHeight` at the start does not work: the page stayed short. Checked in the iOS Simulator.
 - For the second player `flipped` on the page turns `main` and the dialogs by 180 degrees. The margins for the notch and the home bar swap (`--above`, `--below`), and positions are read with `place`, because `getBoundingClientRect` gives those of the turned page.
 - `viewport-fit=cover` with the `safe-area-inset` margins for the notch and the bar at the bottom.
-- `touch-action: manipulation` on the buttons, to avoid zooming on a double tap.
+- `touch-action: manipulation` on the buttons, to avoid zooming on a double tap. It is not enough on an iPhone: on the main screen `steady.js` stops every tap and presses the button itself.
 - No vibration: Safari on iPhone does not offer the vibration API to web pages.
 
 ## Publishing

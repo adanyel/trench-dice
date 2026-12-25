@@ -18,7 +18,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Who rolls | One person, or two who share the phone with `2 players`, a switch in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Dice effects`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Sound`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Six illustrated themes and one in solid colours chosen by the player; ten kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -32,6 +32,8 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 4. The dice, the total and the modifier used stay on screen. The counter is back at 0, unless `Keep after roll` is on.
 
 `Roll` does not respond during the animation, so a double tap never makes two rolls.
+
+Held down for more than a quarter of a second, `Roll` keeps the dice whirling until it is let go; only then are the values drawn and the dice thrown. A tap rolls at once. A press interrupted by the phone rolls nothing. With reduced motion there is no whirl.
 
 ## Bloodbath
 
@@ -98,7 +100,7 @@ The phone lies on the table between the players, and whoever is about to roll ta
 
 - A tap turns the whole screen upside down for the player opposite, menus and log included, and changes its colour. A Bloodbath is red for both.
 - Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. Theme and background are shared.
-- The two are `Faithful` and `Heretics`. The name of who is playing is under `Roll`, and shows large in the middle while the screen turns.
+- The two are `Faithful` and `Heretics`. The name of who is playing is in the bottom left corner, and shows large in the middle while the screen turns.
 - `Side` in the menu, under `2 players`, gives the other side to whoever has the phone, and theirs to the opponent. It is remembered. Earlier games keep the names they were played with.
 - Every roll is saved with its player. Rolls made before the switch was on belong to player 1.
 - Each player keeps what they had set for the next roll until they roll: modifiers, `Bloodbath`, `Deadly` and, in the advanced mode, the kind of roll. A tap by mistake loses nothing. The last roll of that player is back on screen too; in the advanced mode the dice are blank.
@@ -113,7 +115,7 @@ The question after a game is which likely rolls failed, so luck is counted in ro
 - **Lucky**: 7 or more, when it had at most 1 chance in 3. With 2 dice that means making it with -1D or worse.
 - Every other roll went as it could be expected, and does not count.
 
-The count, such as `3 unlucky, 1 lucky`, is always in small letters under `Roll` and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped, and a tap opens the log.
+The count, such as `3 unlucky, 1 lucky`, is always in very small letters in the bottom left corner and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped. Two taps open the log: one, so close to `Roll`, opened it by mistake.
 
 The app cannot know which rolls mattered most: it only knows which ones went against the odds. The chances are in [Dice](2-dice.md#luck).
 
@@ -133,7 +135,11 @@ The dice give something off, a little while they lie still and more when they la
 | Bone | A faint band of light | Dust |
 | Plain | A faint band of light | Nothing |
 
-With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Dice effects` in the menu, on at first and remembered, switches all of this off: the dice still tumble, and the background still moves. With reduced motion on the phone there are no effects.
+With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Effects` in the menu, on at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects.
+
+## Sound
+
+Wind, a low drone, guns far away, now and then a few plucked notes and a bell. It starts with the first tap, because phones allow no sound before, and stops when the app is left. `Sound` in the menu, on at first and remembered, switches it off. On an iPhone it also obeys the silent switch and does not stop music from other apps.
 
 ## Log
 

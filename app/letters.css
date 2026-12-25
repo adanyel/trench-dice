@@ -30,7 +30,7 @@ body { font-family: var(--text); }
 /* These two sit high on the line, and typewriter letters are wide. */
 :root[data-letters="gothic"] { --sink: 0.18; }
 :root[data-letters="dispatch"] { --sink: 0.38; --clock: 3.9rem; }
-[data-letters="dispatch"] :is(.luck, .luck b) { font-size: 0.9375rem; }
+[data-letters="dispatch"] .ground :is(.luck, .luck b) { font-size: 0.6875rem; }
 
 [data-letters="dispatch"] .chances dd { padding-bottom: 3px; }
 [data-letters="dispatch"] :is(.tabs button, .count output) { padding-top: 0.2em; }

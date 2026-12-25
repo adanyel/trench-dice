@@ -79,7 +79,9 @@ button {
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
+#roll { touch-action: none; } /* it can be held down */
 :focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
 dialog:focus-visible { outline: none; } /* it takes the focus on opening, so that no button looks chosen */
 

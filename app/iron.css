@@ -68,12 +68,11 @@
 [data-theme="plain"] .bar .take { background: color-mix(in srgb, var(--theirs) 70%, #14100e); }
 :root:not([data-theme="plain"]) .bar .take::after { content: ""; position: absolute; z-index: -1; inset: 7px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--theirs) 74%, #14100e), color-mix(in srgb, var(--theirs) 40%, #0c0908) 85%); }
 
-/* Who is playing and how their luck is going: one small line under Roll */
-.ground:has(.luck:not([hidden])) { padding-bottom: calc(max(12px, var(--below)) + 2px); }
-.ground .luck { position: relative; z-index: 2; display: flex; align-items: baseline; justify-content: center; gap: 8px; width: fit-content; min-height: 0; margin: 7px auto 0; padding: 0 16px; font-size: 1rem; line-height: 1.25; white-space: nowrap; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
+/* Who is playing and how their luck is going: very small in the bottom left corner, away from Roll. Two taps open the log. */
+.ground .luck { position: absolute; z-index: 2; left: calc(var(--side) + 2px); bottom: calc(var(--below) * 0.5 + 1px); display: flex; align-items: baseline; gap: 6px; min-height: 0; padding: 0; font-size: 0.75rem; line-height: 1.25; white-space: nowrap; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
 .ground .luck[hidden] { display: none; }
-.ground .luck::after { content: ""; position: absolute; inset: 0 0 -18px; }
-.ground .luck b { display: inline; font: 600 1.1875rem/1.1 var(--title); color: color-mix(in srgb, var(--glow) 45%, #ffe9c4); }
-@media (orientation: landscape) and (max-height: 500px) { .ground:has(.luck:not([hidden])) { padding-bottom: 0; } }
+.ground .luck::after { content: ""; position: absolute; inset: -6px -10px; } /* more for the finger than for the eye */
+.ground .luck b { display: inline; font: 600 0.875rem/1.1 var(--title); color: color-mix(in srgb, var(--glow) 45%, #ffe9c4); }
+@media (orientation: landscape) and (max-height: 500px) { .ground .luck { left: 14px; bottom: 4px; } }
 [data-theme="plain"] .ground .luck { text-shadow: none; }
 [data-theme="plain"] .ground .luck b { color: inherit; }

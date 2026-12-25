@@ -7,16 +7,17 @@ import { SIDES, createLog, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, setLook, setSecond, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { chance, count, judge, luck, rarity } from './luck.js';
-import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, setAdvanced, setFire, setHeat, setMood, setOutcome, setTheme, startThemes } from './themes.js';
+import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, setAdvanced, setFire, setHeat, setLively, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
+import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
 import { PIPS, SIXES } from './symbols.js';
-import { drawDice, face, throwOnto } from './throw.js';
+import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { NORMAL, describe, flat, isBloodbath, ownDice, plural, remark, signed } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -232,8 +233,41 @@ function step(by) {
 }
 
 let landed = -Infinity; // when the last dice stopped
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-async function throwDice() {
+// Holding Roll down keeps the dice whirling; they are thrown, and their values drawn, when it is let go.
+const HOLD_MS = 260; // a tap is shorter
+let pressing = 0, finger = null, stopWhirl = null, held = false;
+
+function startWhirl() {
+  if (rolling || calm.matches) return;
+  openPanel(null);
+  showOdds(false);
+  held = rolling = true;
+  if (advanced) expert.clear(); // the chart leaves the last roll for the next one
+  showNext();
+  tinge(null);
+  $('result').classList.remove('idle');
+  $('screen').classList.add('rolling');
+  effects.rest('', [], spread());
+  const next = advanced ? expert.plan() : plan();
+  dress($('dice'), ownDice(next) ?? currentLook().skin);
+  stopWhirl = whirl($('dice'), next.base + Math.abs(next.mod), solid());
+}
+
+// `thrown` is false when something interrupts the press, such as a call: nothing is rolled then.
+function letGo(thrown) {
+  clearTimeout(pressing);
+  if (!stopWhirl) return;
+  stopWhirl();
+  stopWhirl = null;
+  rolling = false;
+  if (thrown) return throwDice(true);
+  $('screen').classList.remove('rolling');
+  redraw();
+}
+
+async function throwDice(whirled) {
   if (rolling) return;
   openPanel(null);
   showOdds(false); // the dice land where the chart is
@@ -255,7 +289,7 @@ async function throwDice() {
   }
 
   $('spoken').textContent = '';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (calm.matches) {
     draw(result.dice, own);
   } else {
     rolling = true;
@@ -264,6 +298,7 @@ async function throwDice() {
     effects.rest('', [], spread());
     await throwOnto($('dice'), result.dice, {
       solid: solid(),
+      whirled,
       onImpact() {
         impact();
         effects.burst(skinNow(), found(), spread());
@@ -513,13 +548,26 @@ $('keep').onclick = () => {
   try { localStorage.setItem(KEEP_KEY, keepAfterRoll ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
 
-let lively = true; // blood, smoke, sparks and reflections; the dice tumble either way
+let lively = true; // everything that moves only to be looked at; the dice tumble either way
 try { lively = localStorage.getItem(EFFECTS_KEY) !== 'no'; } catch { /* start with them */ }
 function showLively() {
   $('lively').setAttribute('aria-checked', lively);
   document.documentElement.classList.toggle('still', !lively);
   effects.allow(lively);
+  setLively(lively);
 }
+const sound = createSound();
+let loud = true;
+try { loud = localStorage.getItem(SOUND_KEY) !== 'no'; } catch { /* start with it */ }
+function showSound() {
+  $('sound').setAttribute('aria-checked', loud);
+  sound.allow(loud);
+}
+$('sound').onclick = () => {
+  loud = !loud;
+  showSound();
+  try { localStorage.setItem(SOUND_KEY, loud ? 'yes' : 'no'); } catch { /* lasts until closing */ }
+};
 const showFire = () => $('fire').setAttribute('aria-checked', fireBurns());
 $('fire').onclick = () => { setFire(!fireBurns()); showFire(); };
 
@@ -699,8 +747,32 @@ for (const [id, by] of [['side-minus', -1], ['side-plus', 1]]) {
   };
 }
 $('mod-zero').onclick = () => (advanced ? expert.zero() : step(-mod));
-$('roll').onclick = throwDice;
-$('open-log').onclick = $('luck').onclick = () => { openPanel(null); showLog(); openSheet('log'); };
+$('roll').onpointerdown = ({ button, pointerId }) => {
+  if (button || stopWhirl) return;
+  finger = pointerId;
+  held = false;
+  clearTimeout(pressing);
+  pressing = setTimeout(startWhirl, HOLD_MS);
+};
+addEventListener('pointerup', ({ pointerId }) => { if (pointerId === finger) letGo(true); });
+addEventListener('pointercancel', ({ pointerId }) => { if (pointerId === finger) letGo(false); });
+addEventListener('blur', () => letGo(false));
+$('roll').oncontextmenu = (event) => event.preventDefault();
+$('roll').onclick = () => {
+  if (!held) throwDice(false); // the click that ends a long press is not another roll
+  held = false;
+};
+const openLog = () => { openPanel(null); showLog(); openSheet('log'); };
+$('open-log').onclick = openLog;
+// So close to Roll, one tap would open it by mistake: it takes two. From a keyboard, one press.
+let lastLuck = -Infinity;
+$('luck').onclick = ({ isTrusted, detail }) => {
+  const now = performance.now();
+  if ((isTrusted && !detail) || now - lastLuck < 500) {
+    lastLuck = -Infinity;
+    openLog();
+  } else lastLuck = now;
+};
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
@@ -739,6 +811,7 @@ fetchDice((skin) => { if (skin === $('dice').dataset.skin) redrawDice(); });
 fetchSymbols(redrawDice);
 showKeep();
 showLively();
+showSound();
 keepAwake();
 neverZoom();
 // The dice also move when the controls under them grow or shrink, as between `Action` and `Injury`.
