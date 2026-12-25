@@ -1,6 +1,6 @@
 # Packs the renders of faces.py into the small pictures the app loads. usage: pack.py RENDERS APP
-#   pieces/dice/SKIN.webp     4 x 4 faces: 1 to 6, the nine pictures for the six, a blank one
-#   pieces/embers/SIZE.webp   light leaking out of the nine pictures: two lights that take turns, then the eyes
+#   pieces/dice/SKIN.webp     5 x 5 faces: 1 to 6, the pictures for the six, a blank one
+#   pieces/embers/SIZE.webp   light leaking out of those pictures: two lights that take turns, then the eyes
 #   pieces/carved/INK-SIX     the pictures alone, for dice that are drawn in CSS
 import os, sys
 import numpy as np
@@ -9,10 +9,13 @@ from scipy import ndimage as nd
 
 R, APP = sys.argv[1] + '/', sys.argv[2] + '/'
 W = 220
-SIX = 'skull goat nails pentagram sigil cross invert keys grail'.split()
-HOLY = {'nails', 'cross', 'keys', 'grail'}
-SKINS = 'flesh bone iron brass obsidian marble plague lapis ember'.split()
-SIZE = {'iron': .74, 'brass': .74, 'lapis': .74, 'flesh': .8}  # how much of the face a picture takes; the others .86
+SIX = 'skull goat nails pentagram sigil cross invert keys grail antioch pilgrims sultan legion fly serpent'.split()
+HOLY = {'nails', 'cross', 'keys', 'grail', 'antioch', 'pilgrims', 'sultan'}
+SKINS = 'flesh bone iron brass obsidian marble plague lapis ember trench relic sultan serpent spikes thorns fangs'.split()
+SPIKY = {'spikes', 'thorns', 'fangs'}  # their tiles show a little more, for the spikes
+INLAID = {'trench', 'relic', 'sultan', 'serpent', 'spikes', 'fangs'}  # what is cut in is filled with gold, wax, iron or tooth
+WIDE = lambda skin: 1.12 if skin in SPIKY else 1.05
+SIZE = {'iron': .74, 'brass': .74, 'lapis': .74, 'flesh': .8, 'spikes': .7, 'thorns': .7, 'fangs': .7}  # how much of the face a picture takes; the others .86
 for d in ('dice', 'embers'): os.makedirs(APP + 'pieces/' + d, exist_ok=True)
 
 load = lambda n: np.asarray(Image.open(R + n).convert('RGBA')) / 255.
@@ -21,9 +24,9 @@ def save(a, name, **k): Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')
 def step(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
-def body(size, sym):
+def body(size, sym, wide=1.05):
     """The skull or goat of a picture, and its eyes."""
-    c = ((np.arange(W) + .5) / W * 2 - 1) * 1.05 / size
+    c = ((np.arange(W) + .5) / W * 2 - 1) * wide / size
     U, V = np.meshgrid(c, -c)
     if sym not in ('skull', 'nails', 'goat', 'sigil'): return 0 * U, 0 * U
     x, y, head = {'skull': (U / 1.9, V / 1.9 + .5, 'skull'), 'nails': (U / 1.2, (V + .09) / 1.2 + .5, 'skull'),
@@ -38,7 +41,7 @@ def body(size, sym):
 
 def cut(skin, sym):
     """What is cut around the body: lines, crosses, nails."""
-    B, _ = body(SIZE.get(skin, .86), sym)
+    B, _ = body(SIZE.get(skin, .86), sym, WIDE(skin))
     m = tile(load(f'f-{skin}-mask.webp')[..., 3], SIX.index(sym))
     return m * (1 - np.clip(nd.gaussian_filter(nd.maximum_filter(B, 7), 1), 0, 1)) if B.any() else m
 
@@ -70,10 +73,10 @@ def ember(u, seed, holy):
     return np.dstack([rgb, a])
 
 
-for name, skin in (('wide', 'bone'), ('plate', 'iron'), ('flesh', 'flesh')):
+for name, skin in (('wide', 'bone'), ('plate', 'iron'), ('flesh', 'flesh'), ('small', 'thorns')):
     rows = [[], [], []]
     for i, sym in enumerate(SIX):
-        B, eyes = body(SIZE.get(skin, .86), sym); u = np.maximum(B, cut(skin, sym)); holy = sym in HOLY
+        B, eyes = body(SIZE.get(skin, .86), sym, WIDE(skin)); u = np.maximum(B, cut(skin, sym)); holy = sym in HOLY
         rows[0].append(ember(u, i * 7 + 1, holy)); rows[1].append(ember(u, i * 7 + 4, holy))
         rows[2].append(np.dstack([np.full((W, W, 3), np.array((232, 192, 106) if holy else (240, 78, 18)) / 255), eyes]))
     save(np.concatenate([np.concatenate(r, 1) for r in rows]), f'pieces/embers/{name}.webp', quality=62, alpha_quality=80)
@@ -86,16 +89,17 @@ for skin in SKINS + ['deadly']:
     if skin == 'deadly':
         g = m[..., :3].mean(-1, keepdims=True); m = np.dstack([np.clip(g ** 1.55 * 1.25 * np.array([.84, .97, .98]), 0, 1), m[..., 3]])
     out = []
-    for i in range(16):
+    for i in range(7 + len(SIX)):
         t = tile(m, i).copy()
-        if 6 <= i < 15:  # the cut stays black next to its light
-            B, _ = body(SIZE.get(of, .86), SIX[i - 6]); k = (cut(of, SIX[i - 6]) * .9)[..., None]
+        if 6 <= i < 6 + len(SIX):  # the cut stays black next to its light
+            B, _ = body(SIZE.get(of, .86), SIX[i - 6], WIDE(of)); k = (cut(of, SIX[i - 6]) * (0 if skin in INLAID else .9))[..., None]
             c = t[..., :3] * (1 - k) + np.array([.02, .008, .008]) * k
             t[..., :3] = c * (1 - B[..., None]) + ((c - .4) * 1.15 + .38) * B[..., None]
         elif skin != 'flesh': t[..., :3] *= .88  # so that a six stands out
         t[..., :3] = 1 - (1 - np.clip(t[..., :3], 0, 1)) ** (1.45 if skin == 'flesh' else 1.25)  # the scenes are dark
         out.append(t)
-    save(np.concatenate([np.concatenate(out[r * 4:r * 4 + 4], 1) for r in range(4)]), f"pieces/dice/{'bones' if skin == 'bone' else skin}.webp", quality=82)
+    out += [0 * out[0]] * (25 - len(out))
+    save(np.concatenate([np.concatenate(out[r * 5:r * 5 + 5], 1) for r in range(5)]), f"pieces/dice/{'bones' if skin == 'bone' else skin}.webp", quality=82)
 
 for ink, skin in (('gold', 'lapis'), ('pale', 'iron'), ('dark', 'bone')):
     m = load(f'f-{skin}.png')
@@ -105,6 +109,7 @@ for ink, skin in (('gold', 'lapis'), ('pale', 'iron'), ('dark', 'bone')):
         t = np.dstack([t, np.maximum(B, cut(skin, sym))]); half = W * SIZE.get(skin, .86) / .86 / 2; mid = W / 2
         Image.fromarray((np.clip(t, 0, 1) * 255).astype('uint8')).resize((240, 240), Image.LANCZOS, (mid - half, mid - half, mid + half, mid + half)).save(APP + f'pieces/carved/{ink}-{sym}.webp', quality=80, method=6)
 
+if not os.path.exists(R + 'ic-ember-die-where.png'): sys.exit()  # only the dice were rendered
 # The icon: a die half altar, half hell, parted by a burning crack that runs over the skull and across the top.
 def bloom(a, t, s):
     im = Image.fromarray((np.clip((a - t) * 1.6, 0, 1) * 255).astype('uint8'))

@@ -68,6 +68,7 @@ function draw(values, own) {
 }
 
 // Safari may leave a die clear when a picture on it arrives late.
+const arrivedDice = (skin) => { if (skin === $('dice').dataset.skin || $('themes').open) redrawDice(); };
 function redrawDice() {
   if (!rolling) $('dice').replaceChildren(...$('dice').children);
   if ($('themes').open) for (const sample of $('themes').querySelectorAll('.sample')) sample.replaceChildren(...sample.children);
@@ -761,6 +762,7 @@ function showDice() {
     choice.onclick = () => {
       setLook({ skin: id });
       fetchSymbols(redrawDice);
+      fetchDice(arrivedDice);
       refreshLook();
       redraw();
       showSkins();
@@ -874,7 +876,7 @@ $('luck').onclick = ({ isTrusted, detail }) => {
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
-$('open-themes').onclick = () => { openPanel(null); showThemes(); openSheet('themes'); fetchSymbols(redrawDice, true); };
+$('open-themes').onclick = () => { openPanel(null); showThemes(); openSheet('themes'); fetchSymbols(redrawDice, true); fetchDice(arrivedDice, true); };
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
 $('reset-look').onclick = async () => {
@@ -919,7 +921,7 @@ showFire();
 $('advanced').setAttribute('aria-checked', advanced);
 showView();
 passTo(1);
-fetchDice((skin) => { if (skin === $('dice').dataset.skin || $('themes').open) redrawDice(); });
+fetchDice(arrivedDice);
 fetchSymbols(redrawDice);
 showKeep();
 showLively();

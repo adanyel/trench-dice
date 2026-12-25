@@ -9,7 +9,9 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 BONE = {'skulls': 'skull', 'goats': 'goat'}
-FLAT = {'crosses': 'cross', 'inverts': 'invert', 'grails': 'grail'}
+FLAT = {'crosses': 'cross', 'inverts': 'invert', 'grails': 'grail', 'shields': 'antioch', 'hearts': 'pilgrims', 'crescents': 'sultan',
+        'horns': 'legion', 'flies': 'fly', 'serpents': 'serpent'}
+THICK = {'inverts': 5, 'flies': 4, 'serpents': 4, 'shields': 5, 'crescents': 4, 'hearts': 4}
 INKS = {'dark': (.075, .045, .035), 'gold': (1, .7, .28), 'pale': (.96, .93, .85)}
 SIDE, EDGE, BIG = 132, 5, 528
 folder = sys.argv[1]
@@ -48,7 +50,7 @@ for name, six in {**BONE, **FLAT}.items():
         lit = ramp(soft(light, 2), low + .12 * (high - low), low + .72 * (high - low)) * shape
     for ink, colour in INKS.items():
         if name in FLAT:
-            alpha = np.maximum(shape, grown(shape, 7 if name != 'inverts' else 5))
+            alpha = np.maximum(shape, grown(shape, THICK.get(name, 7)))
             out = np.dstack([np.full_like(alpha, c) for c in colour] + [alpha])
         else:  # lit bone in the light ink, hollows and outline in the dark one
             around = np.maximum(shape, grown(shape, 7))

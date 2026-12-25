@@ -49,7 +49,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Dice
 
-Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain, whose colour is up to the player. They work in every theme.
+Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers, Antioch, Pilgrims, Sultanate, Heretic, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
 
 - The scene takes on the light of the chosen dice, and so does the enamel of `Roll`: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. Default and Bones leave the original colours; Plain Colours never changes its background.
 - The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
@@ -58,10 +58,13 @@ Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble
 - Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
 
 - All but Default, Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
+- Five are after factions, as Plague is after the Black Grail: Antioch is duckboard with spent cartridges for dots, Pilgrims vellum with seals of red wax under tallow, Sultanate glazed tiles joined in brass, Heretic black iron with bloody spikes, Serpent wet scales inlaid with gold. Thorns wears a crown of thorns and Fangs has teeth all round. The spikes stick out of the face, which is smaller to make room.
+- The signs of the factions are our own, never their official marks: a shield over bayonets, a burning heart, a crescent with a star of eight points, a sword with horns, a fly, a serpent with seven heads.
+- In the air the dice are smaller: a cube that turns needs far more room than one lying flat, and they ran into each other. The lower rows land first.
 - Flesh is meat going off, matt and heavy. It falls flat, gives once and stays, with a dark stain under it: no bounce and no wobble, which made it look like jelly.
 - The picture on a six glows more than anything else on the dice, but its cut stays black: without the black it looked flat. The light is uneven, two layers that take turns at different speeds, never a neon outline.
 - The skull follows plate 190 of Gray's Anatomy (public domain): the ones drawn from memory looked fake.
-- Symbols look carved by hand and worn, never like icons: the small ones are those of the six with stronger lines, bone as a woodcut and the others in flat ink; the pentagram is cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon and Lapis. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`, `assets/dice`).
+- Symbols look carved by hand and worn, never like icons: the small ones are those of the six with stronger lines, bone as a woodcut and the others in flat ink; the pentagram is cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon, Lapis, Antioch, Sultanate and Serpent. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`, `assets/dice`).
 
 ## Buttons
 

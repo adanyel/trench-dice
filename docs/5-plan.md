@@ -90,7 +90,7 @@ A laugh for nothing but ones, a volume for the music, which sinks while the voic
 
 ## Version 19
 
-New small symbols in the style of the six, except the pentagram, and samples that follow the choice at once: built and tried in Chrome on 25 December 2026.
+New small symbols in the style of the six, except the pentagram; samples that follow the choice at once; dice that no longer overlap while they turn; seven new dice and a sign for each faction: built and tried in Chrome on 25 December 2026.
 
 ## To consider after a few games
 

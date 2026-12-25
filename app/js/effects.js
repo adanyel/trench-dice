@@ -18,6 +18,13 @@ const HABITS = {
   plague: { rest: { smoke: 1.3, bubble: 0.7 }, colour: '#93b32f', burst: { smoke: 5 } },
   lapis: { rest: { glint: 0.2 }, colour: '#5f8df0', burst: { smoke: 2, glint: 1 } },
   ember: { rest: { smoke: 1, spark: 0.9 }, colour: '#8d7a70', burst: { spark: 9, smoke: 3 } },
+  trench: { colour: '#6f5f4a', burst: { smoke: 5 } },
+  relic: { rest: { smoke: 0.3 }, colour: '#cbb48a', burst: { smoke: 3 } },
+  sultan: { rest: { glint: 0.16 }, colour: '#6fb0b8', burst: { smoke: 2, glint: 1 } },
+  spikes: { rest: { glint: 0.1, smoke: 0.4 }, colour: '#6b4a44', burst: { spark: 6 } },
+  serpent: { rest: { smoke: 0.7, glint: 0.08 }, colour: '#5f8f52', burst: { smoke: 4 } },
+  thorns: { colour: '#7a1a14', burst: { blood: 4, smoke: 2 } },
+  fangs: { colour: '#7a1a18', burst: { blood: 6 } },
   plain: {},
 };
 

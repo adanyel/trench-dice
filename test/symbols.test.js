@@ -35,7 +35,7 @@ test('symbols are light on dark dice and dark on light ones', () => {
 });
 
 test('photographed dice have every face in their picture', () => {
-  const cell = (art) => { const [, c, r] = art.match(/--column:(\d);--row:(\d)/); return 4 * r + +c; };
+  const cell = (art) => { const [, c, r] = art.match(/--column:(\d);--row:(\d)/); return 5 * r + +c; };
   for (let value = 1; value <= 6; value++) assert.equal(cell(faceArt(value, { modelled: true })), value - 1);
   SIXES.slice(1).forEach(({ id }, i) => {
     const art = faceArt(6, { six: id, modelled: true });
@@ -43,7 +43,7 @@ test('photographed dice have every face in their picture', () => {
     assert.match(art, new RegExp(`--six:${i}"`));
   });
   const skulls = faceArt(4, { pips: 'skulls', ink: 'dark', modelled: true });
-  assert.equal(cell(skulls), 15);
+  assert.equal(cell(skulls), 21); // also in dice.css, for dice not thrown yet
   assert.equal(used(skulls).length, 4);
   for (const { id } of DICE) if (!['bone', 'blood', 'plain'].includes(id)) exists(`pieces/dice/${id}.webp`);
 });

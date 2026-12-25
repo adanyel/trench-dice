@@ -17,6 +17,13 @@ export const DICE = [
   { id: 'plague', name: 'Plague', tint: '#8fae3a', strength: 0.5 },
   { id: 'lapis', name: 'Lapis', tint: '#2f5fd0', strength: 0.72 },
   { id: 'ember', name: 'Embers', tint: '#ff6a1a', strength: 0.4 },
+  { id: 'trench', name: 'Antioch', tint: '#8f7f5e', strength: 0.4 }, // these five after factions, as Plague is
+  { id: 'relic', name: 'Pilgrims', tint: '#d9a45a', strength: 0.4 },
+  { id: 'sultan', name: 'Sultanate', tint: '#2f9fb0', strength: 0.6 },
+  { id: 'spikes', name: 'Heretic', tint: '#a34a34', strength: 0.5 },
+  { id: 'serpent', name: 'Serpent', tint: '#4f9a5a', strength: 0.5 },
+  { id: 'thorns', name: 'Thorns', tint: '#b8764a', strength: 0.4 },
+  { id: 'fangs', name: 'Fangs', tint: '#8a2a2e', strength: 0.5 },
   { id: 'plain', name: 'Plain', strength: 0.5 }, // tinted with the colour picked for it
 ];
 
@@ -163,20 +170,27 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other })); } catch { /* lasts until closing */ }
 }
 
-// Fetches the pictures of the dice ahead of time. Safari leaves a die clear when its picture arrives after it was drawn,
+// Fetches the pictures of the dice in use ahead of time, or of all, for the list where they are picked: too many to keep always. Safari leaves a die clear when its picture arrives after it was drawn,
 // so `arrived(skin)` is where to draw it again.
 const kept = [];
-export function fetchDice(arrived) {
+const fetched = new Set();
+export function fetchDice(arrived, all = false) {
   const mine = [look.skin, secondDice(look, other).skin, 'deadly'];
-  const all = [...DICE.map(({ id }) => id).filter(isModelled), 'deadly'].sort((a, b) => mine.includes(b) - mine.includes(a));
-  const pictures = [...all.map((id) => [id, `pieces/dice/${id}.webp`]), ...['wide', 'plate', 'flesh'].map((size) => [null, `pieces/embers/${size}.webp`])];
+  const wanted = (all ? DICE.map(({ id }) => id) : mine).filter(isModelled);
+  const lights = all ? ['wide', 'plate', 'flesh', 'small'] : [...new Set(mine.map((id) => LIGHT[id] ?? 'wide'))];
+  const pictures = [...wanted.map((id) => [id, `pieces/dice/${id}.webp`]), ...lights.map((size) => [null, `pieces/embers/${size}.webp`])];
   for (const [id, src] of pictures) {
+    if (fetched.has(src)) continue;
+    fetched.add(src);
     const image = new Image();
     image.src = src;
     kept.push(image); // or the browser may forget it before it is needed
     image.decode().then(() => arrived(id), () => {});
   }
 }
+
+// The light of a six comes in the size of its picture: see dice.css.
+const LIGHT = { flesh: 'flesh', iron: 'plate', deadly: 'plate', brass: 'plate', lapis: 'plate', spikes: 'small', thorns: 'small', fangs: 'small' };
 
 // The same for the symbols: those in use, for both players and with the dice of a Bloodbath and of a DEADLY weapon; or
 // all of them, for the lists where they are picked.

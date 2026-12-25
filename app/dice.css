@@ -3,7 +3,7 @@
 .modelled .face { background: none; box-shadow: none; }
 .modelled .face::before { content: ""; position: absolute; inset: 3%; border-radius: 15%; background: #0a0605; } /* behind the chipped edges */
 /* The picture goes a little beyond the face, for its uneven edges. */
-.model { position: absolute; inset: -2.5%; background: var(--model) calc(var(--column) * 100% / 3) calc(var(--row) * 100% / 3) / 400% 400%; }
+.model { position: absolute; inset: var(--beyond, -2.5%); background: var(--model) calc(var(--column) * 25%) calc(var(--row) * 25%) / 500% 500%; }
 .modelled .face svg { position: relative; }
 [data-skin="bones"] { --model: url(pieces/dice/bones.webp); }
 [data-skin="flesh"] { --model: url(pieces/dice/flesh.webp); --embers: url(pieces/embers/flesh.webp); --pip: #f1e6cf; }
@@ -15,11 +15,21 @@
 [data-skin="plague"] { --model: url(pieces/dice/plague.webp); }
 [data-skin="lapis"] { --model: url(pieces/dice/lapis.webp); --embers: url(pieces/embers/plate.webp); --pip: #efc566; }
 [data-skin="ember"] { --model: url(pieces/dice/ember.webp); --pip: #fff0d2; }
+[data-skin="trench"] { --model: url(pieces/dice/trench.webp); --pip: #efc566; }
+[data-skin="relic"] { --model: url(pieces/dice/relic.webp); }
+[data-skin="sultan"] { --model: url(pieces/dice/sultan.webp); --pip: #efc566; }
+[data-skin="serpent"] { --model: url(pieces/dice/serpent.webp); --pip: #efc566; }
+/* Their spikes stick out of the face. */
+:is([data-skin="spikes"], [data-skin="thorns"], [data-skin="fangs"]) { --beyond: -6%; --embers: url(pieces/embers/small.webp); }
+:is([data-skin="spikes"], [data-skin="thorns"], [data-skin="fangs"]) .face::before { inset: 9%; border-radius: 10%; }
+[data-skin="spikes"] { --model: url(pieces/dice/spikes.webp); --pip: #f1e6cf; }
+[data-skin="thorns"] { --model: url(pieces/dice/thorns.webp); }
+[data-skin="fangs"] { --model: url(pieces/dice/fangs.webp); --pip: #f1e6cf; }
 
 /* Light that leaks out of the picture on a six: embers for hell, candles for heaven. Two that take turns, so it never repeats. */
 .embers, .embers i { position: absolute; inset: 0; }
-.embers { inset: -2.5%; }
-.embers i { background: var(--embers, url(pieces/embers/wide.webp)) calc(var(--six) * 100% / 8) 0 / 900% 300%; opacity: 0.8; }
+.embers { inset: var(--beyond, -2.5%); }
+.embers i { background: var(--embers, url(pieces/embers/wide.webp)) calc(var(--six) * 100% / 14) 0 / 1500% 300%; opacity: 0.8; }
 .embers i:nth-child(2) { background-position-y: 50%; }
 .embers i:nth-child(3) { background-position-y: 100%; z-index: 1; }
 .tray .embers i { animation: smoulder 5.3s ease-in-out infinite; }
@@ -81,7 +91,7 @@
 /* In place of the reflection, the shadow each one stands on. */
 .tray .modelled .die::before { z-index: -1; inset: 8% -7% -13%; border-radius: 30%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.95) 60%, transparent); animation: none; }
 .tray .modelled[data-skin="flesh"] .die::before { inset: 60% -16% -15%; background: radial-gradient(closest-side at 44% 48%, #2a0302 50%, transparent 82%), radial-gradient(34% 26% at 74% 66%, #240202 60%, transparent), radial-gradient(28% 17% at 20% 72%, #240202 55%, transparent); }
-.idle .dice .model { --column: 3 !important; --row: 3 !important; } /* blank until thrown */
+.idle .dice .model { --column: 1 !important; --row: 4 !important; } /* blank until thrown */
 [data-theme="glass"] .dice.modelled .face { border: 0; background: none; box-shadow: none; }
 /* `Effects` off: see also setLively in themes.js */
 .still .scene *, .still .roll::after, .still .total, .still .total::before, .still .petal { animation: none !important; }

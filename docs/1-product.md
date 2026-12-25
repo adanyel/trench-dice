@@ -97,7 +97,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Symbols on the dice
 
-Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses or grails, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys or the Holy Grail. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
+Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: New Antioch, Trench Pilgrims, Iron Sultanate, Heretic Legion, Black Grail and Serpent Court. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 ## Lettering
 
@@ -148,6 +148,12 @@ The dice give something off, a little while they lie still and more when they la
 | Default | A faint band of light | Dust |
 | Bones | Nothing | Dust |
 | Flesh | A dark stain under it | Drops of blood |
+| Antioch | Nothing | Dust |
+| Pilgrims | A thread of smoke, as from a candle | Smoke |
+| Sultanate | Now and then a glint | Glints |
+| Heretic | A little smoke, now and then a glint | Sparks |
+| Serpent | Green vapour | Green cloud |
+| Thorns, Fangs | Nothing | Drops of blood |
 | Plain | A faint band of light | Nothing |
 
 With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Effects` in the menu, on at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects.
@@ -156,7 +162,7 @@ With a Bloodbath on, blood also drips from the button. Discarded dice give off n
 
 Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `Music` in the menu, off at first and remembered, switches it on, with a few notes at once to show that it works. When the app is opened again it starts with the first tap, because phones allow no sound before, and it stops when the app is left. On an iPhone it is heard with the silent switch on too, and it may stop music from other apps.
 
-`Dice and voice`, a switch of its own, off at first too, gives every kind of dice the sound of what it is made of: bone for Default, Bones and Plain, metal for Gunmetal, Brass and `Deadly`, stone for Marble and Lapis, glass for Obsidian, cracking embers, and wet meat for Flesh, Plague and Demon. All of them low and dirty, on rotten planks, with a gun far away as they land. They knock together while `Roll` is held; with many dice only five are heard. A deep voice calls out when a Bloodbath is switched on (`Bloodbath` or `Finish him`) and, in the advanced mode, when the result is Out of Action (`Out of Action`, `Death`, `Go to hell`, `Piece of cake` or `You are death`): at random, each phrase in six versions, never the same twice in a row. When every die that counts is a 1, it laughs. The music sinks while it speaks. `Volume`, under `Music` while that is on, sets how loud the music is; half way at first, and remembered.
+`Dice and voice`, a switch of its own, off at first too, gives every kind of dice the sound of what it is made of: bone for Default, Bones, Plain, Antioch, Pilgrims, Thorns and Fangs, metal for Gunmetal, Brass, Heretic and `Deadly`, stone for Marble, Lapis, Sultanate and Serpent, glass for Obsidian, cracking embers, and wet meat for Flesh, Plague and Demon. All of them low and dirty, on rotten planks, with a gun far away as they land. They knock together while `Roll` is held; with many dice only five are heard. A deep voice calls out when a Bloodbath is switched on (`Bloodbath` or `Finish him`) and, in the advanced mode, when the result is Out of Action (`Out of Action`, `Death`, `Go to hell`, `Piece of cake` or `You are death`): at random, each phrase in six versions, never the same twice in a row. When every die that counts is a 1, it laughs. The music sinks while it speaks. `Volume`, under `Music` while that is on, sets how loud the music is; half way at first, and remembered.
 
 ## Log
 

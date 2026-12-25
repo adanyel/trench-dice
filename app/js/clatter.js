@@ -15,6 +15,7 @@ const DRIVE = 5.5; // pushed until it breaks: what makes the low part heard on a
 
 const MADE_OF = {
   bone: 'bone', bones: 'bone', plain: 'bone', iron: 'metal', brass: 'metal', deadly: 'metal', marble: 'stone', lapis: 'stone',
+  sultan: 'stone', serpent: 'stone', spikes: 'metal', trench: 'bone', relic: 'bone', thorns: 'bone', fangs: 'bone',
   obsidian: 'glass', ember: 'ember', flesh: 'flesh', blood: 'flesh', plague: 'flesh',
 };
 export const material = (skin) => MADE_OF[skin] ?? 'bone';

@@ -10,6 +10,12 @@ export const PIPS = [
   { id: 'crosses', name: 'Crosses', half: 15.5 },
   { id: 'inverts', name: 'Inverted crosses', half: 14 },
   { id: 'grails', name: 'Grails', half: 14.5 },
+  { id: 'shields', name: 'Shields', half: 15 },
+  { id: 'hearts', name: 'Burning hearts', half: 15 },
+  { id: 'crescents', name: 'Crescents', half: 14.5 },
+  { id: 'horns', name: 'Horned swords', half: 15 },
+  { id: 'flies', name: 'Flies', half: 15 },
+  { id: 'serpents', name: 'Serpents', half: 15 },
 ];
 export const SIXES = [
   { id: 'normal', name: 'Normal' },
@@ -22,10 +28,16 @@ export const SIXES = [
   { id: 'invert', name: 'Inverted cross' },
   { id: 'keys', name: 'Papal keys' },
   { id: 'grail', name: 'Holy Grail' },
+  { id: 'antioch', name: 'New Antioch' }, // from here on, signs of our own for the factions
+  { id: 'pilgrims', name: 'Trench Pilgrims' },
+  { id: 'sultan', name: 'Iron Sultanate' },
+  { id: 'legion', name: 'Heretic Legion' },
+  { id: 'fly', name: 'Black Grail' },
+  { id: 'serpent', name: 'Serpent Court' },
 ];
 
 // Which ink stands out on which dice; on the others, dark.
-const ON = { flesh: 'pale', iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', blood: 'gold', lapis: 'gold' };
+const ON = { flesh: 'pale', iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', spikes: 'pale', fangs: 'pale', blood: 'gold', lapis: 'gold', trench: 'gold', sultan: 'gold', serpent: 'gold' };
 export const inkOn = (skin, light) => (skin === 'plain' ? (light ? 'dark' : 'pale') : ON[skin] ?? 'dark');
 
 const PLACES = {
@@ -40,9 +52,9 @@ const PLACES = {
 export const picture = (id, ink) => `pieces/carved/${ink}-${id}.webp`;
 const mark = (id, ink, x, y, half) => `<image href="${picture(id, ink)}" x="${x - half}" y="${y - half}" width="${2 * half}" height="${2 * half}"/>`;
 
-// Where a face is in the picture of its dice, 4 x 4: 1 to 6 with dots, the pictures for the six, a blank one.
-const BLANK = 15;
-const model = (cell) => `<div class="model" style="--column:${cell % 4};--row:${Math.floor(cell / 4)}"></div>`;
+// Where a face is in the picture of its dice, 5 x 5: 1 to 6 with dots, the pictures for the six, a blank one.
+const BLANK = 6 + SIXES.length - 1;
+const model = (cell) => `<div class="model" style="--column:${cell % 5};--row:${Math.floor(cell / 5)}"></div>`;
 
 // The light that leaks out of the picture on a six: two that take turns, and the eyes.
 const embers = (picked) => `<div class="embers" style="--six:${picked}"><i></i><i></i><i></i></div>`;
