@@ -70,6 +70,7 @@ export function createAdvanced(onChange) {
   function showMarks() {
     const { armour, marks } = sets[kind];
     $('open-marks').hidden = !marking;
+    $('plate-row').hidden = marking; // the armour is in the panel then
     $('open-marks').lastElementChild.textContent = marks.length || '';
     for (const box of $('marks').children) box.hidden = box.dataset.kind !== kind;
     for (const button of $('marks').querySelectorAll('[data-mark]')) button.setAttribute('aria-pressed', marks.includes(button.dataset.mark));

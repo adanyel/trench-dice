@@ -60,6 +60,7 @@ export function tags(list, armour, rolled) {
   const named = list.map(find).filter(({ dice, tag }) => dice && tag !== '').map(({ id, name, tag = name, dice }) =>
     ({ text: `${tag} ${flat(dice + (id === 'critical' && list.includes('keen')))}D` }));
   if (list.includes('ignore')) named.push({ text: 'Armour ignored' });
+  else if (armour && !list.includes('pierce')) named.push({ text: `Armour ${minus(-armour)}` });
   if (list.includes('pierce')) named.push({ text: armour ? `Armour ${minus(-armour)}, pierced: ${minus(-armourLeft(armour, list) || 0)}` : 'Pierces armour' });
   return [...named, ...bloodTag(list)];
 }

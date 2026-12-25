@@ -19,6 +19,9 @@
 #marks [aria-pressed="true"] small { color: #eebfa6; }
 #marks [aria-pressed="true"] em { color: #ffd9a0; }
 
+/* The injury modifier alone, in the middle: the armour is in the panel */
+.extras:has(#plate-row[hidden]) { grid-template-columns: minmax(0, 200px); justify-content: center; }
+
 .tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 6px 0 0; }
 .tags:empty { display: none; }
 .tags span { padding: 3px 9px 4px; border-radius: 7px; background: linear-gradient(#5f1810, #360b07); box-shadow: inset 0 0 0 1px #a5452b; font-size: 0.9375rem; line-height: 1.2; color: #fbe5c4; }

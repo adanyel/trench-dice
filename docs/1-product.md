@@ -81,7 +81,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - `Modifiers` in the menu, off at first, adds a button under the bar that opens a panel with what may apply to the roll (pages 21 to 27). `Action`: target in cover, long range, higher ground, diving charge, off-hand weapon, defended obstacle, a target that causes fear or blocks charges, a model that is Down. `Injury`: critical success, target Down, CRITICAL, SHOTGUN, ARMOUR PIERCING, IGNORE ARMOUR, FIRE, GAS, SHRAPNEL and the armour of the target. The names are plain words, not the keywords of the game.
   - The dice are added to the counter, which can still be moved by hand; the arrow of the counter takes them away too. The number on the button says how many are on, and labels under the dice say which.
   - Shooting and melee exclude each other. A CRITICAL weapon switches the critical success on as well: together they make +2D.
-  - `Enemy armour` keeps showing the armour of the target; what is pierced or ignored is taken off in the roll.
+  - While it is on, the armour of the target is set in the panel and `Enemy armour` leaves the screen; `Injury modifier` stays, for abilities the panel doesn't have. What is pierced or ignored is taken off in the roll.
   - FIRE, GAS and SHRAPNEL never change the roll: after it, a label recalls the extra Blood Markers, unless the model is Out of Action.
   - Everything is off again after the roll, unless `Keep after roll` is on. Switching the panel off clears it.
 - Among the percentages the likeliest result is larger and bright, the others dimmed. After the roll it is the result that came up.
