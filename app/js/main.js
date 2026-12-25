@@ -676,8 +676,7 @@ function showThemes() {
       setTheme(theme.id);
       redraw();
       showNext();
-      if (theme.id === 'plain') showThemes(); // stay, to pick the colours
-      else $('themes').close();
+      showThemes(); // the list stays open: closing it is up to the player
     };
     return choice;
   }));
@@ -716,8 +715,7 @@ function showSkins() {
       fetchSymbols(redrawDice);
       refreshLook();
       redraw();
-      if (id === 'plain') showSkins();
-      else $('themes').close();
+      showSkins();
     };
     return choice;
   }));

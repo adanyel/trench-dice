@@ -103,6 +103,8 @@ Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams,
 
 `Lettering`, under the dice in the menu, picks the letters of the whole app: Trench (the first), Gothic, Soldier, Old Bible, Dispatch and Cathedral. It is remembered, and shared by two players.
 
+Picking a theme or dice leaves the list open, to try others: `Close` goes back to the screen.
+
 `Reset look`, at the end of the same list, puts theme, fire, dice, symbols, colours and lettering back as they were at first, for both players, after a confirmation. The log and the other settings stay.
 
 ## Two players
