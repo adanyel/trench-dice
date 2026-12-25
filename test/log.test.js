@@ -42,6 +42,20 @@ test('deleting removes only the chosen game', () => {
   assert.deepEqual(log.previous, [newest, oldest]);
 });
 
+test('deleting the game being played leaves the one before it closed', () => {
+  let time = 0;
+  const log = createLog(memory(), () => ++time);
+  log.add(seven);
+  log.newGame();
+  log.add(seven);
+  const [before] = log.previous;
+  log.remove(log.current.id);
+  assert.equal(log.current.rolls.length, 0);
+  log.add(seven);
+  assert.deepEqual(log.previous, [before]);
+  assert.equal(before.rolls.length, 1);
+});
+
 test('unreadable data is set aside, not lost', () => {
   for (const bad of ['{broken', '{"version":9}', '{"version":1,"games":[null]}']) {
     const storage = memory({ 'trench-dice': bad });

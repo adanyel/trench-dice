@@ -18,7 +18,7 @@ Everything is drawn in code or modelled in 3D for this project. No logo, illustr
 | **Field Gun** | Dial of a gun, with a needle from −8 to +8 | Enamelled counter | Fall into a red tray |
 | **Plain Colours** | None: solid background | Light or dark, depending on the background | Fall and bounce |
 
-The theme is chosen from the menu, under `Themes, dice and lettering`, with previews, and is remembered.
+The theme is chosen from the menu, under `Style`, with previews, and is remembered.
 
 ### Front Line and Trench Fire
 
@@ -137,7 +137,7 @@ Two still dice and the line `Set your dice, then roll`. No total.
 ┌───────────────────────────┐
 │ Close            New game │
 │                           │
-│ 3 unlucky, 1 lucky        │
+│ 3 unlucky, 1 lucky      ⌫ │
 │ in 23 rolls               │
 │                           │
 │ 21:14   −1D   5 (5) 1   6 │
@@ -145,7 +145,7 @@ Two still dice and the line `Set your dice, then roll`. No total.
 │ 21:09   +1D   5 (1) 4   9 │
 │                           │
 │ Previous games            │
-│ 14 Dec, 20:30    31 rolls │
+│ 14 Dec, 20:30  31 rolls ⌫ │
 └───────────────────────────┘
 ```
 
@@ -157,7 +157,7 @@ Dark background from the chosen theme, light text. In the app the discarded dice
 |---|---|
 | Empty log | `No rolls yet. Every roll you make is saved here.` |
 | Confirming a new game | `Start a new game? This one, with 23 rolls, stays in the log.` with `New game` and `Cancel` |
-| Confirming a deletion | `Delete this game and its 31 rolls?` with `Delete game` and `Keep` |
+| Confirming a deletion | `Delete this game and its 31 rolls?` with `Delete game` and `Keep`; for the one being played, `Delete the game you are playing and its 23 rolls?` |
 | Storage not available | `Rolls can't be saved on this device. Turn off Private Browsing to keep a log.` |
 
 ## Motion

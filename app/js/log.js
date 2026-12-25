@@ -60,8 +60,11 @@ export function createLog(storage, now = Date.now) {
       save();
     },
 
+    // Without the game being played an empty one takes its place, or the next rolls would go into the game before it.
     remove(id) {
+      const playing = games.at(-1)?.id === id;
       games = games.filter((g) => g.id !== id);
+      if (playing && games.length) start();
       save();
     },
   };

@@ -95,13 +95,12 @@
   .panel.right { right: var(--edge-x); }
   .panel.left { left: var(--edge-x); }
   :root #menu { width: min(660px, calc(100% - 2 * var(--edge-x))); }
-  :root:root #menu:not([hidden]) { display: grid; grid-template-columns: 272px 1fr; grid-auto-rows: min-content; gap: 5px 14px; align-content: start; }
-  #menu .item { grid-column: 1; font-size: 1.125rem; gap: 11px; }
-  #menu .settings { grid-area: 1 / 2 / 6 / 3; }
-  #menu .settings .switch { min-height: 0; padding-block: 8px; }
-  #menu .settings small { display: none; }
-  #menu .settings .view { padding-block: 0 2px; }
-  #menu .more { grid-column: 1; }
+  /* What opens on one line, the settings in two columns under it */
+  :root:root #menu:not([hidden]) { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4px 5px; align-content: start; }
+  :root:root #menu .settings { grid-area: 2 / 1 / 3 / 3; columns: 2; column-gap: 28px; }
+  #menu .settings > * { break-inside: avoid; }
+  #menu .settings :is(.switch, .view, .volume) { min-height: 42px; height: 42px; }
+  #menu .more { grid-area: 1 / 2; }
   .odds { inset: calc(var(--above) + 60px) auto calc(var(--below) + 6px) var(--edge-x) !important; width: calc(100% - var(--desk) - var(--edge-x) - 8px); max-width: none; margin: 0; }
 }
 

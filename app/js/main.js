@@ -369,7 +369,7 @@ async function throwSingle(die = 'D6') {
   const note = own ? '' : remark(result); // their numbers say it all
   $('single-half').textContent = note;
   $('spoken').textContent = [`${die}: ${result.total}`, note].filter(Boolean).join('. ');
-  showLuck(); // the number of rolls in the menu
+  showLuck();
 }
 
 function sizeSingle() {
@@ -394,8 +394,6 @@ function showLuck() {
   const rolls = ownRolls();
   const [first, second] = $('luck').children;
   const found = rolls.length ? count(luck(rolls)) : 'No rolls yet';
-  const all = log.current.rolls.length;
-  $('log-size').textContent = all ? plural(all, 'roll') : '';
   $('luck').hidden = !two && !rolls.length;
   first.textContent = two ? sideName(player) : found;
   second.textContent = two ? found : `in ${plural(rolls.length, 'roll')}`;
@@ -508,7 +506,8 @@ function showLog() {
   const { rolls } = log.current;
   $('new-game').hidden = !rolls.length;
   $('current').replaceChildren(...(rolls.length
-    ? [...summary(rolls, sideName), rollList(rolls, sideName)]
+    ? [...summary(rolls, sideName), rollList(rolls, sideName),
+      bin(log.current, `Delete the game you are playing and its ${plural(rolls.length, 'roll')}?`, startOver)]
     : [el('p', { textContent: 'No rolls yet. Every roll you make is saved here.' })]));
 
   $('save-csv').hidden = !rolls.length && !log.previous.length;
@@ -520,18 +519,26 @@ function showLog() {
 function gameEntry(game) {
   const name = (n) => sideOf(game.rolls, n); // as they were called then
   const amount = plural(game.rolls.length, 'roll');
-  const remove = el('button', { type: 'button', className: 'plain delete', textContent: 'Delete game' });
-  remove.onclick = async () => {
-    if (await ask(`Delete this game and its ${amount}?`, 'Delete game', 'Keep')) {
-      log.remove(game.id);
-      showLog();
-    }
+  return el('div', { className: 'game' },
+    el('details', {},
+      el('summary', {}, el('span', { textContent: day.format(game.startedAt) }), el('span', { textContent: amount })),
+      ...summary(game.rolls, name),
+      rollList(game.rolls, name)),
+    bin(game, `Delete this game and its ${amount}?`, () => {}));
+}
+
+// A bin at the end of the first line of a game: the whole game goes, after a question.
+function bin(game, question, then) {
+  const button = el('button', { type: 'button', className: 'plain bin', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>' });
+  button.setAttribute('aria-label', `Delete game, ${day.format(game.startedAt)}`);
+  button.onclick = async () => {
+    if (!await ask(question, 'Delete game', 'Keep')) return;
+    log.remove(game.id);
+    $('warning').hidden = log.saved;
+    then();
+    showLog();
   };
-  return el('details', {},
-    el('summary', {}, el('span', { textContent: day.format(game.startedAt) }), el('span', { textContent: amount })),
-    ...summary(game.rolls, name),
-    rollList(game.rolls, name),
-    remove);
+  return button;
 }
 
 function ask(question, yes, no) {
@@ -933,15 +940,19 @@ $('new-game').onclick = async () => {
   if (await ask(`Start a new game? This one, with ${amount}, stays in the log.`, 'New game', 'Cancel')) {
     log.newGame();
     showLog();
-    shown = null;
-    left = {};
-    waiting = !!mod || bloody || deadly;
-    expert.clear();
-    redraw();
-    showNext();
-    showLuck();
+    startOver();
   }
 };
+// The screen as before the first roll of a game.
+function startOver() {
+  shown = null;
+  left = {};
+  waiting = !!mod || bloody || deadly;
+  expert.clear();
+  redraw();
+  showNext();
+  showLuck();
+}
 
 /* Start */
 

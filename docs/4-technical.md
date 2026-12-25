@@ -103,7 +103,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 
 - About 30 frames per second while something happens and 20 while the fire only burns, to save battery. After 30 seconds without a touch everything decorative stops on the picture of the moment; the next touch starts it again. The screen always stays on.
 - If the phone slows down, the scene lowers its own resolution.
-- It stops when the app is in the background or when `Log` or `Themes, dice and lettering` is open.
+- It stops when the app is in the background or when `Log` or `Style` is open.
 - Without WebGL a gradient background remains and the app works all the same.
 
 The result of the roll is already decided and saved before the dice move: the animation has no effect on it.

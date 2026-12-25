@@ -18,7 +18,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Who rolls | One person, or two who share the phone with `2 players`, a switch in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Music`, `Dice and voice`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Music`, `Dice and voice`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -178,7 +178,7 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 - Rolls made in the advanced mode also say `Action` or `Injury`.
 - The log survives closing the app and restarting the phone.
 - `New game` asks for confirmation and starts a new game. Earlier games can still be read, with the date and time they started.
-- A game is deleted only with an explicit command and a confirmation. Single rolls cannot be edited.
+- The bin beside a game, the one being played or an earlier one, deletes it whole after a confirmation. Single rolls cannot be edited.
 - `Download CSV`, after the games, saves every roll of every game for a spreadsheet: game, date, time, side, kind of roll, modifiers, dice, total, chance of 7+ and whether it was unlucky or lucky. On a phone it opens the share sheet, to save the file or send it.
 
 ## Out of scope

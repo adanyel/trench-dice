@@ -364,7 +364,14 @@ summary span:last-child { color: var(--ash); }
 details[open] { padding-bottom: 20px; }
 /* Saving everything comes last, after the games. */
 .save { margin: 32px 0 0 -12px; text-decoration: underline; text-underline-offset: 3px; }
-.delete { margin-left: -12px; text-decoration: underline; text-underline-offset: 3px; }
+.game, #current { position: relative; }
+.game summary { padding-right: 54px; }
+.bin { position: absolute; top: 0; right: -10px; width: 48px; height: 48px; padding: 12px; color: var(--ash); }
+#current .bin { top: -6px; }
+#current .sides { padding-right: 40px; column-gap: 14px; }
+#current .sides h2 { font-size: 1.125rem; }
+.bin svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bin:active { color: #ff6a4a; }
 
 .confirm {
   width: min(22rem, calc(100% - 40px));
