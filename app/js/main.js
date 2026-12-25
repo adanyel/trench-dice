@@ -343,27 +343,32 @@ async function throwSingle(die = 'D6') {
   showOdds(false);
   const { base, read } = SINGLES[die];
   const thrown = roll({ base });
-  const result = { ...thrown, total: read(thrown.dice), kind: 'die', die, ...(two && { player, side: sideName(player) }) };
+  const total = read(thrown.dice);
+  const result = { ...thrown, ...(die === 'D3' && { dice: [total] }), total, kind: 'die', die, ...(two && { player, side: sideName(player) }) };
   log.add(result);
   $('warning').hidden = log.saved;
   const mine = ++casting, box = $('single-die');
   $('single').hidden = false;
   sizeSingle();
   $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
-  dress(box, currentLook().skin);
-  const land = () => sound.land(currentLook().skin, base);
+  const own = die !== 'D6', skin = own ? 'bone' : currentLook().skin; // a D3 and a D66 have dice of their own
+  dress(box, skin);
+  if (own) box.dataset.die = die;
+  else delete box.dataset.die;
+  const land = () => sound.land(skin, base);
   if (calm.matches) {
-    drawDice(box, result.dice, solid());
+    drawDice(box, result.dice, own || solid());
     land();
   } else {
     single = true;
-    await throwOnto(box, result.dice, { solid: solid(), onImpact: impact, onLand: land });
+    await throwOnto(box, result.dice, { solid: own || solid(), onImpact: impact, onLand: land });
     if (mine !== casting) return;
     single = false;
   }
   $('single-total').textContent = result.total;
-  $('single-half').textContent = remark(result);
-  $('spoken').textContent = `${die}: ${result.total}. ${remark(result)}.`;
+  const note = own ? '' : remark(result); // their numbers say it all
+  $('single-half').textContent = note;
+  $('spoken').textContent = [`${die}: ${result.total}`, note].filter(Boolean).join('. ');
   showLuck(); // the number of rolls in the menu
 }
 

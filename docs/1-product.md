@@ -53,8 +53,9 @@ For charges, roll-offs, D3 rolls and the tables of the campaign. `D6` at the top
 - The die lies large over the screen, with its value and, under it, what it is worth as a D3 (half, rounded up). A tap puts it away; `D6` again rolls again.
 - What was set for the next roll and the last result stay as they were.
 - It is saved in the log as `D6`, `D3` or `D66`, but does not count as lucky or unlucky.
-- Holding `D6` down offers `D6`, `D3` and `D66`: slide onto one and let go, or let go and tap it. The button stays a D6 for the next tap.
-- A D3 is a D6 halved, rounded up (page 12 of the rulebook). A D66 is two dice, the left one for the tens and the right one for the units (page 53).
+- Holding `D6` down offers `D3` and `D66`: slide onto one and let go, or let go and tap it. The button stays a D6 for the next tap.
+- A D3 has the odds of a D6 halved, rounded up (page 12 of the rulebook), and is saved with its own value. A D66 is two dice, the left one for the tens and the right one for the units (page 53).
+- Both have dice of their own: a long die with three sides and pointed ends, and a pair of cubes with numbers, 10 to 60 and 1 to 6. They are always in the bone of `Default`, whatever dice, symbols or theme are chosen; the D6 follows the choice.
 
 ## Odds
 

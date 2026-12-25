@@ -37,7 +37,7 @@ export function describe(roll) {
 
 // The small line under a roll in the log: only what the dice don't show already.
 export function remark(roll) {
-  if (isSingle(roll)) return { D6: `D3: ${half(roll.total)}`, D3: 'Half, rounded up', D66: 'Tens, then units' }[singleName(roll)];
+  if (isSingle(roll)) return { D6: `D3: ${half(roll.total)}`, D3: roll.dice[0] === roll.total ? '' : 'Half, rounded up', D66: 'Tens, then units' }[singleName(roll)];
   if (roll.kind === 'hit') return 'Action';
   if (roll.base !== NORMAL) return describe({ ...roll, mod: 0 });
   return roll.kind === 'injury' ? `Injury${roll.injury ? ` ${flat(roll.injury)}` : ''}` : '';
