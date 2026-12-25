@@ -137,6 +137,11 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 .panel p { padding: 4px 0 8px; font-size: 1rem; line-height: 1.3; color: var(--ash); }
 .switch { position: relative; padding: 8px 62px 8px 0; line-height: 1.2; }
 .switch small { display: block; font-size: 1rem; font-weight: 400; color: var(--ash); }
+.volume { display: flex; align-items: center; gap: 14px; padding: 0 0 6px; font-size: 1rem; color: var(--ash); }
+.volume[hidden] { display: none; }
+.volume input { flex: 1; min-width: 0; height: 40px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+.volume input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #8e1b14 var(--at, 50%), #070504 var(--at, 50%)); box-shadow: inset 0 1px 3px #000, 0 1px 0 rgb(255 225 185 / 0.16); }
+.volume input::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff1d6, #8f7a5c); box-shadow: 0 2px 4px #000; -webkit-appearance: none; }
 .switch::before, .switch::after { content: ""; position: absolute; top: 50%; right: 0; box-sizing: border-box; transition: 140ms; }
 .switch::before { width: 48px; height: 26px; margin-top: -13px; border-radius: 13px; background: #070504; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgb(255 225 185 / 0.16); }
 .switch::after { width: 20px; height: 20px; margin: -10px 25px 0 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #8f8172, #3b332c); box-shadow: 0 2px 4px #000; }

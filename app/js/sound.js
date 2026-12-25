@@ -3,7 +3,8 @@
 
 import { createClatter } from './clatter.js';
 
-const LOUD = 2;
+const LOUD = 2; // the music at full volume
+const HUSH = 0.16; // what is left of it while the voice speaks
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const hertz = (note) => 440 * 2 ** ((note - 69) / 12);
@@ -128,10 +129,11 @@ export function compose(ctx, end) {
   };
 }
 
-// What the voice may call out for each event. Each was spoken three times and made deep in two ways.
+// What the voice may call out for each event: a Bloodbath, Out of Action, nothing but ones. Each was spoken three times and made deep in two ways.
 export const CALLS = {
   bloodbath: ['bloodbath', 'finish-him'],
   out: ['out-of-action', 'death', 'go-to-hell', 'piece-of-cake', 'you-are-death'],
+  ones: ['laugh'],
 };
 export const TAKES = [1, 2, 3], WAYS = ['deep', 'demon'];
 const LATE = 700; // ms after which a call is no longer worth making
@@ -145,7 +147,7 @@ export function another(event, last) {
 // The music of the trench, and apart from it the dice with a voice that calls out. Each has its own switch.
 // The phone only lets a page be heard after a tap, so it starts with the first one.
 export function createSound() {
-  let ctx = null, trench = null, gate = null, clatter = null, table = null, music = false, dice = false;
+  let ctx = null, trench = null, gate = null, clatter = null, table = null, music = false, dice = false, volume = 1;
   let speaking = null;
   const timers = {}, next = {};
   const every = (name, low, high) => {
@@ -192,7 +194,7 @@ export function createSound() {
       if (music) gate.connect(ctx.destination);
       else gate.disconnect(); // nothing is worked out for a music that is off
       trench.out.gain.cancelScheduledValues(ctx.currentTime);
-      trench.out.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.5);
+      trench.out.gain.setTargetAtTime(LOUD * volume, ctx.currentTime, 0.5);
     } catch { music = dice = false; /* no sound on this device */ }
   }
   const rest = () => { ctx?.suspend().catch(() => {}); };
@@ -209,6 +211,11 @@ export function createSound() {
       music = value;
       if (tapped) change();
       if (tapped && music) trench?.notes(ctx.currentTime + 0.3);
+    },
+    // From 0 to 1, as the hand feels it: half way sounds half as loud.
+    setVolume(value) {
+      volume = value ** 1.7;
+      if (music && trench) trench.out.gain.setTargetAtTime(LOUD * volume, ctx.currentTime, 0.05);
     },
     // Here the dice themselves show it: `skin` is what they are made of.
     allowDice(value, tapped, skin) {
@@ -233,6 +240,11 @@ export function createSound() {
       speaking.buffer = buffer;
       speaking.connect(ctx.destination);
       speaking.start();
+      if (!gate) return;
+      const now = ctx.currentTime, back = now + Math.max(0.6, buffer.duration - 0.9); // the echo may mix with it
+      gate.gain.cancelScheduledValues(now);
+      gate.gain.setTargetAtTime(HUSH, now, 0.05);
+      gate.gain.setTargetAtTime(1, back, 0.45);
     },
   };
 }

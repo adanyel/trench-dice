@@ -84,6 +84,10 @@ Dice with a sound of their own, a voice for Bloodbath and Out of Action, and `Mu
 
 Lower, dirtier dice and a recorded voice with seven phrases picked at random: built and tried in Chrome on 25 December 2026.
 
+## Version 18
+
+A laugh for nothing but ones, a volume for the music, which sinks while the voice speaks: built and tried in Chrome on 25 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.

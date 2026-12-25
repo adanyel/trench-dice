@@ -1,5 +1,5 @@
 # Makes the recorded calls deep: cuts each take, evens it out, lowers it, adds an octave below, dirt and an echo.
-#   python voice.py RECORDINGS_DIR app/voice
+#   python voice.py RECORDINGS_DIR app/voice [name ...]
 # The recordings, one WAV at 44.1 kHz for each phrase with three takes in it, are not in the repository.
 # Needs numpy, scipy, and sox and ffmpeg on the path.
 
@@ -16,7 +16,7 @@ TAKES = {  # start and end in seconds
     'bloodbath': [(.48, 1.63), (2.24, 3.38), (4.13, 5.32)], 'finish-him': [(.42, 1.62), (2.40, 3.62), (4.48, 5.90)],
     'out-of-action': [(.42, 1.39), (2.12, 3.1), (3.82, 5.14)], 'death': [(.2, .95), (2.18, 2.95), (4.18, 5.02)],
     'go-to-hell': [(1.69, 2.45), (3.56, 4.35), (5.6, 6.5)], 'piece-of-cake': [(1.02, 2.34), (3.48, 4.66), (5.68, 6.77)],
-    'you-are-death': [(.57, 1.87), (2.51, 3.8), (4.49, 5.65)],
+    'you-are-death': [(.57, 1.87), (2.51, 3.8), (4.49, 5.65)], 'laugh': [(.5, 1.75), (2.42, 3.55), (4.43, 5.6)],
 }
 WAYS = {  # slower, octave below (loudness, cents), dirt, echo, boom
     'deep': (.82, .3, -700, 1.6, .13, .28), 'demon': (.7, .62, -1200, 2.5, .2, .38),
@@ -66,8 +66,10 @@ def make(a, slower, under, cents, dirt, echo, boom):
     return x * min(1, .96 / np.abs(x).max())
 
 
-source, out = sys.argv[1:]
+source, out, *only = sys.argv[1:]
 for words, takes in TAKES.items():
+    if only and words not in only:
+        continue
     a = wavfile.read(f'{source}/{words}.wav')[1] / 32768
     for i, (start, end) in enumerate(takes, 1):
         for way, settings in WAYS.items():

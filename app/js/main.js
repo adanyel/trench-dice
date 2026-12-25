@@ -17,7 +17,7 @@ import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { NORMAL, describe, flat, half, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -318,6 +318,7 @@ async function throwDice(whirled) {
 
   showResult(result);
   if (advanced && outcome(result.kind, result.total).name === 'Out of Action') sound.say('out');
+  else if (result.kept.every((i) => result.dice[i] === 1)) sound.say('ones'); // the worst there is
   showLuck(); // only now, or it would give the result away
   const { dice, kept, total } = result;
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
@@ -621,8 +622,21 @@ let loud = false; // a phone that starts to play by itself would be a nuisance a
 try { loud = localStorage.getItem(SOUND_KEY) === 'yes'; } catch { /* start without */ }
 function showSound(tapped) {
   $('sound').setAttribute('aria-checked', loud);
+  $('volume-row').hidden = !loud;
   sound.allowMusic(loud, tapped);
 }
+let volume = 50;
+try { volume = Number(localStorage.getItem(VOLUME_KEY)) || 50; } catch { /* start half way */ }
+function showVolume() {
+  $('volume').value = volume;
+  $('volume').style.setProperty('--at', `${(volume - 5) / 0.95}%`);
+  sound.setVolume(volume / 100);
+}
+$('volume').oninput = () => {
+  volume = Number($('volume').value);
+  showVolume();
+  try { localStorage.setItem(VOLUME_KEY, volume); } catch { /* lasts until closing */ }
+};
 let clatter = false;
 try { clatter = localStorage.getItem(CLATTER_KEY) === 'yes'; } catch { /* start without */ }
 function showClatter(tapped) {
@@ -899,6 +913,7 @@ fetchDice((skin) => { if (skin === $('dice').dataset.skin) redrawDice(); });
 fetchSymbols(redrawDice);
 showKeep();
 showLively();
+showVolume();
 showSound();
 showClatter();
 keepAwake();

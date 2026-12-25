@@ -90,7 +90,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
 - Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`.
 - Rolls have a `player` only when `2 players` is on; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
-- Mode, number of players, their sides, theme, dice with their colours, `Keep after roll`, `Effects`, `Music` and `Dice and voice` have entries of their own.
+- Mode, number of players, their sides, theme, dice with their colours, `Keep after roll`, `Effects`, `Music` with its volume and `Dice and voice` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.
