@@ -43,10 +43,10 @@ app/                      everything that gets published
   pieces/carved/          symbols of the dice, each in three inks
   previews/               theme previews
   fonts/                  typefaces and licences
-  icons/                  made from assets/icon.svg
+  icons/                  rendered by assets/icon.py
   manifest.webmanifest
   sw.js                   offline use
-assets/icon.svg           original drawing of the icon
+assets/icon.py            3D model of the icon, for Blender (then resized to 180, 192 and 512)
 assets/trench.py          3D model of the trench, for Blender
 assets/pieces.py          models of buttons and dice, for Blender
 assets/carve.js           models of the symbols (WebGL)

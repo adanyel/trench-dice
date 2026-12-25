@@ -66,7 +66,7 @@ Zoom on quick taps stopped again, luck in the corner and opened with two taps, `
 
 ## Version 13
 
-`Sound` off at first and heard with the silent switch on, secondary controls smaller and dimmer: built and tried in Chrome on 25 December 2026.
+`Sound` off at first and heard with the silent switch on, secondary controls smaller and dimmer, a new icon (a die of old bone with a skull, in the mud): built and tried in Chrome on 25 December 2026.
 
 ## To consider after a few games
 
