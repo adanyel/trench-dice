@@ -807,10 +807,15 @@ $('plus').onclick = () => step(1);
 // In the Dice view the two halves of the screen are the buttons. They are so large that a hand may brush them:
 // they wait a second after a roll, or the result would vanish, and the tap that closes the menu does nothing else.
 const REST_MS = 1000;
+// Right after one of those taps, Bloodbath and Deadly were hit by mistake.
+const SLIP_MS = 800;
+let stepped = -Infinity;
+$('harm').addEventListener('click', (event) => { if (performance.now() - stepped < SLIP_MS) event.stopPropagation(); }, true);
 for (const [id, by] of [['side-minus', -1], ['side-plus', 1]]) {
   $(id).onclick = () => {
     if (rolling || closing || performance.now() - landed < REST_MS) return;
     step(by);
+    stepped = performance.now();
     $(id).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
   };
 }

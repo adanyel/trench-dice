@@ -21,6 +21,10 @@ main[data-came="best"] :is(.total, .verdict) {
 /* The Dice view: a tap on the left half takes a die away, on the right half adds one. Two signs cut beside the words say so. */
 .flanks, .sign { display: none; }
 .dice-first[data-theme="advanced"] .flanks { position: absolute; z-index: 0; inset: calc(var(--above) + 60px) 0 0; display: grid; grid-template-columns: 1fr 1fr; }
+/* Bloodbath and Deadly lie on the left half: a strip that does nothing keeps a thumb busy with the dice away from them. */
+@media (orientation: portrait) {
+  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .flanks { top: calc(var(--above) + 156px); }
+}
 .flanks button { min-height: 0; padding: 0; border: 0; border-radius: 0; opacity: 0; background: radial-gradient(90% 60% at var(--from) 50%, color-mix(in srgb, var(--glow) 45%, transparent), transparent); }
 #side-minus { --from: 0%; }
 #side-plus { --from: 100%; }
