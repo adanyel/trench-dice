@@ -1,4 +1,4 @@
-# Renders the forged buttons and the surfaces of the dice. Everything is modelled here; no outside images.
+# Renders the forged buttons. Everything is modelled here; no outside images.
 #
 #   Blender -b --factory-startup -P assets/pieces.py -- OUT_DIR [name ...]
 
