@@ -74,7 +74,7 @@ A single `D6` from the bar and `Reset look`: built and tried in Chrome on 25 Dec
 
 ## Version 15
 
-New dice, Flesh among them, nine pictures for the six that glow, a new icon, and a list of themes that stays open while choosing: built and tried in Chrome on 25 December 2026, not yet published.
+New dice, Flesh among them, nine pictures for the six that glow, a new icon (a die half marble, half embers, with a skull), and a list of themes that stays open while choosing: built and tried in Chrome on 25 December 2026, not yet published.
 
 ## To consider after a few games
 

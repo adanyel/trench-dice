@@ -105,19 +105,37 @@ for ink, skin in (('gold', 'lapis'), ('pale', 'iron'), ('dark', 'bone')):
         t = np.dstack([t, np.maximum(B, cut(skin, sym))]); half = W * SIZE.get(skin, .86) / .86 / 2; mid = W / 2
         Image.fromarray((np.clip(t, 0, 1) * 255).astype('uint8')).resize((240, 240), Image.LANCZOS, (mid - half, mid - half, mid + half, mid + half)).save(APP + f'pieces/carved/{ink}-{sym}.webp', quality=80, method=6)
 
-# The icon: a skull half altar, half hell, parted by a burning crack.
+# The icon: a die half altar, half hell, parted by a burning crack that runs over the skull and across the top.
 def bloom(a, t, s):
     im = Image.fromarray((np.clip((a - t) * 1.6, 0, 1) * 255).astype('uint8'))
     g = sum(np.asarray(im.filter(ImageFilter.GaussianBlur(r))) / 255. for r in (6, 18, 44))
     return 1 - (1 - a) * (1 - np.clip(g * s * .55, 0, 1))
-y, x = np.mgrid[0:512, 0:512] / 511 * 2 - 1
-heaven, hell = [load(f'ic-{k}-skull.png')[..., :3] for k in ('marble', 'ember')]
-heaven = heaven * np.array([1.08, .98, .78]); hell = bloom(hell, .4, .9)
-r = np.random.default_rng(4); yy = np.linspace(-1, 1, 512)
-crack = sum(A * np.interp(yy, np.linspace(-1, 1, k), r.uniform(-1, 1, k)) for A, k in ((.11, 9), (.05, 23), (.018, 70)))
-d = x - (crack[:, None] - .16 * y); k = np.clip(d * 90 + .5, 0, 1)[..., None]
-edge, halo = np.exp(-(d / .016) ** 2)[..., None], np.exp(-(d / .11) ** 2)[..., None]
-c = heaven * (1 - k) + hell * k; c = c * (1 - edge * .2) + edge * np.array([1, .62, .2]); c = 1 - (1 - c) * (1 - halo * np.array([.42, .13, .03]))
-c = np.clip(c * np.clip(1.12 - .62 * (x ** 2 + y ** 2) ** 1.1 * .75, .12, 1)[..., None], 0, 1)
+
+
+import bpy  # reads the 16 bits of the picture that says where each pixel is
+def exact(name):
+    im = bpy.data.images.load(R + name); im.colorspace_settings.name = 'Non-Color'
+    return np.array(im.pixels[:]).reshape(im.size[1], im.size[0], 4)[::-1]
+
+
+heaven, hell = load('ic-marble-die.png'), load('ic-ember-die.png')
+n = len(heaven); y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+at = exact('ic-ember-die-where.png'); near = nd.distance_transform_edt(at[..., 3] < .99, return_distances=False, return_indices=True)
+at = (at[near[0], near[1], :3] - .5) / .4  # beyond the outline, as at its nearest point
+r = np.random.default_rng(4); along = at[..., 1] + 1 - at[..., 2]; ways = np.linspace(-1.2, 3.2, 900)
+crack = sum(A * np.interp(ways, np.linspace(-1.2, 3.2, k), r.uniform(-1, 1, k)) for A, k in ((.12, 13), (.06, 41), (.02, 130)))
+d = at[..., 0] - np.interp(along, ways, crack); k = np.clip(d * 40 + .5, 0, 1)[..., None]
+a = heaven[..., 3:] * (1 - k) + hell[..., 3:] * k
+body = heaven[..., :3] * np.array([1.12, 1.03, .86]) * (1 - k) + hell[..., :3] * np.array([1.25, 1.2, 1.2]) * k
+edge, halo = np.exp(-(d / .02) ** 2)[..., None] * a, np.exp(-(d / .12) ** 2)[..., None] * a
+body = body * (1 - edge * .2) + edge * np.array([1, .62, .2]); body = 1 - (1 - np.clip(body, 0, 1)) * (1 - halo * np.array([.42, .13, .03]))
+fog = np.zeros((n, n))
+for o in range(5):
+    g = nd.gaussian_filter(r.standard_normal((n, n)), (60 / 2 ** o, 90 / 2 ** o)); fog += g / g.std() / 1.8 ** o
+fog = np.clip(.5 + fog / 4, 0, 1)[..., None]; side = step(-.5, .5, x + .25 * (fog[..., 0] - .5))[..., None]
+back = (np.array([.30, .24, .15]) * (1 - side) + np.array([.52, .07, .015]) * side) * (.25 + .95 * fog) * np.exp(-(x ** 2 + (y + .1) ** 2) * .75)[..., None]
+under = nd.gaussian_filter(np.roll(a[..., 0], n // 22, 0), n / 26)[..., None]
+c = back * (1 - .85 * under) * (1 - a) + body * a
+c = np.clip(bloom(np.clip(c, 0, 1), .5, .7), 0, 1)
 icon = Image.fromarray((c * 255).astype('uint8'))
 for n in (180, 192, 512): icon.resize((n, n), Image.LANCZOS).save(APP + f'icons/icon-{n}.png', optimize=True)

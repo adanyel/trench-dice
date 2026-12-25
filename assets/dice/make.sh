@@ -7,5 +7,5 @@ for skin in flesh bone iron brass obsidian marble plague lapis ember; do
   "$py" "$here/faces.py" -- "$work/f-$skin.png" $skin 220 14
   "$py" "$here/faces.py" -- "$work/b-$skin.png" $skin 220 14 blank
 done
-for skin in marble ember; do "$py" "$here/faces.py" -- "$work/ic-$skin-skull.png" $skin 512 20 skull full; done
+for skin in marble ember; do "$py" "$here/faces.py" -- "$work/ic-$skin-die.png" $skin 1024 24 skull,5,3 cube; done
 "$py" "$here/pack.py" "$work" "$here/../../app"

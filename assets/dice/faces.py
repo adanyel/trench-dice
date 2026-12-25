@@ -4,7 +4,7 @@ import sys, math, types
 from pathlib import Path
 import bpy, numpy as np
 a=sys.argv[sys.argv.index('--')+1:]; OUT,SKIN=a[0],a[1]; PX=int(a[2]) if len(a)>2 else 300; SAMP=int(a[3]) if len(a)>3 else 28
-only=a[4].split(',') if len(a)>4 else None; FULL=len(a)>5
+only=a[4].split(',') if len(a)>4 else None; FULL=len(a)>5; CUBE=FULL and a[5]=='cube'
 HERE=Path(__file__).parent; WORK=Path(OUT).parent
 bpy.ops.wm.read_factory_settings(use_empty=True); scene=bpy.context.scene
 sys.path.insert(0,str(HERE)); import nodes; from nodes import *
@@ -27,7 +27,8 @@ def sample(m,u,v,size):
     return ((m[i,j]*(1-p)+m[i+1,j]*p)*(1-q)+(m[i,j+1]*(1-p)+m[i+1,j+1]*p)*q)*ok
 METAL=SKIN in('iron','lapis','blood')
 SIZE=.74 if SKIN in('iron','brass','lapis') else .8 if SKIN=='flesh' else .86
-if FULL: SIZE=.84
+if FULL: SIZE=.95 if CUBE else .84
+SIDES=[((1,0,0),(0,1,0),(0,0,1)),((1,0,0),(0,0,-1),(0,1,0)),((0,0,-1),(0,1,0),(1,0,0))]  # front, top, right: across, up, out
 def blur(m,n):
     for ax in(0,1):
         for _ in range(3):
@@ -106,13 +107,16 @@ CFG=dict( # dents, chips, cracks, frame, studs, pit depth
 seed=sum(map(ord,SKIN))
 def face(i,tile,mat,n=300):
     v,u=np.meshgrid(np.linspace(-1,1,n),np.linspace(-1,1,n),indexing='ij')
-    P=np.stack([u+i*3.7,v,0*u+seed*.37],-1); r=.34 if SKIN=='flesh' else .3
+    if CUBE: # a whole die: noise follows the solid, so that the faces meet
+        ax,up,out=np.array(SIDES[i],float); flat=u[...,None]*ax+v[...,None]*up+out; core=np.clip(flat,-.8,.8); way=flat-core; way/=np.linalg.norm(way,axis=-1,keepdims=True); base=core+.2*way
+    P=base+seed*.37 if CUBE else np.stack([u+i*3.7,v,0*u+seed*.37],-1); r=.34 if SKIN=='flesh' else .3
     qx,qy=np.abs(u)-(1-r),np.abs(v)-(1-r)
     ins=r-np.hypot(np.maximum(qx,0),np.maximum(qy,0))-np.minimum(np.maximum(qx,qy),0)
     big,fine=hills(P,1.7,seed,4),hills(P,8,seed+1,3)
     ins=ins-CFG['c']*.35*soft(.1,.6,hills(P,3.2,seed+2,3))  # bitten outline
     soft_=SKIN=='flesh'; ins=ins+(.075*hills(P,1.7,seed+31,3)-.045 if soft_ else 0); e=np.clip(ins/(.26 if soft_ else .17),0,1); z=(.25 if soft_ else .2)*np.sqrt(np.clip(1-(1-e)**2,0,1))
     if FULL: ins=0*u+1; z=0*u+.2
+    if CUBE: ins=1-np.maximum(np.abs(u),np.abs(v))+.02; z=0*u
     rim=soft(.32,.02,ins)
     chip=soft(.12,.4,hills(P,3.6,seed+3,4))*rim
     z=z+CFG['d']*big+.008*fine-CFG['c']*.7*chip
@@ -152,10 +156,11 @@ def face(i,tile,mat,n=300):
         z=z+(.022*hills(P,7,seed+58,2) if SKIN=='flesh' else .018)*lip
     elif tile!='blank':
         ink,rel,_,dark=symbol(tile,u,v); cut=abs(CFG['pit'])*.62
-        z=z*(1-.0)+.27*rel*(1 if rel.max()>0 else 0)-(cut*.8)*dark if rel.max()>0 else z
+        z=z*(1-.0)+(.2 if CUBE else .27)*rel*(1 if rel.max()>0 else 0)-(cut*.8)*dark if rel.max()>0 else z
         z=z-cut*ink*(1-dark)*(rel<=0); calm=soft(.98,.72,np.hypot(u,v))
         stud=stud*(1-(.55 if SKIN=='flesh' else 1)*soft(.95,.75,np.maximum(np.abs(u),np.abs(v))))
         crk=crk*.35
+    if CUBE: calm=np.maximum(calm,.93)
     rng=np.random.default_rng(seed*7+i); d=(1-v)-.07-.07*hills(P,2.2,seed+22,2); wav=u+.022*hills(P,2.6,seed+23,2)
     for _ in range(6):
         x0,L,w=rng.uniform(-.88,.88),rng.uniform(.25,1.)**1.6*1.25,rng.uniform(.018,.04); top=1-v
@@ -166,7 +171,7 @@ def face(i,tile,mat,n=300):
     if not tile.isdigit() and tile!='blank': drip=drip*(1-.85*soft(SIZE+.06,SIZE-.06,np.hypot(u,v)))
     if FULL: drip=drip if SKIN=='blood' else drip*0
     z=z+.02*drip*(1-ink)
-    X=np.stack([u+i*2.1,v,z],-1); idx=np.arange(n*n).reshape(n,n)
+    X=base+way*z[...,None] if CUBE else np.stack([u+i*2.1,v,z],-1); idx=np.arange(n*n).reshape(n,n)
     qd=np.stack([idx[:-1,:-1],idx[:-1,1:],idx[1:,1:],idx[1:,:-1]],-1).reshape(-1,4); qd=qd[(ins.ravel()[qd]>0).all(1)]
     me=bpy.data.meshes.new('f'); me.vertices.add(n*n); me.vertices.foreach_set('co',X.reshape(-1).astype(np.float32))
     me.loops.add(qd.size); me.loops.foreach_set('vertex_index',qd.reshape(-1).astype(np.int32)); me.polygons.add(len(qd)); me.polygons.foreach_set('loop_start',np.arange(0,qd.size,4,dtype=np.int32))
@@ -224,7 +229,7 @@ if METAL: # hollows stay black under the metal
 if glow:
     h,col,st=glow
     m.set(Emission_Color=col or m.ramp(h,(.1,(.6,.01,.002)),(.95,(1,.05,.018) if SKIN=='obsidian' else (1,.27,.035))),Emission_Strength=m.times(h,st))
-for i,t in enumerate(TILES): face(i,t,m.material,300 if PX<350 else 420)
+for i,t in enumerate(TILES): face(i,t,m.material,640 if CUBE else 300 if PX<350 else 420)
 N=len(TILES); cx=(N-1)*1.05
 def lamp(en,col,off,size):
     # parallel light, the same on every tile
@@ -236,10 +241,19 @@ w=bpy.data.worlds.new('w'); w.use_nodes=True; t=w.node_tree; bg=next(n for n in 
 co=t.nodes.new('ShaderNodeTexCoord'); no=t.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=2.2; ra=t.nodes.new('ShaderNodeValToRGB'); ra.color_ramp.elements[0].position=.42; ra.color_ramp.elements[0].color=(.015,.01,.01,1); ra.color_ramp.elements[1].position=.66; ra.color_ramp.elements[1].color=(.75,.6,.48,1)
 t.links.new(co.outputs['Generated'],no.inputs['Vector']); t.links.new(no.outputs[0],ra.inputs[0]); t.links.new(ra.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.55; scene.world=w
 ca=bpy.data.cameras.new('c'); ca.type='ORTHO'; ca.ortho_scale=(1.84 if FULL else 2.1)*N; o=bpy.data.objects.new('c',ca); o.location=(cx,0,6); scene.collection.objects.link(o); scene.camera=o
+if CUBE:
+    from mathutils import Vector, Matrix
+    ca.type='PERSP'; ca.lens=70; o.location=Vector((.36,.36,1)).normalized()*6.35; f=o.location.normalized(); x=Vector((0,1,0)).cross(f).normalized(); o.rotation_euler=Matrix((x,f.cross(x),f)).transposed().to_euler(); N=1
 R=scene.render; R.engine='CYCLES'; scene.cycles.samples=SAMP; scene.cycles.use_denoising=True; scene.cycles.max_bounces=3; R.film_transparent=True; scene.view_settings.view_transform='Standard'
 R.resolution_x=PX*N; R.resolution_y=PX; R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'; R.filepath=OUT; R.threads_mode='FIXED'; R.threads=2
 bpy.ops.render.render(write_still=True)
 
+if CUBE: # where each pixel is on the die, to part the two halves along the solid
+    e=bpy.data.materials.new('e'); e.use_nodes=True; t=e.node_tree; t.nodes.clear(); g=t.nodes.new('ShaderNodeNewGeometry'); q=t.nodes.new('ShaderNodeVectorMath'); q.operation='MULTIPLY_ADD'; q.inputs[1].default_value=(.4,)*3; q.inputs[2].default_value=(.5,)*3
+    em=t.nodes.new('ShaderNodeEmission'); ou=t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(g.outputs['Position'],q.inputs[0]); t.links.new(q.outputs[0],em.inputs[0]); t.links.new(em.outputs[0],ou.inputs[0])
+    for ob in scene.objects:
+        if ob.type=='MESH': ob.data.materials[0]=e
+    scene.view_settings.view_transform='Raw'; scene.cycles.samples=16; scene.cycles.use_denoising=False; R.image_settings.color_depth='16'; R.filepath=OUT.replace('.png','-where.png'); bpy.ops.render.render(write_still=True)
 if not FULL and len(TILES)>6:
     from PIL import Image
     big=np.linspace(-1.05,1.05,PX); vv,uu=np.meshgrid(-big,big,indexing='ij'); syms=TILES[6:]
