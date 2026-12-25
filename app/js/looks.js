@@ -7,6 +7,7 @@ const KEY = 'trench-dice-look';
 // `tint` colours the whole scene, by `strength`, so it matches the dice.
 export const DICE = [
   { id: 'bone', name: 'Bone' },
+  { id: 'flesh', name: 'Flesh', tint: '#a83226', strength: 0.45 },
   { id: 'blood', name: 'Demon', tint: '#d0301a', strength: 0.4 },
   { id: 'iron', name: 'Gunmetal', tint: '#7f95a8', strength: 0.5 },
   { id: 'brass', name: 'Brass', tint: '#c98a2e', strength: 0.5 },
@@ -165,10 +166,12 @@ function save() {
 // so `arrived(skin)` is where to draw it again.
 const kept = [];
 export function fetchDice(arrived) {
-  for (const { id } of DICE) {
-    if (['bone', 'blood', 'plain'].includes(id)) continue; // drawn without pictures
+  const mine = [look.skin, secondDice(look, other).skin, 'deadly'];
+  const all = [...DICE.map(({ id }) => id).filter(isModelled), 'deadly'].sort((a, b) => mine.includes(b) - mine.includes(a));
+  const pictures = [...all.map((id) => [id, `pieces/dice/${id}.webp`]), ...['wide', 'plate', 'flesh'].map((size) => [null, `pieces/embers/${size}.webp`])];
+  for (const [id, src] of pictures) {
     const image = new Image();
-    image.src = `pieces/${id}.webp`;
+    image.src = src;
     kept.push(image); // or the browser may forget it before it is needed
     image.decode().then(() => arrived(id), () => {});
   }
@@ -190,14 +193,22 @@ export function fetchSymbols(arrived) {
   }
 }
 
+// Dice that are photographs of a model; the others are drawn in the style sheets.
+const isModelled = (skin) => skin !== 'blood' && skin !== 'plain';
+
 const isLight = (colour) => ink(colour) === '#15100e';
 
-// The ink for the symbols on a box of dice, or on a sample, already dressed.
-export const wornBy = (box) => inkOn(box.classList.contains('bloody') ? 'blood' : box.dataset.skin, isLight(currentLook().dice));
+// The ink for the symbols, and whether the dice are photographs, on a box of dice, or on a sample, already dressed.
+export const wornBy = (box) => ({
+  ink: inkOn(box.classList.contains('bloody') ? 'blood' : box.dataset.skin, isLight(currentLook().dice)),
+  modelled: box.classList.contains('modelled'),
+});
 
 // Dresses a box of dice, or a sample in the list, in the given skin.
 export function dress(box, skin) {
+  const pane = skin === 'bone' && document.documentElement.dataset.theme === 'glass' && !box.classList.contains('sample');
   box.classList.toggle('bloody', skin === 'blood');
-  if (skin === 'bone' || skin === 'blood') delete box.dataset.skin; // both are drawn in style.css
+  box.classList.toggle('modelled', isModelled(skin) && !pane);
+  if (pane || skin === 'blood') delete box.dataset.skin; // both are drawn in the style sheets
   else box.dataset.skin = skin;
 }

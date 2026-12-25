@@ -1,5 +1,6 @@
 // What is cut into the faces of the dice: a symbol in place of each dot, and a picture of its own for the six.
-// The pictures are made by assets/carve.mjs, each in three inks; the faces are drawn in a 100 x 100 box.
+// Most dice are photographs of models (assets/dice), with the dots and the six already cut in. Demon, Plain and the panes
+// of Stained Glass are drawn in CSS and take the symbols as pictures, each in three inks, in a 100 x 100 box.
 
 export const PIPS = [
   { id: 'dots', name: 'Dots' },
@@ -17,10 +18,14 @@ export const SIXES = [
   { id: 'nails', name: 'Nails' },
   { id: 'pentagram', name: 'Pentagram' },
   { id: 'sigil', name: 'Sigil' },
+  { id: 'cross', name: 'Cross' },
+  { id: 'invert', name: 'Inverted cross' },
+  { id: 'keys', name: 'Papal keys' },
+  { id: 'grail', name: 'Holy Grail' },
 ];
 
 // Which ink stands out on which dice; on the others, dark.
-const ON = { iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', blood: 'gold', lapis: 'gold' };
+const ON = { flesh: 'pale', iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', blood: 'gold', lapis: 'gold' };
 export const inkOn = (skin, light) => (skin === 'plain' ? (light ? 'dark' : 'pale') : ON[skin] ?? 'dark');
 
 const PLACES = {
@@ -35,11 +40,22 @@ const PLACES = {
 export const picture = (id, ink) => `pieces/carved/${ink}-${id}.webp`;
 const mark = (id, ink, x, y, half) => `<image href="${picture(id, ink)}" x="${x - half}" y="${y - half}" width="${2 * half}" height="${2 * half}"/>`;
 
-export function faceArt(value, { pips = 'dots', six = 'normal', ink = 'dark' } = {}) {
+// Where a face is in the picture of its dice, 4 x 4: 1 to 6 with dots, the pictures for the six, a blank one.
+const BLANK = 15;
+const model = (cell) => `<div class="model" style="--column:${cell % 4};--row:${Math.floor(cell / 4)}"></div>`;
+
+// The light that leaks out of the picture on a six: two that take turns, and the eyes.
+const embers = (picked) => `<div class="embers" style="--six:${picked}"><i></i><i></i><i></i></div>`;
+
+// `modelled`: these dice are photographs.
+export function faceArt(value, { pips = 'dots', six = 'normal', ink = 'dark', modelled = false } = {}) {
   const symbol = PIPS.find((p) => p.id === pips) ?? PIPS[0];
+  const picked = value === 6 ? SIXES.findIndex((s) => s.id === six) - 1 : -1;
+  if (modelled && picked >= 0) return model(6 + picked) + embers(picked);
+  if (modelled && !symbol.half) return model(value - 1);
   let art;
-  if (value === 6 && six !== 'normal' && SIXES.some((s) => s.id === six)) art = mark(six, ink, 50, 50, 46);
-  else if (symbol.half) art = PLACES[value].map(([x, y]) => mark(symbol.id, ink, x, y, value === 6 ? 12.8 : symbol.half)).join('');
+  if (picked >= 0) return `${embers(picked)}<svg viewBox="0 0 100 100">${mark(six, ink, 50, 50, 52.5)}</svg>`;
+  if (symbol.half) art = PLACES[value].map(([x, y]) => mark(symbol.id, ink, x, y, value === 6 ? 12.8 : symbol.half)).join('');
   else art = PLACES[value].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5"/>`).join('');
-  return `<svg viewBox="0 0 100 100">${art}</svg>`;
+  return `${modelled ? model(BLANK) : ''}<svg viewBox="0 0 100 100">${art}</svg>`;
 }

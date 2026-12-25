@@ -7,6 +7,7 @@ const TAU = Math.PI * 2;
 // What each kind of dice does while it lies still (`rest`, how often per second and die) and when it lands (`burst`).
 const HABITS = {
   bone: { burst: { smoke: 3, colour: '#b9a684' } },
+  flesh: { colour: '#5a1210', burst: { blood: 5 } },
   blood: { bleeds: true, rest: { smoke: 0.25 }, colour: '#7d1410', burst: { blood: 9 } },
   deadly: { rest: { smoke: 0.9, glint: 0.1 }, colour: '#93a5a1', burst: { spark: 5, smoke: 3 } },
   iron: { rest: { glint: 0.1 }, burst: { spark: 6 } },

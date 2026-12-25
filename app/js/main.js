@@ -706,7 +706,7 @@ function showSkins() {
   $('skins').replaceChildren(...DICE.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
     dress(sample, id);
-    sample.innerHTML = face(5, { ...currentLook(), ink: wornBy(sample) });
+    sample.innerHTML = face(5, { ...currentLook(), ...wornBy(sample) });
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === skin);
     choice.disabled = rolling;
@@ -729,7 +729,7 @@ function showSymbols() {
   const list = (all, part, value) => all.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
     dress(sample, look.skin);
-    sample.innerHTML = face(value, { ...look, [part]: id, ink: wornBy(sample) });
+    sample.innerHTML = face(value, { ...look, [part]: id, ...wornBy(sample) });
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === look[part]);
     choice.disabled = rolling;

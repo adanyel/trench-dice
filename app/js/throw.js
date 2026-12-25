@@ -20,7 +20,7 @@ const size = (count) => (count <= 3 ? 'large' : count <= 5 ? 'medium' : count <=
 
 export function drawDice(box, values, solid) {
   box.dataset.size = size(values.length);
-  const look = { ...currentLook(), ink: wornBy(box) };
+  const look = { ...currentLook(), ...wornBy(box) };
   box.innerHTML = values.map((v) => `<div class="die">${solid ? cube(v, look) : face(v, look)}${STRIKE}</div>`).join('');
 }
 
@@ -60,6 +60,7 @@ export async function throwOnto(box, values, { solid, whirled, onImpact }) {
   }
 
   drawDice(box, values, true);
+  const meat = box.dataset.skin === 'flesh';
   const drop = whirled ? LIFT : place(box).bottom + 40;
   const spin = () => (Math.random() < 0.5 ? -1 : 1) * 360 * (1 + Math.floor(Math.random() * 2));
   [...box.children].forEach((die, i) => {
@@ -69,7 +70,15 @@ export async function throwOnto(box, values, { solid, whirled, onImpact }) {
     const options = { duration: FALL_MS, delay: i * STAGGER_MS, fill: 'backwards' };
     const at = (dx, dy, z) => `translate(${dx}px, ${dy}px) rotate(${z}deg)`;
     die.style.transform = at(0, 0, tilt);
-    die.animate([
+    if (meat) { // a dead weight: it slaps down, gives once and stays
+      die.style.transformOrigin = '50% 100%';
+      die.animate([
+        { transform: at(side, -drop, 0), easing: 'cubic-bezier(.6, 0, 1, .7)' },
+        { offset: 0.42, transform: at(side * 0.12, 0, tilt), easing: 'ease-out' },
+        { offset: 0.5, transform: `${at(side * 0.06, 0, tilt)} scale(1.09, .87)`, easing: 'cubic-bezier(.2, .6, .2, 1)' },
+        { transform: at(0, 0, tilt) },
+      ], options);
+    } else die.animate([
       { transform: at(side, -drop, 0), easing: 'cubic-bezier(.45, 0, 1, .8)' },
       { offset: 0.42, transform: at(side * 0.3, 0, -tilt * 3), easing: 'cubic-bezier(0, .5, .5, 1)' },
       { offset: 0.62, transform: at(side * 0.12, -34, tilt * 2), easing: 'cubic-bezier(.5, 0, 1, .6)' },
@@ -79,8 +88,8 @@ export async function throwOnto(box, values, { solid, whirled, onImpact }) {
     ], options);
     die.firstChild.animate([
       { transform: `rotateX(${x + sx}deg) rotateY(${y + sy}deg)`, easing: 'linear' },
-      { offset: 0.42, transform: `rotateX(${x + sx * 0.4}deg) rotateY(${y + sy * 0.4}deg)`, easing: 'ease-out' },
-      { offset: 0.86, transform: `rotateX(${x}deg) rotateY(${y}deg)` },
+      { offset: 0.42, transform: `rotateX(${x + sx * (meat ? 0.02 : 0.4)}deg) rotateY(${y + sy * (meat ? 0.02 : 0.4)}deg)`, easing: 'ease-out' },
+      { offset: meat ? 0.5 : 0.86, transform: `rotateX(${x}deg) rotateY(${y}deg)` },
       { transform: `rotateX(${x}deg) rotateY(${y}deg)` },
     ], options);
   });

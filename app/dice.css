@@ -1,41 +1,36 @@
-/* The surfaces of the dice. Pictures come from assets/pieces.py. */
+/* The dice. Demon and Plain are drawn here and in style.css; the others are photographs of models, from assets/dice. */
 
-[data-skin] .face {
-  background-size: 190%;
-  background-position: 0 0;
-  box-shadow:
-    inset 0 0 calc(var(--die) * 0.16) rgb(0 0 0 / 0.6),
-    inset 0 calc(var(--die) * 0.03) calc(var(--die) * 0.04) rgb(255 255 255 / 0.28),
-    inset 0 0 0 1px rgb(0 0 0 / 0.5);
-}
-/* Each face shows another part of the picture, so no two look alike. */
-[data-skin] .f2, [data-skin] .die:nth-child(3n + 2) .front { background-position: 100% 0; }
-[data-skin] .f3, [data-skin] .die:nth-child(3n) .front { background-position: 50% 50%; }
-[data-skin] .f4 { background-position: 0 100%; }
-[data-skin] .f5 { background-position: 100% 100%; }
-[data-skin] .f6 { background-position: 50% 0; }
-[data-skin] .face circle { stroke: var(--groove, rgb(0 0 0 / 0.5)); stroke-width: 3.5; }
+.modelled .face { background: none; box-shadow: none; }
+.modelled .face::before { content: ""; position: absolute; inset: 3%; border-radius: 15%; background: #0a0605; } /* behind the chipped edges */
+/* The picture goes a little beyond the face, for its uneven edges. */
+.model { position: absolute; inset: -2.5%; background: var(--model) calc(var(--column) * 100% / 3) calc(var(--row) * 100% / 3) / 400% 400%; }
+.modelled .face svg { position: relative; }
+[data-skin="bone"] { --model: url(pieces/dice/bone.webp); }
+[data-skin="flesh"] { --model: url(pieces/dice/flesh.webp); --embers: url(pieces/embers/flesh.webp); --pip: #f1e6cf; }
+[data-skin="iron"] { --model: url(pieces/dice/iron.webp); --embers: url(pieces/embers/plate.webp); --pip: #f1e6cf; }
+[data-skin="deadly"] { --model: url(pieces/dice/deadly.webp); --embers: url(pieces/embers/plate.webp); --pip: #eef0e6; }
+[data-skin="brass"] { --model: url(pieces/dice/brass.webp); --embers: url(pieces/embers/plate.webp); }
+[data-skin="obsidian"] { --model: url(pieces/dice/obsidian.webp); --pip: #f0e9dc; }
+[data-skin="marble"] { --model: url(pieces/dice/marble.webp); }
+[data-skin="plague"] { --model: url(pieces/dice/plague.webp); }
+[data-skin="lapis"] { --model: url(pieces/dice/lapis.webp); --embers: url(pieces/embers/plate.webp); --pip: #efc566; }
+[data-skin="ember"] { --model: url(pieces/dice/ember.webp); --pip: #fff0d2; }
 
-[data-skin="iron"] { --pip: #f1e6cf; }
-[data-skin="iron"] .face { background-image: url(pieces/iron.webp); }
-/* Only for the injury roll of a DEADLY weapon: black iron with a cold edge. */
-[data-skin="deadly"] { --pip: #eef0e6; --groove: rgb(0 0 0 / 0.9); --gloss: 0.3; }
-[data-skin="deadly"] .face {
-  background-image: linear-gradient(rgb(6 9 10 / 0.62), rgb(6 9 10 / 0.62)), url(pieces/iron.webp);
-  box-shadow: inset 0 0 0 1.5px rgb(214 226 220 / 0.55), inset 0 0 18px rgb(190 210 205 / 0.28);
-}
-[data-skin="brass"] { --pip: #150c05; --groove: rgb(255 214 140 / 0.35); }
-[data-skin="brass"] .face { background-image: url(pieces/brass.webp); }
-[data-skin="obsidian"] { --pip: #f0e9dc; --groove: rgb(0 0 0 / 0.85); }
-[data-skin="obsidian"] .face { background-image: url(pieces/obsidian.webp); }
-[data-skin="marble"] { --pip: #7d1210; --groove: rgb(60 20 10 / 0.35); }
-[data-skin="marble"] .face { background-image: url(pieces/marble.webp); }
-[data-skin="plague"] { --pip: #14100a; --groove: rgb(214 220 130 / 0.35); }
-[data-skin="plague"] .face { background-image: url(pieces/plague.webp); }
-[data-skin="lapis"] { --pip: #efc566; }
-[data-skin="lapis"] .face { background-image: url(pieces/lapis.webp); }
-[data-skin="ember"] { --pip: #fff0d2; --groove: rgb(0 0 0 / 0.9); }
-[data-skin="ember"] .face { background-image: url(pieces/ember.webp); }
+/* Light that leaks out of the picture on a six: embers for hell, candles for heaven. Two that take turns, so it never repeats. */
+.embers, .embers i { position: absolute; inset: 0; }
+.embers { inset: -2.5%; }
+.embers i { background: var(--embers, url(pieces/embers/wide.webp)) calc(var(--six) * 100% / 8) 0 / 900% 300%; opacity: 0.8; }
+.embers i:nth-child(2) { background-position-y: 50%; }
+.embers i:nth-child(3) { background-position-y: 100%; z-index: 1; }
+.tray .embers i { animation: smoulder 5.3s ease-in-out infinite; }
+.tray .embers i:nth-child(2) { animation: flare 7.1s ease-in-out infinite; }
+.tray .embers i:nth-child(3) { animation: flare 4.3s ease-in-out infinite; }
+@keyframes smoulder { 0%, 100% { opacity: 0.5; } 9% { opacity: 0.9; } 14% { opacity: 0.7; } 31% { opacity: 1; } 47% { opacity: 0.5; } 52% { opacity: 0.65; } 70% { opacity: 0.3; } 86% { opacity: 0.75; } }
+@keyframes flare { 0%, 100% { opacity: 0.85; } 13% { opacity: 0.55; } 29% { opacity: 0.35; } 44% { opacity: 0.7; } 49% { opacity: 0.5; } 63% { opacity: 0.98; } 78% { opacity: 0.6; } 90% { opacity: 0.85; } }
+.die.out .embers, .rolling .embers, .idle .dice .embers { display: none; }
+.still .tray .embers i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tray .embers i { animation: none; } }
+
 [data-skin="plain"] { --pip: var(--dice-ink); --groove: transparent; }
 [data-skin="plain"] .face {
   background: var(--dice-colour);
@@ -52,19 +47,16 @@
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.78) 35%, transparent);
 }
 [data-theme="plain"] .dice::before { display: none; }
-[data-theme] .tray [data-skin] .die:not(.out) {
+[data-theme] .tray [data-skin="plain"] .die:not(.out) {
   filter: brightness(1.32) saturate(1.2) drop-shadow(0 0 1px rgb(255 240 215 / 0.95)) drop-shadow(0 0 5px rgb(255 240 215 / 0.3)) drop-shadow(0 6px 6px rgb(0 0 0 / 0.8));
 }
-[data-theme] .tray [data-skin="deadly"] .die:not(.out) { filter: drop-shadow(0 0 13px rgb(180 205 200 / 0.45)); }
-[data-theme="plain"] .tray [data-skin] .die:not(.out) { filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.4)); }
+/* No filter on the photographs: with embers glowing on them the phone would work it out again for every frame. */
+[data-theme] .tray .modelled .die:not(.out) { filter: none; }
+[data-theme="plain"] .tray [data-skin="plain"] .die:not(.out) { filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.4)); }
 
 /* Reflections. Every face has a fixed one, which flashes while the cube turns; at rest a band of light crosses the die. */
 .dice, .sample { --gloss: 0.1; }
-[data-skin="iron"], [data-skin="brass"] { --gloss: 0.42; }
-[data-skin="obsidian"], [data-skin="lapis"] { --gloss: 0.34; }
 .bloody { --gloss: 0.16; }
-[data-skin="marble"] { --gloss: 0.3; }
-[data-skin="ember"], [data-skin="plague"] { --gloss: 0.08; }
 .tray .face::after {
   content: "";
   position: absolute;
@@ -85,22 +77,21 @@
 .tray .die:nth-child(2n)::before { animation-delay: 0.35s; }
 .tray .die:nth-child(3n)::before { animation-delay: 0.7s; }
 .tray .die.out::before, .rolling .die::before { display: none; }
+.tray .modelled .face::after { display: none; } /* they have their own light */
+/* In place of the reflection, the shadow each one stands on. */
+.tray .modelled .die::before { z-index: -1; inset: 8% -7% -13%; border-radius: 30%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.95) 60%, transparent); animation: none; }
+.tray .modelled[data-skin="flesh"] .die::before { inset: 60% -16% -15%; background: radial-gradient(closest-side at 44% 48%, #2a0302 50%, transparent 82%), radial-gradient(34% 26% at 74% 66%, #240202 60%, transparent), radial-gradient(28% 17% at 20% 72%, #240202 55%, transparent); }
+.idle .dice .model { --column: 3 !important; --row: 3 !important; } /* blank until thrown */
+[data-theme="glass"] .dice.modelled .face { border: 0; background: none; box-shadow: none; }
 /* `Effects` off: see also setLively in themes.js */
 .still .scene *, .still .roll::after, .still .total, .still .total::before, .still .petal { animation: none !important; }
 .still .tray .die::before, .still .tray .face::after { display: none; }
 [data-theme="glass"] .tray .die::before { border-radius: 0; }
 @keyframes sheen { 0%, 55% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
-/* Embers glow and fade, as if someone blew on them. A light over the die, not a filter on its faces: that can make them vanish. */
-.tray [data-skin="ember"] .die::before {
-  background: radial-gradient(circle at 50% 60%, rgb(255 120 20 / 0.55), rgb(255 70 0 / 0.12) 75%);
-  mix-blend-mode: screen;
-  animation: breathe 2.6s ease-in-out infinite alternate;
-}
-@keyframes breathe { from { opacity: 0; } to { opacity: 0.8; } }
-
 /* Discarded dice shrink as well: on dark surfaces a darker shade alone would not be enough. */
 .die.out { scale: 0.86; }
 [data-theme] .tray [data-skin] .die.out { filter: brightness(0.5) saturate(0.25) opacity(0.82); }
+[data-theme] .tray .modelled .die.out { filter: brightness(0.62) saturate(0.3); }
 
 /* Picking them */
 

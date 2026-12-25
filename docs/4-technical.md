@@ -43,12 +43,12 @@ app/                      everything that gets published
   pieces/carved/          symbols of the dice, each in three inks
   previews/               theme previews
   fonts/                  typefaces and licences
-  icons/                  rendered by assets/icon.py
+  icons/                  rendered by assets/dice
   manifest.webmanifest
   sw.js                   offline use
-assets/icon.py            3D model of the icon, for Blender (then resized to 180, 192 and 512)
+assets/dice/              3D models of dice, pictures of the six, their embers and the icon
 assets/trench.py          3D model of the trench, for Blender
-assets/pieces.py          models of buttons and dice, for Blender
+assets/pieces.py          models of the buttons, for Blender
 assets/carve.js           models of the symbols (WebGL)
 assets/carve.mjs          renders them with Chrome into app/pieces/carved
 assets/pack-pieces.sh     prepares those images for the app
@@ -119,7 +119,7 @@ mkdir -p /tmp/trench && /Applications/Blender.app/Contents/MacOS/Blender -b --fa
 zsh assets/pack.sh /tmp/trench app/photo
 ```
 
-### Rendering buttons and dice again
+### Rendering the buttons again
 
 ```bash
 mkdir -p /tmp/pieces && /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P assets/pieces.py -- /tmp/pieces
@@ -129,7 +129,15 @@ mkdir -p /tmp/pieces && /Applications/Blender.app/Contents/MacOS/Blender -b --fa
 zsh assets/pack-pieces.sh /tmp/pieces app/pieces
 ```
 
-A new kind of dice needs a function in `pieces.py`, two lines in `dice.css`, an entry in `looks.js` and its file in the list in `sw.js`.
+### Rendering dice and icon again
+
+It takes Python with `bpy`, `numpy`, `scipy` and `pillow`, and about ten minutes on four cores.
+
+```bash
+PYTHON=python3 bash assets/dice/make.sh /tmp/dice
+```
+
+A new kind of dice needs its material in `faces.py`, its name in `make.sh` and `pack.py`, a line in `dice.css`, an entry in `looks.js`, its ink in `symbols.js` and its file in the list in `sw.js`.
 
 ## Offline
 

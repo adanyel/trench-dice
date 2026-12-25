@@ -19,7 +19,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
 | Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Sound`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
-| Look | Six illustrated themes and one in solid colours chosen by the player; ten kinds of dice, usable with any theme |
+| Look | Six illustrated themes and one in solid colours chosen by the player; eleven kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
 | Distribution | Web app on GitHub Pages, public repository with the code only |
@@ -97,7 +97,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Symbols on the dice
 
-Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams, broken bones, crosses, bullet holes or coffins, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram or sigil. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
+Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams, broken bones, crosses, bullet holes or coffins, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys or the Holy Grail. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 ## Lettering
 

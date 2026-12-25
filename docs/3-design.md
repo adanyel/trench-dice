@@ -49,7 +49,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Dice
 
-Bone, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain, whose colour is up to the player. They work in every theme.
+Bone, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain, whose colour is up to the player. They work in every theme.
 
 - The scene takes on the light of the chosen dice, and so does the enamel of `Roll`: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. Bone leaves the original colours; Plain Colours never changes its background.
 - The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
@@ -57,7 +57,11 @@ Bone, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain,
 - A Bloodbath always uses the Demon dice, whichever are chosen.
 - Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
 
-- Symbols look carved by hand and worn, never like icons: skull, goat and bone are modelled in 3D and turned into ink, with cracks and light from one side; the others are cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon and Lapis. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`).
+- All but Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
+- Flesh is meat going off, matt and heavy. It falls flat, gives once and stays, with a dark stain under it: no bounce and no wobble, which made it look like jelly.
+- The picture on a six glows more than anything else on the dice, but its cut stays black: without the black it looked flat. The light is uneven, two layers that take turns at different speeds, never a neon outline.
+- The skull follows plate 190 of Gray's Anatomy (public domain): the ones drawn from memory looked fake.
+- Symbols look carved by hand and worn, never like icons: the small skulls and bones are modelled in 3D and turned into ink, with cracks and light from one side; the others are cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon and Lapis. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`, `assets/dice`).
 
 ## Buttons
 

@@ -33,3 +33,25 @@ test('symbols are light on dark dice and dark on light ones', () => {
   assert.deepEqual(['bone', 'brass', 'marble', 'plague'].map((s) => inkOn(s)), Array(4).fill('dark'));
   assert.deepEqual([inkOn('iron'), inkOn('deadly'), inkOn('blood'), inkOn('plain', true), inkOn('plain', false)], ['pale', 'pale', 'gold', 'dark', 'pale']);
 });
+
+test('photographed dice have every face in their picture', () => {
+  const cell = (art) => { const [, c, r] = art.match(/--column:(\d);--row:(\d)/); return 4 * r + +c; };
+  for (let value = 1; value <= 6; value++) assert.equal(cell(faceArt(value, { modelled: true })), value - 1);
+  SIXES.slice(1).forEach(({ id }, i) => {
+    const art = faceArt(6, { six: id, modelled: true });
+    assert.equal(cell(art), 6 + i);
+    assert.match(art, new RegExp(`--six:${i}"`));
+  });
+  const skulls = faceArt(4, { pips: 'skulls', ink: 'dark', modelled: true });
+  assert.equal(cell(skulls), 15);
+  assert.equal(used(skulls).length, 4);
+  for (const { id } of DICE) if (id !== 'blood' && id !== 'plain') exists(`pieces/dice/${id}.webp`);
+});
+
+test('only a six with a picture of its own glows', () => {
+  for (const modelled of [true, false]) {
+    assert.ok(faceArt(6, { six: 'goat', modelled }).includes('embers'));
+    assert.ok(!faceArt(6, { modelled }).includes('embers'));
+    assert.ok(!faceArt(5, { six: 'goat', modelled }).includes('embers'));
+  }
+});

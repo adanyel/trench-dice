@@ -120,56 +120,6 @@ def forged(kind):
     return m.material
 
 
-def iron(m):
-    scratch = m.noise(5, 9, 0.75, 0.3, (1, 9, 1))
-    blotch = m.noise(1.6, 8, 0.65)
-    m.set(Base_Color=m.mix(m.ramp(blotch, (0.56, 0.0), (0.72, 1.0)), m.ramp(scratch, (0.3, (0.05, 0.055, 0.06)), (0.7, (0.24, 0.25, 0.26))), (0.16, 0.055, 0.022)),
-          Metallic=0.8, Roughness=m.ramp(scratch, (0.3, 0.35), (0.7, 0.6)))
-    m.bump(scratch, 0.35)
-
-
-def brass(m):
-    blotch, fine = m.noise(1.7, 9, 0.68, 0.6), m.noise(11, 8, 0.7)
-    metal = m.ramp(fine, (0.3, (0.24, 0.12, 0.03)), (0.7, (0.68, 0.42, 0.13)))
-    m.set(Base_Color=m.mix(m.ramp(blotch, (0.53, 0.0), (0.66, 1.0)), metal, m.ramp(fine, (0.35, (0.03, 0.12, 0.095)), (0.65, (0.14, 0.36, 0.28)))),
-          Metallic=m.ramp(blotch, (0.53, 0.85), (0.66, 0.05)), Roughness=m.ramp(blotch, (0.45, 0.34), (0.66, 0.85)))
-    m.bump(m.mix(0.5, blotch, fine), 0.6)
-
-
-def obsidian(m):
-    veins = m.ramp(m.noise(1.5, 9, 0.62, 2.4), (0.47, 0.0), (0.5, 1.0), (0.53, 0.0))
-    haze = m.noise(1.3, 6, 0.6, 1)
-    m.set(Base_Color=m.mix(m.times(veins, 0.75), m.ramp(haze, (0.35, (0.006, 0.006, 0.009)), (0.7, (0.05, 0.05, 0.065))), (0.42, 0.42, 0.47)), Roughness=0.16)
-
-
-def marble(m):
-    veins = m.ramp(m.noise(1.2, 12, 0.6, 1.9), (0.42, 0.0), (0.5, 1.0), (0.55, 0.0))
-    cloud = m.noise(2, 7, 0.6)
-    m.set(Base_Color=m.mix(m.times(veins, 0.8), m.ramp(cloud, (0.3, (0.42, 0.39, 0.35)), (0.65, (0.78, 0.75, 0.69))), (0.09, 0.075, 0.07)), Roughness=0.3)
-
-
-def plague(m):
-    spots, fine = m.noise(3.1, 6, 0.55, 0.8), m.noise(16, 9, 0.7)
-    skin = m.ramp(fine, (0.3, (0.12, 0.16, 0.035)), (0.7, (0.4, 0.44, 0.14)))
-    m.set(Base_Color=m.mix(m.ramp(spots, (0.54, 0.0), (0.63, 1.0)), skin, (0.055, 0.03, 0.03)), Roughness=m.ramp(spots, (0.5, 0.5), (0.63, 0.15)))
-    m.bump(m.mix(0.75, fine, spots), 0.8, 0.06)
-
-
-def lapis(m):
-    cloud = m.noise(2.1, 10, 0.68, 1.2)
-    gold = m.times(m.ramp(m.noise(7, 9, 0.75, 1), (0.63, 0.0), (0.66, 1.0)), 1.0)
-    m.set(Base_Color=m.mix(gold, m.ramp(cloud, (0.3, (0.006, 0.014, 0.09)), (0.56, (0.022, 0.07, 0.36)), (0.78, (0.22, 0.3, 0.52))), (0.8, 0.5, 0.14)),
-          Metallic=m.times(gold, 0.9), Roughness=0.27)
-
-
-def ember(m):
-    crust, fine = m.noise(2.4, 9, 0.7), m.noise(14, 8, 0.7)
-    cracks = m.cracks(2.2, 0.05)
-    m.set(Base_Color=m.ramp(fine, (0.3, (0.008, 0.007, 0.007)), (0.7, (0.075, 0.065, 0.06))), Roughness=0.85,
-          Emission_Color=m.ramp(cracks, (0.1, (1, 0.06, 0.005)), (0.9, (1, 0.45, 0.08))), Emission_Strength=m.times(m.times(cracks, m.ramp(crust, (0.36, 0.0), (0.56, 1.0))), 2.4))
-    m.bump(m.mix(0.4, fine, crust), 0.9, 0.06)
-
-
 # ---------- shapes
 
 def soft(a, b, v):
@@ -208,15 +158,6 @@ def plate(w, h, radius, material, domed):
         mesh.attributes.new(name, 'FLOAT', 'POINT').data.foreach_set('value', np.clip(values, 0, 1).ravel().astype(np.float32))
     mesh.materials.append(material)
     ob = bpy.data.objects.new('plate', mesh)
-    scene.collection.objects.link(ob)
-    return ob
-
-
-def slab(material):
-    mesh = bpy.data.meshes.new('slab')
-    mesh.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
-    mesh.materials.append(material)
-    ob = bpy.data.objects.new('slab', mesh)
     scene.collection.objects.link(ob)
     return ob
 
@@ -274,10 +215,4 @@ ROLL = 3.5
 shoot('knob', lambda: plate(1, 1, 0.48, forged('knob'), 0.035), 1, 1, 210)
 shoot('roll', lambda: plate(ROLL, 1, 0.3, forged('roll'), 0.02), ROLL, 1, 735)
 shoot('blood', lambda: plate(ROLL, 1, 0.3, forged('blood'), 0.02), ROLL, 1, 735)
-for surface in (iron, brass, obsidian, marble, plague, lapis, ember):
-    def build(surface=surface):
-        nodes = Nodes(surface.__name__)
-        surface(nodes)
-        return slab(nodes.material)
-    shoot(surface.__name__, build, 2, 2, 320)
 print('DONE')

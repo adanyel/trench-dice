@@ -1,0 +1,11 @@
+# Renders dice, symbols of the six, their embers and the icon into the app. usage: make.sh WORK_DIR
+# PYTHON must have bpy, numpy, scipy and pillow. About ten minutes on four cores.
+set -e
+here=$(cd "$(dirname "$0")" && pwd); work=$1; py=${PYTHON:-python3}; mkdir -p "$work"
+"$py" "$here/skull.py" "$work" & "$py" "$here/goat.py" "$work" & wait
+for skin in flesh bone iron brass obsidian marble plague lapis ember; do
+  "$py" "$here/faces.py" -- "$work/f-$skin.png" $skin 220 14
+  "$py" "$here/faces.py" -- "$work/b-$skin.png" $skin 220 14 blank
+done
+for skin in marble ember; do "$py" "$here/faces.py" -- "$work/ic-$skin-skull.png" $skin 512 20 skull full; done
+"$py" "$here/pack.py" "$work" "$here/../../app"
