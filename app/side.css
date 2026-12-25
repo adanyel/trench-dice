@@ -68,7 +68,8 @@
   [data-theme="advanced"] .verdict { font-size: 1.4375rem; }
   [data-theme="advanced"] .idle .made { font-size: 1.1875rem; }
   .extras { gap: 2px 10px; }
-  .extras .switch { width: 120px !important; font-size: 1rem; }
+  .bar:has(.harm:not([hidden])) ~ .result { margin-top: 0 !important; }
+  .bar .harm { grid-area: 1 / 2; margin-left: 10px; } /* no height to spare: beside the two kinds of roll */
   .dose { grid-template-columns: 38px 1fr 38px; }
   .dose button:not(.zero) { background-size: 38px; background-repeat: no-repeat; }
   .dose span { font-size: 0.9375rem; }

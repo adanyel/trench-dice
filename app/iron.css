@@ -9,7 +9,7 @@
 :root:not([data-theme="plain"]) .bar .tabs button { position: relative; min-height: 38px; padding: 0 13px; border-radius: 6px; }
 :root:not([data-theme="plain"]) .bar .tabs button::after { content: ""; position: absolute; inset: -5px 0; } /* the finger gets the whole height */
 :root:not([data-theme="plain"]) .bar .tabs button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#7a1d14, #430e09); box-shadow: inset 0 1px 0 rgb(255 190 150 / 0.2); }
-:root:not([data-theme="plain"]) .bar .tabs #deadly[aria-pressed="true"] { color: #fff; background: linear-gradient(#6f7f7d, #333d3d); box-shadow: inset 0 1px 0 rgb(230 245 240 / 0.3); text-shadow: 0 1px 3px #000; }
+:root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"] { color: #fff; background: linear-gradient(#6f7f7d, #333d3d); box-shadow: inset 0 1px 0 rgb(230 245 240 / 0.3); text-shadow: 0 1px 3px #000; }
 
 /* Buttons */
 :root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .odds header .plain, .log header .plain, .save, .delete, .confirm button, #menu .item, .letters button) { position: relative; isolation: isolate; }

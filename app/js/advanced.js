@@ -67,7 +67,7 @@ export function createAdvanced(onChange) {
     const { injury, armour, bloodbath, deadly } = sets[kind];
     $('kind-hit').setAttribute('aria-pressed', kind === 'hit');
     $('kind-injury').setAttribute('aria-pressed', kind === 'injury');
-    $('extras').hidden = kind === 'hit';
+    $('extras').hidden = $('harm').hidden = kind === 'hit';
     $('wound').textContent = flat(injury);
     $('wound-zero').hidden = !injury;
     $('wound-less').disabled = injury <= INJURY.min;
@@ -76,8 +76,8 @@ export function createAdvanced(onChange) {
     $('plate-zero').hidden = !armour;
     $('plate-less').disabled = armour <= 0;
     $('plate-more').disabled = armour >= MOST_ARMOUR;
-    $('frenzy').setAttribute('aria-checked', bloodbath);
-    $('lethal').setAttribute('aria-checked', deadly);
+    $('frenzy').setAttribute('aria-pressed', bloodbath);
+    $('lethal').setAttribute('aria-pressed', deadly);
     drawChart();
   }
 

@@ -106,9 +106,13 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances .lit dd { margin-top: -3px; padding-top: 3px; font-size: 1.5rem; line-height: 1.25rem; color: #fff6e2; }
 
 [data-theme="advanced"] .ground { padding-top: 6px; }
-.wire { display: block; width: calc(100% + 2 * var(--side)); height: 22px; margin: -6px calc(-1 * var(--side)) 4px; }
 [data-theme="advanced"] .next { display: none; }
 [data-theme="advanced"] .roll { margin-top: 10px; }
+/* Bloodbath and Deadly, on a line of their own under the two kinds of roll */
+[data-theme="advanced"] .bar { display: grid; grid-template-columns: auto 1fr auto auto; row-gap: 4px; }
+.bar .harm { grid-area: 2 / 1 / 3 / 5; justify-self: start; }
+[data-theme="advanced"] .bar .take { grid-area: 1 / 3; }
+[data-theme="advanced"] .bar #open-menu { grid-area: 1 / 4; }
 .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
 /* The same round knobs as the dice counter, smaller. */
 .dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
@@ -117,11 +121,6 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dose button:disabled { opacity: 0.4; }
 .dose button:active { filter: brightness(0.65); }
 .dose output { font-size: 1.375rem; font-weight: 600; line-height: 1; }
-.extras .switch { z-index: 0; min-height: 44px; padding: 0; font-size: 1.125rem; font-weight: 600; text-align: center; color: #b9aa91; }
-.extras .switch::after { display: none; }
-.extras .switch::before { z-index: -1; width: auto; height: auto; margin: 0; }
-.extras .switch[aria-checked="true"] { color: #fff6e2; text-shadow: 0 1px 3px #000; }
-.extras .switch:active { transform: translateY(1px); }
 [data-theme="advanced"] .stepper { grid-template-columns: 54px minmax(6.5rem, 150px) 54px; }
 [data-theme="advanced"] .stepper button { height: 54px; font-size: 1.75rem; }
 
@@ -147,8 +146,10 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 /* On shorter screens the dice keep the size they have in the other view: there is no room for more. */
 @media (min-height: 601px) {
   /* What the bar and the percentages leave free: a bit less than two thirds for the dice, the rest for the total. */
-  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 176px); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
+  .dice-first[data-theme="advanced"] .result { --bar: 0px; --room: calc(100cqh - var(--above) - 176px - var(--bar)); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
+  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { --bar: 52px; }
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(var(--wide-die), var(--tall-die)); gap: var(--between); max-width: calc(var(--across) * (var(--die) + var(--between))); }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
   .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(41cqw, 170px); --between: 20px; --across: 2; }
   .dice-first[data-theme="advanced"] #dice[data-size="large"]:has(.die:nth-child(3)) { --wide-die: min(27cqw, 124px); --between: 16px; --across: 3; }
   .dice-first[data-theme="advanced"] #dice:not([data-size="large"]) { --tall-die: calc((var(--room) * 0.6 - var(--between)) / 2); } /* two rows */
@@ -166,12 +167,13 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 @media (max-height: 700px) {
   [data-theme="advanced"] .ground { padding-top: 8px; }
   .extras { gap: 0 12px; margin-bottom: 2px; }
-  .wire { height: 16px; margin-block: -6px 0; }
+  .bar:has(.harm:not([hidden])) ~ .result { margin-top: 6px; }
+  .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: clamp(50px, 22cqh, 180px); }
+  .dice-first .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: 0px; }
   [data-theme="advanced"] .roll { margin-top: 4px; }
 }
 /* The smallest phones, and any phone on its side */
 @media (max-height: 600px) {
-  .wire { display: none; }
   .chances dt b { display: none; }
   .shares { height: 17px; padding: 3px 4px; }
   .shares::after { border-width: 6px; border-image-width: 6px; }
@@ -183,17 +185,9 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .result:not(.idle) ~ .shares { --chart: 44px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .wire { display: none; }
   .chances { padding-bottom: calc(var(--below) + 10px); }
 }
 
-/* The two switches of the injury roll, framed like the rest: see iron.css. */
-[data-theme="advanced"] .extras .switch { width: 122px; font-size: 1.0625rem; }
-[data-theme="advanced"] .extras #frenzy, [data-theme="advanced"] .extras #lethal { justify-self: center; }
-[data-theme="advanced"] .extras .switch[aria-checked]::before { inset-inline: 0; border: 12px solid transparent; border-radius: 0; border-image: url(pieces/plate.webp) 24 fill / 12px; background: none; box-shadow: none; }
-[data-theme="advanced"] .extras .switch[aria-checked]::before { inset: 4px 0; transition: none; }
-[data-theme="advanced"] .extras #frenzy[aria-checked="true"]::before { border-image-source: url(pieces/roll.webp); border-image-slice: 48 fill; filter: brightness(1.2) saturate(1.3); }
-[data-theme="advanced"] .extras #lethal[aria-checked="true"]::before { border-image-source: url(pieces/steel.webp); }
 @media (max-width: 359px), (orientation: landscape) and (max-height: 500px) {
   .dose .zero { --away: 12px; }
   .dose .zero svg { width: 10px; }

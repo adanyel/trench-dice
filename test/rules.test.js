@@ -14,11 +14,12 @@ test('armour and penalties together stop at -3, bonuses are applied first', () =
   assert.equal(netInjury(-1, 2), -3);
   assert.equal(netInjury(-1, 3), -3);
   assert.equal(netInjury(1, 3), -2);
-  assert.equal(netInjury(3, 0), 3);
+  assert.equal(netInjury(6, 0), 6);
+  assert.equal(netInjury(6, 3), 3);
 });
 
 test('a forecast covers every total and moves with the modifier', () => {
-  for (const base of [2, 3, 4]) for (let mod = -8; mod <= 8; mod++) for (let shift = -3; shift <= 3; shift++) {
+  for (const base of [2, 3, 4]) for (let mod = -8; mod <= 8; mod++) for (let shift = -3; shift <= 6; shift++) {
     const { chances } = forecast({ kind: 'injury', base, mod, shift });
     assert.ok(Math.abs(atLeast(chances, -Infinity) - 1) < 1e-9);
   }
@@ -26,6 +27,7 @@ test('a forecast covers every total and moves with the modifier', () => {
   assert.deepEqual(texts({ kind: 'hit', base: 2, mod: 0, shift: 0 }), ['58%', '2.8%']);
   assert.deepEqual(texts({ kind: 'injury', base: 2, mod: 0, shift: 1 }), ['42%', '31%', '28%']);
   assert.deepEqual(texts({ kind: 'injury', base: 2, mod: 0, shift: -3 }), ['2.8%', '14%', '67%', '17%']);
+  assert.deepEqual(texts({ kind: 'injury', base: 2, mod: 0, shift: 6 }), ['97%', '2.8%', '0%']);
 });
 
 test('three dice are a Bloodbath unless they come from a DEADLY weapon', () => {
@@ -40,7 +42,7 @@ test('three dice are a Bloodbath unless they come from a DEADLY weapon', () => {
 });
 
 test('the shares of the results always fill the whole strip', () => {
-  for (const kind of ['hit', 'injury']) for (let mod = -8; mod <= 8; mod++) for (let shift = kind === 'hit' ? 0 : -3; shift <= (kind === 'hit' ? 0 : 3); shift++) {
+  for (const kind of ['hit', 'injury']) for (let mod = -8; mod <= 8; mod++) for (let shift = kind === 'hit' ? 0 : -3; shift <= (kind === 'hit' ? 0 : 6); shift++) {
     const parts = shares(forecast({ kind, base: 2, mod, shift }));
     assert.ok(Math.abs(parts.reduce((sum, { p }) => sum + p, 0) - 1) < 1e-9);
   }

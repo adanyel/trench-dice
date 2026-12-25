@@ -56,6 +56,10 @@ Carved symbols, a light shake in the advanced mode, dice that appear as they are
 
 In the advanced mode, results in ash, gold or molten red together with the fire behind them, and in the `Dice` view the two halves of the screen in place of the `−` and `+` of the dice: built, tried in Chrome and in the iOS Simulator and published on 24 December 2026.
 
+## Version 11
+
+`Injury modifier` up to +6. In the advanced mode `Bloodbath` and `Deadly` move to the top, under `Injury`, and the barbed wire over the controls is gone: built and tried in Chrome on 25 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.

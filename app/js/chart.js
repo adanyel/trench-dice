@@ -35,7 +35,7 @@ function paint({ left, right, top, floor, deep }, { kind, chances, plain, ceilin
   for (let p = 0; p <= ceiling + 1e-9; p += gap) {
     grid += `<path d="M${f(left)} ${f(y(p))}H${f(right)}"/><text x="${f(left - 6)}" y="${f(y(p) + 4)}" text-anchor="end">${Math.round(p * 100)}%</text>`;
   }
-  const every = count > 16 || step < 17 ? 2 : 1;
+  const every = step < 8.5 ? 4 : count > 16 || step < 17 ? 2 : 1;
   const bars = chances.map(([t, p]) => {
     const tall = floor - y(p), r = Math.min(3, tall, bar / 2);
     const shape = `M${f(x(t) - bar / 2)} ${f(floor)}v${f(r - tall)}q0 ${f(-r)} ${f(r)} ${f(-r)}h${f(bar - 2 * r)}q${f(r)} 0 ${f(r)} ${f(r)}v${f(tall - r)}z`;

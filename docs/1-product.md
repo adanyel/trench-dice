@@ -52,7 +52,7 @@ The panel recalls the cost in Blood Markers, but the app does not count them. Th
 - Red from 7 up, grey below. With a modifier, a dotted curve shows the same dice without modifiers.
 - `Action` shows the roll for an attack or any risky action: success (7+) and critical success (12+).
 - `Injury` shows the injury roll: Out of Action (9+), Down (7-8), Minor Hit (2-6) and, when possible, No Effect (1 or less). It is the only view with a Bloodbath.
-- `Injury modifier`, only in `Injury`, goes from -3 to +3. On a normal roll it only moves the chart. With a Bloodbath it is the same modifier as in the Bloodbath panel, so it changes the roll too.
+- `Injury modifier`, only in `Injury`, goes from -3 to +6. On a normal roll it only moves the chart. With a Bloodbath it is the same modifier as in the Bloodbath panel, so it changes the roll too.
 - `Enemy armour`, only in `Injury`, goes from 0 to -3 and is added to `Injury modifier`, never below -3 in all (pages 10 and 22). It only counts in the chart and never changes a roll. With ARMOUR PIERCING set it one point lower, with IGNORE ARMOUR set it to 0.
 - Tapping a bar shows the probability of that exact total and of that total or more.
 - `Roll` closes the chart and rolls.
@@ -64,15 +64,15 @@ In the simple mode this is the only place where the app uses the thresholds of t
 The chart of the odds is the background, always visible, and follows every tap. Behind everything a dark fire burns low at the bottom of the screen; it can be put out in `Fire, dice and lettering`.
 
 - `Action` and `Injury` at the top left pick the roll. One roll at a time, and each keeps its own modifiers while the other is on screen.
-- `Injury` has `Injury modifier` (-3 to +3) and `Enemy armour` (0 to -3). Here they change the **total of the roll**, not only the chart, together never below -3.
-- `Bloodbath` and `Deadly` are separate switches, both off at the start: either one adds 3 dice together, both add 4 (pages 22 and 25). A Bloodbath turns the screen red. `Deadly` alone turns it cold and grey, with dice of black iron, and `Roll` becomes `Deadly`. With both on the Bloodbath wins.
+- `Injury` has `Injury modifier` (-3 to +6) and `Enemy armour` (0 to -3). Armour and shields go in the second, everything else in the first, such as the spells and relics that lower an injury roll without being armour: IGNORE ARMOUR takes away only the armour. Here they change the **total of the roll**, not only the chart, together never below -3.
+- `Bloodbath` and `Deadly` appear with `Injury`, on a line under it as in the simple mode, or beside it with the phone on its side. They are separate switches, both off at the start: either one adds 3 dice together, both add 4 (pages 22 and 25). A Bloodbath turns the screen red. `Deadly` alone turns it cold and grey, with dice of black iron, and `Roll` becomes `Deadly`. With both on the Bloodbath wins.
 - Among the percentages the likeliest result is larger and bright, the others dimmed. After the roll it is the result that came up.
 - Before the roll: blank dice, as many as will be thrown, and a line such as `5 dice, keep 4 highest`.
 - After the roll: the bar of the total lights up and the name of the result appears, such as `8 Down`. The chart stays on that roll until the next one is touched.
 - The result takes a colour before it is read: ash for a failure, gold for a success, gold melting into red for a critical success. The fire in the background follows until the next roll is touched.
 - In the `Chart` view, tapping a bar shows its odds, as in the simple mode.
 - `View` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
-- In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the barbed wire. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
+- In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the controls. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
 - After a roll only the modifiers of that kind of roll go back to 0, unless `Keep after roll` is on.
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
 - The theme does not apply, the chosen dice do: they tint the background and `Roll`.

@@ -47,6 +47,10 @@
         <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
+        <div class="tabs harm advanced-only" id="harm" role="group" aria-label="Injury roll" hidden>
+          <button id="frenzy" type="button" aria-pressed="false">Bloodbath</button>
+          <button id="lethal" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
+        </div>
       </header>
 
       <div class="panel left" id="options" role="group" aria-label="Injury options" hidden>
@@ -146,7 +150,6 @@
     </section>
 
     <section class="ground" id="ground" aria-label="Next roll">
-      <svg class="wire advanced-only" viewBox="0 0 430 22" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="3.4" transform="translate(0 1.4)" opacity=".8"><path d="M0 11Q5 9 10 11Q15 13 20 11Q25 9 30 11Q35 13 40 11Q45 9 50 11Q55 13 60 11Q65 9 70 11Q75 13 80 11Q85 9 90 11Q95 13 100 11Q105 9 110 11Q115 13 120 11Q125 9 130 11Q135 13 140 11Q145 9 150 11Q155 13 160 11Q165 9 170 11Q175 13 180 11Q185 9 190 11Q195 13 200 11Q205 9 210 11Q215 13 220 11Q225 9 230 11Q235 13 240 11Q245 9 250 11Q255 13 260 11Q265 9 270 11Q275 13 280 11Q285 9 290 11Q295 13 300 11Q305 9 310 11Q315 13 320 11Q325 9 330 11Q335 13 340 11Q345 9 350 11Q355 13 360 11Q365 9 370 11Q375 13 380 11Q385 9 390 11Q395 13 400 11Q405 9 410 11Q415 13 420 11Q425 9 430 11"/><path d="M16 3L27 18M28 4L17 18M19 8q3 6 6 6M19 14q3 -6 6 -6"/><path d="M68 3L79 18M80 5L69 18M71 8q3 6 6 6M71 14q3 -6 6 -6"/><path d="M120 4L131 18M132 4L121 18M123 8q3 6 6 6M123 14q3 -6 6 -6"/><path d="M172 3L183 18M184 3L173 18M175 8q3 6 6 6M175 14q3 -6 6 -6"/><path d="M224 3L235 18M236 3L225 18M227 8q3 6 6 6M227 14q3 -6 6 -6"/><path d="M276 4L287 18M288 5L277 18M279 8q3 6 6 6M279 14q3 -6 6 -6"/><path d="M328 4L339 18M340 3L329 18M331 8q3 6 6 6M331 14q3 -6 6 -6"/><path d="M380 3L391 18M392 5L381 18M383 8q3 6 6 6M383 14q3 -6 6 -6"/></g><g fill="none" stroke="#7d7064" stroke-width="1.5" stroke-linecap="round"><path d="M0 11Q5 9 10 11Q15 13 20 11Q25 9 30 11Q35 13 40 11Q45 9 50 11Q55 13 60 11Q65 9 70 11Q75 13 80 11Q85 9 90 11Q95 13 100 11Q105 9 110 11Q115 13 120 11Q125 9 130 11Q135 13 140 11Q145 9 150 11Q155 13 160 11Q165 9 170 11Q175 13 180 11Q185 9 190 11Q195 13 200 11Q205 9 210 11Q215 13 220 11Q225 9 230 11Q235 13 240 11Q245 9 250 11Q255 13 260 11Q265 9 270 11Q275 13 280 11Q285 9 290 11Q295 13 300 11Q305 9 310 11Q315 13 320 11Q325 9 330 11Q335 13 340 11Q345 9 350 11Q355 13 360 11Q365 9 370 11Q375 13 380 11Q385 9 390 11Q395 13 400 11Q405 9 410 11Q415 13 420 11Q425 9 430 11"/><path d="M0 11Q5 13 10 11Q15 9 20 11Q25 13 30 11Q35 9 40 11Q45 13 50 11Q55 9 60 11Q65 13 70 11Q75 9 80 11Q85 13 90 11Q95 9 100 11Q105 13 110 11Q115 9 120 11Q125 13 130 11Q135 9 140 11Q145 13 150 11Q155 9 160 11Q165 13 170 11Q175 9 180 11Q185 13 190 11Q195 9 200 11Q205 13 210 11Q215 9 220 11Q225 13 230 11Q235 9 240 11Q245 13 250 11Q255 9 260 11Q265 13 270 11Q275 9 280 11Q285 13 290 11Q295 9 300 11Q305 13 310 11Q315 9 320 11Q325 13 330 11Q335 9 340 11Q345 13 350 11Q355 9 360 11Q365 13 370 11Q375 9 380 11Q385 13 390 11Q395 9 400 11Q405 13 410 11Q415 9 420 11Q425 13 430 11" stroke="#4c423a"/><path d="M16 3L27 18M28 4L17 18M19 8q3 6 6 6M19 14q3 -6 6 -6"/><path d="M68 3L79 18M80 5L69 18M71 8q3 6 6 6M71 14q3 -6 6 -6"/><path d="M120 4L131 18M132 4L121 18M123 8q3 6 6 6M123 14q3 -6 6 -6"/><path d="M172 3L183 18M184 3L173 18M175 8q3 6 6 6M175 14q3 -6 6 -6"/><path d="M224 3L235 18M236 3L225 18M227 8q3 6 6 6M227 14q3 -6 6 -6"/><path d="M276 4L287 18M288 5L277 18M279 8q3 6 6 6M279 14q3 -6 6 -6"/><path d="M328 4L339 18M340 3L329 18M331 8q3 6 6 6M331 14q3 -6 6 -6"/><path d="M380 3L391 18M392 5L381 18M383 8q3 6 6 6M383 14q3 -6 6 -6"/></g></svg>
       <div class="extras advanced-only" id="extras" role="group" aria-label="Injury modifiers" hidden>
         <div class="dose" role="group" aria-label="Injury modifier">
           <span>Injury modifier</span>
@@ -160,8 +163,6 @@
           <div class="count"><output id="plate">0</output><button class="zero" id="plate-zero" type="button" aria-label="Enemy armour back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
           <button id="plate-more" type="button" aria-label="More armour">+</button>
         </div>
-        <button class="switch" id="frenzy" type="button" role="switch" aria-checked="false">Bloodbath</button>
-        <button class="switch" id="lethal" type="button" role="switch" aria-checked="false" aria-label="Deadly weapon">Deadly</button>
       </div>
       <div class="stepper">
         <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>

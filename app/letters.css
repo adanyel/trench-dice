@@ -33,7 +33,7 @@ body { font-family: var(--text); }
 [data-letters="dispatch"] :is(.luck, .luck b) { font-size: 0.9375rem; }
 
 [data-letters="dispatch"] .chances dd { padding-bottom: 3px; }
-[data-letters="dispatch"] :is(.tabs button, .extras .switch, .count output) { padding-top: 0.2em; }
+[data-letters="dispatch"] :is(.tabs button, .count output) { padding-top: 0.2em; }
 [data-letters="dispatch"] .roll span { top: 0.08em; }
 :is(.stepper, .dose, .adjust, .injury) button { font-family: Grenze, serif; } /* the signs keep the place they were set for */
 
