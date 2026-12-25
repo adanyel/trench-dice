@@ -76,6 +76,10 @@ A single `D6` from the bar and `Reset look`: built and tried in Chrome on 25 Dec
 
 New dice next to the flat one, which stays the first choice, Flesh among them, nine pictures for the six that glow, a new icon (a die half marble, half embers, with a skull), and a list of themes that stays open while choosing: built and tried in Chrome on 25 December 2026.
 
+## Version 16
+
+Dice with a sound of their own, a voice for Bloodbath and Out of Action, and `Music` on a switch apart: built and tried in Chrome on 25 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.

@@ -1,6 +1,8 @@
 // The sound of the trench: wind, a low drone, guns far away and a few plucked notes. Nothing is recorded:
 // it is all worked out on the phone, never twice the same, and no melody is taken from anywhere.
 
+import { createClatter } from './clatter.js';
+
 const LOUD = 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -126,52 +128,90 @@ export function compose(ctx, end) {
   };
 }
 
+const WORDS = ['bloodbath', 'out-of-action'];
+const LATE = 700; // ms after which a word is no longer worth saying
+
+// The music of the trench, and apart from it the dice with a voice that calls out. Each has its own switch.
 // The phone only lets a page be heard after a tap, so it starts with the first one.
 export function createSound() {
-  let ctx = null, trench = null, on = false;
-  const timers = {};
+  let ctx = null, trench = null, gate = null, clatter = null, table = null, music = false, dice = false;
+  const timers = {}, words = {};
   const every = (name, low, high) => {
     clearTimeout(timers[name]);
     timers[name] = setTimeout(() => {
-      if (ctx.state === 'running') trench[name](ctx.currentTime + 0.1);
+      if (music && ctx.state === 'running') trench[name](ctx.currentTime + 0.1);
       every(name, low, high);
     }, rnd(low, high) * 1000);
   };
 
-  function start() {
-    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // heard with the silent switch on too: whoever turns it on wants to hear it
-    ctx = new AudioContext();
-    trench = compose(ctx, ctx.destination);
+  function startMusic() {
+    gate = ctx.createGain();
+    trench = compose(ctx, gate);
     trench.out.gain.value = 0;
     every('notes', 5, 9);
     every('guns', 6, 20);
     every('bell', 35, 80);
   }
 
+  function startDice() {
+    table = ctx.createDynamicsCompressor();
+    table.connect(ctx.destination);
+    clatter = createClatter(ctx, table);
+    for (const word of WORDS) {
+      words[word] = fetch(`voice/${word}.mp3`).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).catch(() => null); // then it says nothing
+    }
+  }
+
   function wake() {
-    if (!on || document.hidden) return;
+    if (!(music || dice) || document.hidden) return;
     try {
-      if (!ctx) start();
+      if (!ctx) {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback'; // heard with the silent switch on too: whoever turns it on wants to hear it
+        ctx = new AudioContext();
+      }
+      if (music && !trench) startMusic();
+      if (dice && !clatter) startDice();
       if (ctx.state !== 'running') ctx.resume().catch(() => {}); // refused without a tap: the next one tries again
+      if (!trench) return;
+      if (music) gate.connect(ctx.destination);
+      else gate.disconnect(); // nothing is worked out for a music that is off
       trench.out.gain.cancelScheduledValues(ctx.currentTime);
       trench.out.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.5);
-    } catch { on = false; /* no sound on this device */ }
+    } catch { music = dice = false; /* no sound on this device */ }
   }
   const rest = () => { ctx?.suspend().catch(() => {}); };
+  const change = () => (music || dice ? wake() : rest());
+  const audible = () => dice && clatter && ctx.state === 'running';
 
   document.addEventListener('visibilitychange', () => (document.hidden ? rest() : wake()));
   for (const tap of ['touchend', 'click', 'keydown']) {
-    document.addEventListener(tap, () => { if (on && ctx?.state !== 'running') wake(); }, { passive: true, capture: true });
+    document.addEventListener(tap, () => { if ((music || dice) && ctx?.state !== 'running') wake(); }, { passive: true, capture: true });
   }
   return {
     // `tapped`: switched by hand just now, so it can start at once, with a few notes to show that it works.
-    allow(value, tapped) {
-      on = value;
-      if (!on) rest();
-      else if (tapped) {
-        wake();
-        trench?.notes(ctx.currentTime + 0.3);
-      }
+    allowMusic(value, tapped) {
+      music = value;
+      if (tapped) change();
+      if (tapped && music) trench?.notes(ctx.currentTime + 0.3);
+    },
+    // Here the dice themselves show it: `skin` is what they are made of.
+    allowDice(value, tapped, skin) {
+      dice = value;
+      if (tapped) change();
+      if (tapped && dice) clatter?.land(skin, 2);
+    },
+    land(skin, count) { if (audible()) clatter.land(skin, count); },
+    shake: (skin) => (audible() ? clatter.shake(skin) : () => {}),
+    async say(word) {
+      if (!dice || !ctx) return;
+      const asked = performance.now();
+      if (ctx.state !== 'running') await ctx.resume().catch(() => {});
+      const buffer = await words[word];
+      if (!buffer || !audible() || performance.now() - asked > LATE) return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(table);
+      source.start();
     },
   };
 }

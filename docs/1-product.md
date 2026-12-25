@@ -18,9 +18,9 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Who rolls | One person, or two who share the phone with `2 players`, a switch in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Sound`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Music`, `Dice and voice`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
-| Animation | Under a second with 2 dice, about one with 12; no sounds and no shaking the phone to roll |
+| Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
 | Distribution | Web app on GitHub Pages, public repository with the code only |
 
@@ -154,7 +154,9 @@ With a Bloodbath on, blood also drips from the button. Discarded dice give off n
 
 ## Sound
 
-Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `Sound` in the menu, off at first and remembered, switches it on, with a few notes at once to show that it works. When the app is opened again it starts with the first tap, because phones allow no sound before, and it stops when the app is left. On an iPhone it is heard with the silent switch on too, and it may stop music from other apps.
+Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `Music` in the menu, off at first and remembered, switches it on, with a few notes at once to show that it works. When the app is opened again it starts with the first tap, because phones allow no sound before, and it stops when the app is left. On an iPhone it is heard with the silent switch on too, and it may stop music from other apps.
+
+`Dice and voice`, a switch of its own, off at first too, gives every kind of dice the sound of what it is made of: bone for Default, Bones and Plain, metal for Gunmetal, Brass and `Deadly`, stone for Marble and Lapis, glass for Obsidian, cracking embers, and wet meat for Flesh, Plague and Demon. They knock together while `Roll` is held and hit the planks when they land; with many dice only five are heard. A deep voice calls `Bloodbath` when it is switched on and, in the advanced mode, `Out of Action` when that is the result.
 
 ## Log
 

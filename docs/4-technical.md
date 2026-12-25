@@ -35,7 +35,9 @@ app/                      everything that gets published
   js/odds.js              odds panel of the simple mode
   js/advanced.js          controls and background of the advanced mode
   js/awake.js             keeps the screen on
-  js/sound.js             wind, guns and notes, worked out on the phone
+  js/sound.js             wind, guns and notes, worked out on the phone, and the voice
+  js/clatter.js           knocks of the dice, one sound for each material
+  voice/                  the words called out, made by assets/voice.py
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)
   photo/                  rendered 3D trench
@@ -48,6 +50,7 @@ app/                      everything that gets published
   sw.js                   offline use
 assets/dice/              3D models of dice, pictures of the six, their embers and the icon
 assets/trench.py          3D model of the trench, for Blender
+assets/voice.py           the voice, spoken by Kokoro (Apache License 2.0) and made deeper
 assets/pieces.py          models of the buttons, for Blender
 assets/carve.js           models of the symbols (WebGL)
 assets/carve.mjs          renders them with Chrome into app/pieces/carved
@@ -87,7 +90,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
 - Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`.
 - Rolls have a `player` only when `2 players` is on; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
-- Mode, number of players, their sides, theme, dice with their colours, `Keep after roll`, `Effects` and `Sound` have entries of their own.
+- Mode, number of players, their sides, theme, dice with their colours, `Keep after roll`, `Effects`, `Music` and `Dice and voice` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.

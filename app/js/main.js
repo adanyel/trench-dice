@@ -17,7 +17,7 @@ import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { NORMAL, describe, flat, half, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -236,7 +236,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Holding Roll down keeps the dice whirling; they are thrown, and their values drawn, when it is let go.
 const HOLD_MS = 260; // a tap is shorter
-let pressing = 0, finger = null, stopWhirl = null, held = false;
+let pressing = 0, finger = null, stopWhirl = null, stopShake = null, held = false;
 
 function startWhirl() {
   if (rolling || single || calm.matches) return;
@@ -252,6 +252,7 @@ function startWhirl() {
   const next = advanced ? expert.plan() : plan();
   dress($('dice'), ownDice(next) ?? currentLook().skin);
   stopWhirl = whirl($('dice'), next.base + Math.abs(next.mod), solid());
+  stopShake = sound.shake(skinNow());
 }
 
 // `thrown` is false when something interrupts the press, such as a call: nothing is rolled then.
@@ -259,6 +260,7 @@ function letGo(thrown) {
   clearTimeout(pressing);
   if (!stopWhirl) return;
   stopWhirl();
+  stopShake();
   stopWhirl = null;
   rolling = false;
   if (thrown) return throwDice(true);
@@ -291,6 +293,7 @@ async function throwDice(whirled) {
   $('spoken').textContent = '';
   if (calm.matches) {
     draw(result.dice, own);
+    sound.land(skinNow(), result.dice.length);
   } else {
     rolling = true;
     $('screen').classList.add('rolling');
@@ -303,6 +306,7 @@ async function throwDice(whirled) {
         impact();
         effects.burst(skinNow(), found(), spread());
       },
+      onLand: () => sound.land(skinNow(), result.dice.length),
     });
     $('screen').classList.remove('rolling');
     rolling = false;
@@ -312,6 +316,7 @@ async function throwDice(whirled) {
   showNext();
 
   showResult(result);
+  if (advanced && outcome(result.kind, result.total).name === 'Out of Action') sound.say('out-of-action');
   showLuck(); // only now, or it would give the result away
   const { dice, kept, total } = result;
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
@@ -338,10 +343,13 @@ async function throwSingle() {
   sizeSingle();
   $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
   dress(box, currentLook().skin);
-  if (calm.matches) drawDice(box, result.dice, solid());
-  else {
+  const land = () => sound.land(currentLook().skin, 1);
+  if (calm.matches) {
+    drawDice(box, result.dice, solid());
+    land();
+  } else {
     single = true;
-    await throwOnto(box, result.dice, { solid: solid(), onImpact: impact });
+    await throwOnto(box, result.dice, { solid: solid(), onImpact: impact, onLand: land });
     if (mine !== casting) return;
     single = false;
   }
@@ -582,7 +590,11 @@ function toggle(bath, weapon) {
   openPanel(on ? 'bloodbath' : null);
   redraw();
 }
-$('bloodbath').onclick = () => toggle(!bloody, deadly);
+$('bloodbath').onclick = () => {
+  if (!bloody && !rolling) sound.say('bloodbath');
+  toggle(!bloody, deadly);
+};
+$('frenzy').addEventListener('click', () => { if ($('frenzy').getAttribute('aria-pressed') === 'true') sound.say('bloodbath'); }); // the one of the advanced mode
 $('deadly').onclick = () => toggle(bloody, !deadly);
 $('injury-zero').onclick = () => stepInjury(-injury);
 $('injury-minus').onclick = () => stepInjury(-1);
@@ -608,8 +620,19 @@ let loud = false; // a phone that starts to play by itself would be a nuisance a
 try { loud = localStorage.getItem(SOUND_KEY) === 'yes'; } catch { /* start without */ }
 function showSound(tapped) {
   $('sound').setAttribute('aria-checked', loud);
-  sound.allow(loud, tapped);
+  sound.allowMusic(loud, tapped);
 }
+let clatter = false;
+try { clatter = localStorage.getItem(CLATTER_KEY) === 'yes'; } catch { /* start without */ }
+function showClatter(tapped) {
+  $('clatter').setAttribute('aria-checked', clatter);
+  sound.allowDice(clatter, tapped, skinNow());
+}
+$('clatter').onclick = () => {
+  clatter = !clatter;
+  showClatter(true);
+  try { localStorage.setItem(CLATTER_KEY, clatter ? 'yes' : 'no'); } catch { /* lasts until closing */ }
+};
 $('sound').onclick = () => {
   loud = !loud;
   showSound(true);
@@ -871,6 +894,7 @@ fetchSymbols(redrawDice);
 showKeep();
 showLively();
 showSound();
+showClatter();
 keepAwake();
 neverZoom();
 // The dice also move when the controls under them grow or shrink, as between `Action` and `Injury`.

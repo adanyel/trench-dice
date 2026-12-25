@@ -47,8 +47,9 @@ export function whirl(box, count, solid) {
   return () => {}; // the next drawing takes these dice away, and their turning with them
 }
 
+// `onImpact` is for what only solid dice do, `onLand` for any.
 // Resolves when the dice have come to rest on the given values. After a whirl they drop from where they are.
-export async function throwOnto(box, values, { solid, whirled, onImpact }) {
+export async function throwOnto(box, values, { solid, whirled, onImpact, onLand }) {
   if (!solid) {
     const end = performance.now() + FLICKER_MS;
     while (performance.now() < end) {
@@ -56,6 +57,7 @@ export async function throwOnto(box, values, { solid, whirled, onImpact }) {
       await wait(70);
     }
     drawDice(box, values, false);
+    onLand?.();
     return;
   }
 
@@ -95,5 +97,6 @@ export async function throwOnto(box, values, { solid, whirled, onImpact }) {
   });
   await wait(FALL_MS * 0.42);
   onImpact?.();
+  onLand?.();
   await wait(FALL_MS * 0.5 + (values.length - 1) * STAGGER_MS);
 }
