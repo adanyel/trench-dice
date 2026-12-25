@@ -97,7 +97,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Symbols on the dice
 
-Under the dice in the menu, `Symbols` replaces the dots with skulls, pentagrams, broken bones, crosses, bullet holes or coffins, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys or the Holy Grail. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
+Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses or grails, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys or the Holy Grail. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 ## Lettering
 

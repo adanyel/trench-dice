@@ -4,12 +4,12 @@
 
 export const PIPS = [
   { id: 'dots', name: 'Dots' },
-  { id: 'skulls', name: 'Skulls', half: 14.5 }, // `half` its size on the face
-  { id: 'pentagrams', name: 'Pentagrams', half: 14 },
-  { id: 'bones', name: 'Bones', half: 13.5 },
-  { id: 'crosses', name: 'Crosses', half: 14 },
-  { id: 'holes', name: 'Holes', half: 14.5 },
-  { id: 'coffins', name: 'Coffins', half: 14.5 },
+  { id: 'pentagrams', name: 'Pentagrams', half: 14 }, // `half` its size on the face
+  { id: 'skulls', name: 'Skulls', half: 15 },
+  { id: 'goats', name: 'Goats', half: 15.5 },
+  { id: 'crosses', name: 'Crosses', half: 15.5 },
+  { id: 'inverts', name: 'Inverted crosses', half: 14 },
+  { id: 'grails', name: 'Grails', half: 14.5 },
 ];
 export const SIXES = [
   { id: 'normal', name: 'Normal' },
@@ -55,7 +55,7 @@ export function faceArt(value, { pips = 'dots', six = 'normal', ink = 'dark', mo
   if (modelled && !symbol.half) return model(value - 1);
   let art;
   if (picked >= 0) return `${embers(picked)}<svg viewBox="0 0 100 100">${mark(six, ink, 50, 50, 52.5)}</svg>`;
-  if (symbol.half) art = PLACES[value].map(([x, y]) => mark(symbol.id, ink, x, y, value === 6 ? 12.8 : symbol.half)).join('');
+  if (symbol.half) art = PLACES[value].map(([x, y]) => mark(symbol.id, ink, x, y, value === 6 ? symbol.half * 0.8 : symbol.half)).join('');
   else art = PLACES[value].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5"/>`).join('');
   return `${modelled ? model(BLANK) : ''}<svg viewBox="0 0 100 100">${art}</svg>`;
 }

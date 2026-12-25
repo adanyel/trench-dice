@@ -61,7 +61,7 @@ Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble
 - Flesh is meat going off, matt and heavy. It falls flat, gives once and stays, with a dark stain under it: no bounce and no wobble, which made it look like jelly.
 - The picture on a six glows more than anything else on the dice, but its cut stays black: without the black it looked flat. The light is uneven, two layers that take turns at different speeds, never a neon outline.
 - The skull follows plate 190 of Gray's Anatomy (public domain): the ones drawn from memory looked fake.
-- Symbols look carved by hand and worn, never like icons: the small skulls and bones are modelled in 3D and turned into ink, with cracks and light from one side; the others are cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon and Lapis. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`, `assets/dice`).
+- Symbols look carved by hand and worn, never like icons: the small ones are those of the six with stronger lines, bone as a woodcut and the others in flat ink; the pentagram is cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon and Lapis. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`, `assets/dice`).
 
 ## Buttons
 

@@ -50,12 +50,12 @@ app/                      everything that gets published
   icons/                  rendered by assets/dice
   manifest.webmanifest
   sw.js                   offline use
-assets/dice/              3D models of dice, pictures of the six, their embers and the icon
+assets/dice/              3D models of dice, pictures of the six, their embers, the small symbols (pips.py) and the icon
 assets/trench.py          3D model of the trench, for Blender
 assets/voice.py           makes the recorded voice deep
 assets/pieces.py          models of the buttons, for Blender
-assets/carve.js           models of the symbols (WebGL)
-assets/carve.mjs          renders them with Chrome into app/pieces/carved
+assets/carve.js           model of the small pentagram (WebGL)
+assets/carve.mjs          renders it with Chrome into app/pieces/carved
 assets/pack-pieces.sh     prepares those images for the app
 assets/pack.sh            prepares the trench images for the app
 test/                     tests for dice, rules, log, luck, export, looks, offline list and syntax

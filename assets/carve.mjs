@@ -1,4 +1,4 @@
-// Renders the symbols that replace the dots into the small pictures the app loads. Everything is modelled in carve.js; no outside images.
+// Renders the small pentagram that replaces the dots into the pictures the app loads; the other symbols are from dice/pips.py. Everything is modelled in carve.js; no outside images.
 //
 //   node assets/carve.mjs OUT_DIR       (needs Google Chrome; set CHROME to use another copy)
 
@@ -27,7 +27,7 @@ const paint = async () => {
   const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
   const made = {};
   for (const [name, ink] of Object.entries(INKS)) {
-    const pips = { skulls: 0, pentagrams: 2, bones: 3, crosses: 4, coffins: 5, holes: 6 };
+    const pips = { pentagrams: 2 };
     for (const [id, kind] of Object.entries(pips)) made[`${name}-${id}`] = [await load(carve(kind, PIP, true, ink)), PIP];
   }
   return Object.fromEntries(Object.entries(made).map(([name, [picture, size]]) => {
