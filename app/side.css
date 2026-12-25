@@ -71,8 +71,8 @@
   .bar:has(.harm:not([hidden])) ~ .result { margin-top: 0 !important; }
   .bar .harm { grid-area: 1 / 2; margin-left: 10px; } /* no height to spare: beside the two kinds of roll */
   .dose { grid-template-columns: 38px 1fr 38px; }
-  .dose button:not(.zero) { background-size: 38px; background-repeat: no-repeat; }
-  .dose span { font-size: 0.9375rem; }
+  .dose button:not(.zero) { background-size: 31px; }
+  .dose span { font-size: 0.875rem; }
   main:has(#extras:not([hidden])) .stepper button { height: 50px !important; font-size: 1.75rem !important; }
   main:has(#extras:not([hidden])) .stepper { grid-template-columns: 50px 1fr 50px !important; }
   main:has(#extras:not([hidden])) .roll { height: 52px; }

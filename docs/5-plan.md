@@ -64,6 +64,10 @@ In the advanced mode, results in ash, gold or molten red together with the fire 
 
 Zoom on quick taps stopped again, luck in the corner and opened with two taps, `−` and `+` fixed in the background, `Roll` held down to whirl the dice, `Effects` for everything that moves, and a sound of the trench: built and tried in Chrome on 25 December 2026. To be tried on a real iPhone: the zoom and how the sound comes across.
 
+## Version 13
+
+`Sound` off at first and heard with the silent switch on, secondary controls smaller and dimmer: built and tried in Chrome on 25 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.

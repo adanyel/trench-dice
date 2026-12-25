@@ -557,15 +557,15 @@ function showLively() {
   setLively(lively);
 }
 const sound = createSound();
-let loud = true;
-try { loud = localStorage.getItem(SOUND_KEY) !== 'no'; } catch { /* start with it */ }
-function showSound() {
+let loud = false; // a phone that starts to play by itself would be a nuisance at the table
+try { loud = localStorage.getItem(SOUND_KEY) === 'yes'; } catch { /* start without */ }
+function showSound(tapped) {
   $('sound').setAttribute('aria-checked', loud);
-  sound.allow(loud);
+  sound.allow(loud, tapped);
 }
 $('sound').onclick = () => {
   loud = !loud;
-  showSound();
+  showSound(true);
   try { localStorage.setItem(SOUND_KEY, loud ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
 const showFire = () => $('fire').setAttribute('aria-checked', fireBurns());

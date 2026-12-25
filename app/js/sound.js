@@ -1,7 +1,7 @@
 // The sound of the trench: wind, a low drone, guns far away and a few plucked notes. Nothing is recorded:
 // it is all worked out on the phone, never twice the same, and no melody is taken from anywhere.
 
-const LOUD = 1;
+const LOUD = 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const hertz = (note) => 440 * 2 ** ((note - 69) / 12);
@@ -62,8 +62,8 @@ export function compose(ctx, end) {
   air.start();
 
   // The drone: D and A, each on two strings slightly out of tune. A phone cannot play the lowest, so they are there twice.
-  const dull = node('createBiquadFilter', { type: 'lowpass', frequency: 420, Q: 0.6 }), hum = node('createGain', { gain: 0.05 });
-  sway(dull.frequency, 0.043, 190);
+  const dull = node('createBiquadFilter', { type: 'lowpass', frequency: 650, Q: 0.6 }), hum = node('createGain', { gain: 0.05 });
+  sway(dull.frequency, 0.043, 260);
   sway(hum.gain, 0.057, 0.018);
   dull.connect(hum);
   hum.connect(out);
@@ -139,7 +139,7 @@ export function createSound() {
   };
 
   function start() {
-    if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // keeps the player's own music going, and obeys the silent switch
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // heard with the silent switch on too: whoever turns it on wants to hear it
     ctx = new AudioContext();
     trench = compose(ctx, ctx.destination);
     trench.out.gain.value = 0;
@@ -154,7 +154,7 @@ export function createSound() {
       if (!ctx) start();
       if (ctx.state !== 'running') ctx.resume().catch(() => {}); // refused without a tap: the next one tries again
       trench.out.gain.cancelScheduledValues(ctx.currentTime);
-      trench.out.gain.setTargetAtTime(LOUD, ctx.currentTime, 1.2);
+      trench.out.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.5);
     } catch { on = false; /* no sound on this device */ }
   }
   const rest = () => { ctx?.suspend().catch(() => {}); };
@@ -164,10 +164,14 @@ export function createSound() {
     document.addEventListener(tap, () => { if (on && ctx?.state !== 'running') wake(); }, { passive: true, capture: true });
   }
   return {
-    allow(value) {
+    // `tapped`: switched by hand just now, so it can start at once, with a few notes to show that it works.
+    allow(value, tapped) {
       on = value;
       if (!on) rest();
-      else if (navigator.userActivation?.isActive ?? true) wake();
+      else if (tapped) {
+        wake();
+        trench?.notes(ctx.currentTime + 0.3);
+      }
     },
   };
 }

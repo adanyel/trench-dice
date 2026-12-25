@@ -139,7 +139,7 @@ With a Bloodbath on, blood also drips from the button. Discarded dice give off n
 
 ## Sound
 
-Wind, a low drone, guns far away, now and then a few plucked notes and a bell. It starts with the first tap, because phones allow no sound before, and stops when the app is left. `Sound` in the menu, on at first and remembered, switches it off. On an iPhone it also obeys the silent switch and does not stop music from other apps.
+Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `Sound` in the menu, off at first and remembered, switches it on, with a few notes at once to show that it works. When the app is opened again it starts with the first tap, because phones allow no sound before, and it stops when the app is left. On an iPhone it is heard with the silent switch on too, and it may stop music from other apps.
 
 ## Log
 

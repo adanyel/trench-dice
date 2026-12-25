@@ -76,3 +76,13 @@
 @media (orientation: landscape) and (max-height: 500px) { .ground .luck { left: 14px; bottom: 4px; } }
 [data-theme="plain"] .ground .luck { text-shadow: none; }
 [data-theme="plain"] .ground .luck b { color: inherit; }
+
+/* What matters most is brightest: the dice, the total, their counter and Roll. The rest waits in the shade until it is used. */
+.bar .burger:not(.take) { opacity: 0.72; }
+.bar .burger[aria-expanded="true"] { opacity: 1; }
+.bar :is(.harm, [aria-label="Injury roll"]):not(:has([aria-pressed="true"])) { opacity: 0.68; }
+.bar .harm { transition: opacity 200ms; }
+:root:not([data-theme="plain"]) .bar .harm { height: 42px; padding: 4px 5px; }
+:root:not([data-theme="plain"]) .bar .harm button { min-height: 34px; padding: 0 11px; font-size: 1rem; }
+.ground .luck { opacity: 0.75; }
+@media (prefers-contrast: more) { .dose, .chances div, .ground .luck, .bar :is(.burger, .tabs) { opacity: 1 !important; } }

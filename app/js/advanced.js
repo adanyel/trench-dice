@@ -29,7 +29,7 @@ export function createAdvanced(onChange) {
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
   const watch = new ResizeObserver(chart.draw);
-  for (const id of ['screen', 'shares', 'result']) watch.observe($(id));
+  for (const id of ['screen', 'shares', 'result', 'chances']) watch.observe($(id));
 
   // What Roll will throw.
   const plan = () => {

@@ -94,7 +94,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 
 .chances { flex: none; display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; text-align: left; line-height: 1.15; }
 /* The likeliest result before the roll, and the one that came up after it, stand out from the others. */
-.chances div { min-width: min(78px, 22%); opacity: 0.68; transition: opacity 200ms; }
+.chances div { min-width: min(78px, 22%); opacity: 0.58; transition: opacity 200ms; }
 .chances .lit { opacity: 1; }
 .chances div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .chances dd { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1; white-space: nowrap; }
@@ -116,11 +116,13 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
 /* The same round knobs as the dice counter, smaller. */
 .dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
-.dose span { grid-column: 1 / -1; line-height: 1.2; color: #cbbca3; }
-.dose button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 100% 100%; font-size: 1.5rem; line-height: 1; color: #dccba9; }
+.dose { opacity: 0.6; transition: opacity 200ms; }
+.dose:has(.zero:not([hidden])) { opacity: 1; } /* it counts in the next roll, so it stands out */
+.dose span { grid-column: 1 / -1; margin-bottom: -5px; font-size: 0.9375rem; line-height: 1.2; color: #cbbca3; }
+.dose button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 33px 33px no-repeat; font-size: 1.1875rem; line-height: 1; color: #dccba9; }
 .dose button:disabled { opacity: 0.4; }
 .dose button:active { filter: brightness(0.65); }
-.dose output { font-size: 1.375rem; font-weight: 600; line-height: 1; }
+.dose output { font-size: 1.1875rem; font-weight: 600; line-height: 1; }
 [data-theme="advanced"] .stepper { grid-template-columns: 54px minmax(6.5rem, 150px) 54px; }
 [data-theme="advanced"] .stepper button { height: 54px; font-size: 1.75rem; }
 
@@ -147,7 +149,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 @media (min-height: 601px) {
   /* What the bar and the percentages leave free: a bit less than two thirds for the dice, the rest for the total. */
   .dice-first[data-theme="advanced"] .result { --bar: 0px; --room: calc(100cqh - var(--above) - 176px - var(--bar)); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
-  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { --bar: 52px; }
+  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { --bar: 46px; }
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(var(--wide-die), var(--tall-die)); gap: var(--between); max-width: calc(var(--across) * (var(--die) + var(--between))); }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
   .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(41cqw, 170px); --between: 20px; --across: 2; }
