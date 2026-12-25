@@ -77,7 +77,7 @@ export function createAdvanced(onChange) {
     for (const button of $('marks').querySelectorAll('[data-armour]')) button.setAttribute('aria-pressed', +button.dataset.armour === armour);
     // A model Out of Action is taken away: no markers to place.
     const gone = total !== null && outcome(thrown.kind, total).name === 'Out of Action';
-    $('tags').innerHTML = gone ? '' : tags(thrown ? thrownMarks : marks, { armour, injury }, !!thrown).map(({ text, blood }) => `<span${blood ? ' class="blood"' : ''}>${text}</span>`).join('');
+    $('tags').innerHTML = gone || !marking ? '' : tags(thrown ? thrownMarks : marks, { armour, injury }, !!thrown).map(({ text, blood }) => `<span${blood ? ' class="blood"' : ''}>${text}</span>`).join('');
   }
 
   function show() {
