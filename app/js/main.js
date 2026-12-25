@@ -1,5 +1,6 @@
 import { createAdvanced } from './advanced.js';
 import { keepAwake } from './awake.js';
+import { whenIdle } from './idle.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
@@ -7,7 +8,7 @@ import { SIDES, createLog, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, setLook, setSecond, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { chance, count, judge, luck, rarity } from './luck.js';
-import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setMood, setOutcome, setTheme, startThemes } from './themes.js';
+import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { outcome } from './rules.js';
@@ -917,6 +918,11 @@ showVolume();
 showSound();
 showClatter();
 keepAwake();
+whenIdle((resting) => {
+  document.documentElement.classList.toggle('resting', resting);
+  effects.freeze(resting);
+  setResting(resting);
+}, () => rolling);
 neverZoom();
 // The dice also move when the controls under them grow or shrink, as between `Action` and `Injury`.
 const settle = new ResizeObserver(() => { giveOff(); bleedButton($('screen').classList.contains('bloodbath')); });

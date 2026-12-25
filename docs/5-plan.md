@@ -86,7 +86,7 @@ Lower, dirtier dice and a recorded voice with seven phrases picked at random: bu
 
 ## Version 18
 
-A laugh for nothing but ones, a volume for the music, which sinks while the voice speaks: built and tried in Chrome on 25 December 2026.
+A laugh for nothing but ones, a volume for the music, which sinks while the voice speaks, and decorations that stop when nobody touches the app: built and tried in Chrome on 25 December 2026.
 
 ## To consider after a few games
 

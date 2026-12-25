@@ -40,6 +40,7 @@ app/                      everything that gets published
   voice/                  what the voice calls out, made by assets/voice.py
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)
+  js/idle.js              tells when nobody has touched the app for a while
   photo/                  rendered 3D trench
   pieces/                 rendered buttons and dice surfaces
   pieces/carved/          symbols of the dice, each in three inks
@@ -99,7 +100,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 
 `fire.js` prepares the trench and the ruins once (painted in Trench Fire, 3D images in Front Line, none in Hellfire and in the advanced mode), then a shader adds sky, fire and light to every frame.
 
-- About 30 frames per second, to save battery.
+- About 30 frames per second while something happens and 20 while the fire only burns, to save battery. After 30 seconds without a touch everything decorative stops on the picture of the moment; the next touch starts it again. The screen always stays on.
 - If the phone slows down, the scene lowers its own resolution.
 - It stops when the app is in the background or when `Log` or `Themes, dice and lettering` is open.
 - Without WebGL a gradient background remains and the app works all the same.

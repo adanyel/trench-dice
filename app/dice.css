@@ -85,6 +85,7 @@
 [data-theme="glass"] .dice.modelled .face { border: 0; background: none; box-shadow: none; }
 /* `Effects` off: see also setLively in themes.js */
 .still .scene *, .still .roll::after, .still .total, .still .total::before, .still .petal { animation: none !important; }
+:is(.resting, .resting *), .resting *::before, .resting *::after { animation-play-state: paused !important; } /* untouched for a while: see idle.js */
 .still .tray .die::before, .still .tray .face::after { display: none; }
 [data-theme="glass"] .tray .die::before { border-radius: 0; }
 @keyframes sheen { 0%, 55% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }

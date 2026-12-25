@@ -148,7 +148,7 @@ export function createEffects(overDice, overButton) {
   let habit = {}, boxes = [], drips = [], runs = [], bits = []; // over the dice
   let spill = [], drops = []; // under the button
   let edgeOfButton = null;
-  let covered = false, off = false, frame = 0, last = 0, busy = 0;
+  let covered = false, off = false, frozen = false, frame = 0, last = 0, busy = 0;
 
   const corner = (box, fx, fy) => { // a point of a die, which lies slightly turned
     const a = (box.tilt * Math.PI) / 180, x = (fx - 0.5) * box.width, y = (fy - 0.5) * box.height;
@@ -310,6 +310,8 @@ export function createEffects(overDice, overButton) {
       drops = [];
       dice.clear();
       button.clear();
+    } else if (frozen) {
+      stop();
     } else if (!frame && alive()) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
@@ -363,6 +365,11 @@ export function createEffects(overDice, overButton) {
     },
     allow(value) {
       off = !value;
+      wake();
+    },
+    // Stops on the picture of the moment.
+    freeze(value) {
+      frozen = value;
       wake();
     },
     cover(value) {

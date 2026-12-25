@@ -55,9 +55,15 @@ export function fit() {
   else fire?.layout(m.w, m.h, m.halo.bottom + (box($('dice')).top - m.halo.bottom) * 0.72, sky.x, sky.w);
 }
 
+let resting = false; // nobody has touched the app for a while
+export function setResting(on) {
+  resting = on;
+  breathe();
+}
+
 function breathe() {
   if (!fire) return;
-  if (document.hidden || covered || !lively || calm.matches) fire.pause();
+  if (document.hidden || covered || resting || !lively || calm.matches) fire.pause();
   else fire.play();
 }
 

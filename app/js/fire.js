@@ -480,10 +480,12 @@ export function createFire(canvas, { photos, bare }) {
   const tick = (now) => {
     frame = requestAnimationFrame(tick);
     const passed = now - before;
-    if (passed < 30) return; // about 30 pictures a second is enough, and spares the battery
+    // About 30 pictures a second are enough while something happens, 20 for a fire that only burns: it spares the battery.
+    const calm = blast < 0.02 && Math.abs(heatGoal - heat) < 0.02 && Math.abs(tingeGoal - tinge) < 0.02;
+    if (passed < (calm ? 46 : 30)) return;
     before = now;
     // On a slow phone, draw fewer pixels rather than fewer pictures.
-    slow = passed > 55 && passed < 500 ? slow + 1 : Math.max(0, slow - 1);
+    slow = passed > (calm ? 75 : 55) && passed < 500 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 12 && quality > 0.5) { quality *= 0.75; slow = 0; resize(); }
 
     const dt = Math.min(passed, 100) / 1000;
