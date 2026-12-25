@@ -67,15 +67,12 @@ export function createAdvanced(onChange) {
     const { injury, armour, bloodbath, deadly } = sets[kind];
     $('kind-hit').setAttribute('aria-pressed', kind === 'hit');
     $('kind-injury').setAttribute('aria-pressed', kind === 'injury');
-    $('open-wounds').hidden = $('harm').hidden = kind === 'hit';
-    if (kind === 'hit') $('wounds').hidden = true;
-    $('wound').textContent = $('wound-now').textContent = flat(injury);
-    $('wound-now').classList.toggle('set', !!injury);
-    $('plate-now').classList.toggle('set', !!armour);
+    $('extras').hidden = $('harm').hidden = kind === 'hit';
+    $('wound').textContent = flat(injury);
     $('wound-zero').hidden = !injury;
     $('wound-less').disabled = injury <= INJURY.min;
     $('wound-more').disabled = injury >= INJURY.max;
-    $('plate').textContent = $('plate-now').textContent = minus(-armour || 0);
+    $('plate').textContent = minus(-armour || 0);
     $('plate-zero').hidden = !armour;
     $('plate-less').disabled = armour <= 0;
     $('plate-more').disabled = armour >= MOST_ARMOUR;

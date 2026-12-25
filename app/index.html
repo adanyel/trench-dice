@@ -52,10 +52,6 @@
           <button id="frenzy" type="button" aria-pressed="false">Bloodbath</button>
           <button id="lethal" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
-        <button class="wounds advanced-only" id="open-wounds" type="button" aria-label="Injury modifier and enemy armour" aria-expanded="false" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5.500 6 8.500 6 11.500a6 6 0 0 1-12 0C6 11.500 8 8.500 12 3z"/></svg><b id="wound-now">0</b>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/></svg><b id="plate-now">0</b>
-        </button>
       </header>
 
       <div class="panel left" id="options" role="group" aria-label="Injury options" hidden>
@@ -66,21 +62,6 @@
           <button id="injury-plus" type="button" aria-label="Raise the injury modifier">+</button>
         </div>
         <p id="cost">A Bloodbath costs 6 Blood Markers, or 3 if the target is Down.</p>
-      </div>
-
-      <div class="panel right" id="wounds" role="group" aria-label="Injury modifiers" hidden>
-        <div class="injury" role="group" aria-label="Injury modifier">
-          <span>Injury modifier</span>
-          <button id="wound-less" type="button" aria-label="Lower the injury modifier">−</button>
-          <div class="count"><output id="wound">0</output><button class="zero" id="wound-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
-          <button id="wound-more" type="button" aria-label="Raise the injury modifier">+</button>
-        </div>
-        <div class="injury" role="group" aria-label="Enemy armour">
-          <span>Enemy armour</span>
-          <button id="plate-less" type="button" aria-label="Less armour">−</button>
-          <div class="count"><output id="plate">0</output><button class="zero" id="plate-zero" type="button" aria-label="Enemy armour back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
-          <button id="plate-more" type="button" aria-label="More armour">+</button>
-        </div>
       </div>
 
       <div class="panel right" id="kinds" role="group" aria-label="Roll another die" hidden>
@@ -188,6 +169,20 @@
     </section>
 
     <section class="ground" id="ground" aria-label="Next roll">
+      <div class="extras advanced-only" id="extras" role="group" aria-label="Injury modifiers" hidden>
+        <div class="dose" role="group" aria-label="Injury modifier">
+          <span>Injury<i> modifier</i></span>
+          <button id="wound-less" type="button" aria-label="Lower the injury modifier">−</button>
+          <div class="count"><output id="wound">0</output><button class="zero" id="wound-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+          <button id="wound-more" type="button" aria-label="Raise the injury modifier">+</button>
+        </div>
+        <div class="dose" role="group" aria-label="Enemy armour">
+          <span><i>Enemy </i>armour</span>
+          <button id="plate-less" type="button" aria-label="Less armour">−</button>
+          <div class="count"><output id="plate">0</output><button class="zero" id="plate-zero" type="button" aria-label="Enemy armour back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+          <button id="plate-more" type="button" aria-label="More armour">+</button>
+        </div>
+      </div>
       <div class="stepper">
         <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
         <div class="dial">
