@@ -23,7 +23,6 @@
   <link rel="stylesheet" href="letters.css">
   <link rel="stylesheet" href="side.css">
   <link rel="stylesheet" href="outcome.css">
-  <link rel="stylesheet" href="marks.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -53,7 +52,6 @@
           <button id="frenzy" type="button" aria-pressed="false">Bloodbath</button>
           <button id="lethal" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
-        <button class="marks advanced-only" id="open-marks" type="button" aria-expanded="false" hidden>Modifiers<b></b></button>
       </header>
 
       <div class="panel left" id="options" role="group" aria-label="Injury options" hidden>
@@ -65,8 +63,6 @@
         </div>
         <p id="cost">A Bloodbath costs 6 Blood Markers, or 3 if the target is Down.</p>
       </div>
-
-      <div class="panel right" id="marks" role="group" aria-label="Modifiers" hidden></div>
 
       <div class="panel right" id="kinds" role="group" aria-label="Roll another die" hidden>
         <button type="button" aria-label="Roll a D6">D6</button>
@@ -89,9 +85,6 @@
             <button id="view-dice" type="button" aria-pressed="false">Dice</button>
           </div>
         </div>
-        <button class="switch advanced-only" id="marking" type="button" role="switch" aria-checked="false">
-          <span>Modifiers<small>Tap what applies: cover, range, armour</small></span>
-        </button>
         <button class="switch" id="two" type="button" role="switch" aria-checked="false">
           <span>2 players<small>Adds a button that turns the screen</small></span>
         </button>
@@ -135,7 +128,6 @@
             <p class="made" id="made"></p>
             <p class="fate" id="fate" hidden><span></span> <b></b></p>
           </div>
-          <p class="tags advanced-only" id="tags"></p>
         </div>
         <div class="tray"><div class="dice" id="dice"></div></div>
       </div>
@@ -178,7 +170,7 @@
 
     <section class="ground" id="ground" aria-label="Next roll">
       <div class="extras advanced-only" id="extras" role="group" aria-label="Injury modifiers" hidden>
-        <div class="dose" id="wound-row" role="group" aria-label="Injury modifier">
+        <div class="dose" role="group" aria-label="Injury modifier">
           <span>Injury modifier</span>
           <button id="wound-less" type="button" aria-label="Lower the injury modifier">−</button>
           <div class="count"><output id="wound">0</output><button class="zero" id="wound-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
