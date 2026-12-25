@@ -40,7 +40,7 @@
 [data-theme="advanced"] .dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --die: min(19cqh, 19cqw, 88px); }
 [data-theme="advanced"] .dice[data-size="small"] { --die: min(11cqh, 14cqw, 64px); gap: 10px; max-width: calc(5 * var(--die) + 42px); }
 [data-theme="advanced"] .dice[data-size="tiny"] { --die: min(10cqh, 12.5cqw, 58px); gap: 8px; max-width: calc(6 * var(--die) + 42px); }
-[data-theme="advanced"] main:has(#extras:not([hidden])) .dice[data-size="large"] { --die: min(16cqh, 23cqw, 92px); } /* clear of the bar */
+[data-theme="advanced"] main:has(.harm:not([hidden])) .dice[data-size="large"] { --die: min(16cqh, 23cqw, 92px); } /* clear of the bar */
 [data-theme="advanced"] .dice::before { display: none; } /* it would darken the result under the dice */
 [data-theme="advanced"] .idle .dice .die { filter: brightness(0.62) drop-shadow(0 7px 8px rgb(0 0 0 / 0.75)); }
 [data-theme="advanced"] .idle .face svg { visibility: hidden; } /* blank until thrown: pips would look like a result */
@@ -114,16 +114,15 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 [data-theme="advanced"] .bar .one { grid-area: 1 / 3; }
 [data-theme="advanced"] .bar .take { grid-area: 1 / 4; }
 [data-theme="advanced"] .bar #open-menu { grid-area: 1 / 5; }
-.extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
-/* The same round knobs as the dice counter, smaller. */
-.dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
-.dose { opacity: 0.6; transition: opacity 200ms; }
-.dose:has(.zero:not([hidden])) { opacity: 1; } /* it counts in the next roll, so it stands out */
-.dose span { grid-column: 1 / -1; margin-bottom: -5px; font-size: 0.9375rem; line-height: 1.2; color: #cbbca3; }
-.dose button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 33px 33px no-repeat; font-size: 1.1875rem; line-height: 1; color: #dccba9; }
-.dose button:disabled { opacity: 0.4; }
-.dose button:active { filter: brightness(0.65); }
-.dose output { font-size: 1.1875rem; font-weight: 600; line-height: 1; }
+/* Injury modifier and armour: their values on that line, the controls in a small panel under it. */
+.wounds { grid-area: 2 / 1 / 3 / 6; justify-self: end; align-self: center; position: relative; display: flex; align-items: center; gap: 5px; height: 42px; min-height: 0; padding: 0 5px; border: 9px solid transparent; border-image: var(--plate) 24 fill / 9px; background: none; color: #cbbca3; }
+.wounds::after { content: ""; position: absolute; inset: -11px; } /* the finger gets more than it sees */
+.wounds svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; opacity: 0.8; }
+.wounds b { min-width: 1.35em; font-size: 1.0625rem; font-weight: 600; text-align: left; opacity: 0.8; }
+.wounds b.set { color: #ffcf8a; opacity: 1; }
+.wounds svg:has(+ .set) { color: #ffcf8a; opacity: 1; }
+:root:root #wounds { top: calc(var(--above) + 104px); width: min(316px, calc(100% - 24px)); padding: 4px 6px 4px 10px; }
+#wounds .injury { grid-template-columns: 1fr 44px 56px 44px; font-size: 1.0625rem; }
 [data-theme="advanced"] .stepper { grid-template-columns: 54px minmax(6.5rem, 150px) 54px; }
 [data-theme="advanced"] .stepper button { height: 54px; font-size: 1.75rem; }
 
@@ -152,14 +151,14 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dice-first[data-theme="advanced"] .result { --bar: 0px; --room: calc(100cqh - var(--above) - 176px - var(--bar)); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
   .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { --bar: 46px; }
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(var(--wide-die), var(--tall-die)); gap: var(--between); max-width: calc(var(--across) * (var(--die) + var(--between))); }
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
+  .dice-first[data-theme="advanced"] main:has(.harm:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
   .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(41cqw, 170px); --between: 20px; --across: 2; }
   .dice-first[data-theme="advanced"] #dice[data-size="large"]:has(.die:nth-child(3)) { --wide-die: min(27cqw, 124px); --between: 16px; --across: 3; }
   .dice-first[data-theme="advanced"] #dice:not([data-size="large"]) { --tall-die: calc((var(--room) * 0.6 - var(--between)) / 2); } /* two rows */
   .dice-first[data-theme="advanced"] #dice[data-size="medium"] { --wide-die: min(27cqw, 124px); --between: 16px; --across: 3; }
   .dice-first[data-theme="advanced"] #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: 124px; --across: 2; }
   /* With the injury controls on screen, four in a row come out larger than two by two. */
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --tall-die: calc(var(--room) * 0.54); --wide-die: min(calc(25cqw - 12px), 124px); --between: 12px; --across: 4; }
+  .dice-first[data-theme="advanced"] main:has(.harm:not([hidden])) #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --tall-die: calc(var(--room) * 0.54); --wide-die: min(calc(25cqw - 12px), 124px); --between: 12px; --across: 4; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"] { --wide-die: 20cqw; --between: 12px; --across: 4; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:not(:has(.die:nth-child(7))) { --wide-die: 27cqw; --across: 3; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:has(.die:nth-child(9)) { --wide-die: 16cqw; --across: 5; }
@@ -169,7 +168,6 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 
 @media (max-height: 700px) {
   [data-theme="advanced"] .ground { padding-top: 8px; }
-  .extras { gap: 0 12px; margin-bottom: 2px; }
   .bar:has(.harm:not([hidden])) ~ .result { margin-top: 6px; }
   .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: clamp(50px, 22cqh, 180px); }
   .dice-first .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: 0px; }
@@ -191,7 +189,9 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .chances { padding-bottom: calc(var(--below) + 10px); }
 }
 
-@media (max-width: 359px), (orientation: landscape) and (max-height: 500px) {
-  .dose .zero { --away: 12px; }
-  .dose .zero svg { width: 10px; }
+/* The smallest phone on its side: the two values alone */
+@media (orientation: landscape) and (max-width: 600px) {
+  .wounds { gap: 6px; padding: 0; margin-right: 6px; }
+  .wounds svg { display: none; }
+  .wounds b { min-width: 0; font-size: 1rem; }
 }

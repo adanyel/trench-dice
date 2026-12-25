@@ -550,7 +550,7 @@ function openSheet(id) {
 
 /* Small panels under the top bar: they close on any tap outside, which still counts as a tap. */
 
-const panels = { 'open-menu': 'menu', bloodbath: 'options', d6: 'kinds' };
+const panels = { 'open-menu': 'menu', bloodbath: 'options', d6: 'kinds', 'open-wounds': 'wounds' };
 
 function openPanel(opener) {
   for (const [button, panel] of Object.entries(panels)) {
@@ -616,6 +616,7 @@ $('d6').onclick = () => {
 $('d6').onkeydown = ({ key }) => { if (key === 'ArrowDown') { openPanel('d6'); $('kinds').firstElementChild.focus(); } };
 for (const button of $('kinds').children) button.onclick = () => throwSingle(button.textContent);
 addEventListener('resize', sizeSingle);
+$('open-wounds').onclick = () => openPanel($('wounds').hidden ? 'open-wounds' : null);
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 // Plain switches: one tap on, one tap off, and both can be on. Switching on also offers the injury modifier.
 function toggle(bath, weapon) {

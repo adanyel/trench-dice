@@ -86,7 +86,7 @@
 :root:not([data-theme="plain"]) .bar .harm { height: 42px; padding: 4px 5px; }
 :root:not([data-theme="plain"]) .bar .harm button { min-height: 34px; padding: 0 11px; font-size: 1rem; }
 .ground .luck { opacity: 0.75; }
-@media (prefers-contrast: more) { .dose, .chances div, .ground .luck, .bar :is(.burger, .tabs) { opacity: 1 !important; } }
+@media (prefers-contrast: more) { .wounds b, .wounds svg, .chances div, .ground .luck, .bar :is(.burger, .tabs) { opacity: 1 !important; } }
 
 /* A single D6, over everything but the bar: a tap puts it away */
 .single { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: radial-gradient(circle at 50% 46%, rgb(8 4 3 / 0.8), rgb(6 3 2 / 0.95)); }

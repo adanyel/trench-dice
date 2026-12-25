@@ -40,7 +40,7 @@ main[data-came="best"] :is(.total, .verdict) {
 .sky:has(#side-minus:disabled) .sign.less, .sky:has(#side-plus:disabled) .sign.more { opacity: 0.12 !important; }
 .dice-first[data-theme="advanced"] .halo { width: 100%; }
 
-.dice-first[data-theme="advanced"] main:has(#extras) .stepper { grid-template-columns: minmax(6.5rem, 150px) !important; min-height: 48px; }
+.dice-first[data-theme="advanced"] main .stepper { grid-template-columns: minmax(6.5rem, 150px) !important; min-height: 48px; }
 .dice-first[data-theme="advanced"] :is(#minus, #plus) { display: none; }
 
 @media (orientation: landscape) and (max-height: 500px) {

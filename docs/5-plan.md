@@ -92,6 +92,8 @@ A laugh for nothing but ones, a volume for the music, which sinks while the voic
 
 New small symbols in the style of the six, except the pentagram; samples that follow the choice at once; dice that no longer overlap while they turn; seven new dice and a sign for each faction: built and tried in Chrome on 25 December 2026.
 
+A panel with the modifiers of the rulebook, one button each, was published on 25 December 2026 and taken away the same day: too many.
+
 ## To consider after a few games
 
 - Native app with Capacitor.
