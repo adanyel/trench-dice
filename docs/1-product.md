@@ -19,7 +19,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
 | Menu | Top right: log, odds, `Themes, dice and lettering`, `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Sound`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
-| Look | Six illustrated themes and one in solid colours chosen by the player; eleven kinds of dice, usable with any theme |
+| Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
 | Distribution | Web app on GitHub Pages, public repository with the code only |
@@ -145,7 +145,8 @@ The dice give something off, a little while they lie still and more when they la
 | Lapis | A band of light, golden glints | Glints |
 | Plague | Green vapour and bubbles | Green cloud |
 | Embers | They glow and fade, with smoke and sparks | Sparks and smoke |
-| Bone | A faint band of light | Dust |
+| Default, Bones | A faint band of light | Dust |
+| Flesh | A dark stain under it | Drops of blood |
 | Plain | A faint band of light | Nothing |
 
 With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Effects` in the menu, on at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects.

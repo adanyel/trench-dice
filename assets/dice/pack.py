@@ -95,7 +95,7 @@ for skin in SKINS + ['deadly']:
         elif skin != 'flesh': t[..., :3] *= .88  # so that a six stands out
         t[..., :3] = 1 - (1 - np.clip(t[..., :3], 0, 1)) ** (1.45 if skin == 'flesh' else 1.25)  # the scenes are dark
         out.append(t)
-    save(np.concatenate([np.concatenate(out[r * 4:r * 4 + 4], 1) for r in range(4)]), f'pieces/dice/{skin}.webp', quality=82)
+    save(np.concatenate([np.concatenate(out[r * 4:r * 4 + 4], 1) for r in range(4)]), f"pieces/dice/{'bones' if skin == 'bone' else skin}.webp", quality=82)
 
 for ink, skin in (('gold', 'lapis'), ('pale', 'iron'), ('dark', 'bone')):
     m = load(f'f-{skin}.png')

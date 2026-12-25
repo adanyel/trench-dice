@@ -1,11 +1,11 @@
-/* The dice. Demon and Plain are drawn here and in style.css; the others are photographs of models, from assets/dice. */
+/* The dice. Default, Demon and Plain are drawn here and in style.css; the others are photographs of models, from assets/dice. */
 
 .modelled .face { background: none; box-shadow: none; }
 .modelled .face::before { content: ""; position: absolute; inset: 3%; border-radius: 15%; background: #0a0605; } /* behind the chipped edges */
 /* The picture goes a little beyond the face, for its uneven edges. */
 .model { position: absolute; inset: -2.5%; background: var(--model) calc(var(--column) * 100% / 3) calc(var(--row) * 100% / 3) / 400% 400%; }
 .modelled .face svg { position: relative; }
-[data-skin="bone"] { --model: url(pieces/dice/bone.webp); }
+[data-skin="bones"] { --model: url(pieces/dice/bones.webp); }
 [data-skin="flesh"] { --model: url(pieces/dice/flesh.webp); --embers: url(pieces/embers/flesh.webp); --pip: #f1e6cf; }
 [data-skin="iron"] { --model: url(pieces/dice/iron.webp); --embers: url(pieces/embers/plate.webp); --pip: #f1e6cf; }
 [data-skin="deadly"] { --model: url(pieces/dice/deadly.webp); --embers: url(pieces/embers/plate.webp); --pip: #eef0e6; }

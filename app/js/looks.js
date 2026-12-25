@@ -6,7 +6,8 @@ const KEY = 'trench-dice-look';
 
 // `tint` colours the whole scene, by `strength`, so it matches the dice.
 export const DICE = [
-  { id: 'bone', name: 'Bone' },
+  { id: 'bone', name: 'Default' }, // flat, in cream; its id is older than its name
+  { id: 'bones', name: 'Bones' },
   { id: 'flesh', name: 'Flesh', tint: '#a83226', strength: 0.45 },
   { id: 'blood', name: 'Demon', tint: '#d0301a', strength: 0.4 },
   { id: 'iron', name: 'Gunmetal', tint: '#7f95a8', strength: 0.5 },
@@ -194,7 +195,7 @@ export function fetchSymbols(arrived) {
 }
 
 // Dice that are photographs of a model; the others are drawn in the style sheets.
-const isModelled = (skin) => skin !== 'blood' && skin !== 'plain';
+const isModelled = (skin) => !['bone', 'blood', 'plain'].includes(skin);
 
 const isLight = (colour) => ink(colour) === '#15100e';
 
@@ -206,9 +207,8 @@ export const wornBy = (box) => ({
 
 // Dresses a box of dice, or a sample in the list, in the given skin.
 export function dress(box, skin) {
-  const pane = skin === 'bone' && document.documentElement.dataset.theme === 'glass' && !box.classList.contains('sample');
   box.classList.toggle('bloody', skin === 'blood');
-  box.classList.toggle('modelled', isModelled(skin) && !pane);
-  if (pane || skin === 'blood') delete box.dataset.skin; // both are drawn in the style sheets
+  box.classList.toggle('modelled', isModelled(skin));
+  if (skin === 'bone' || skin === 'blood') delete box.dataset.skin; // both are drawn in the style sheets
   else box.dataset.skin = skin;
 }

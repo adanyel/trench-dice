@@ -58,7 +58,7 @@ const FILES = [
   'pieces/blood.webp',
   'pieces/plate.webp',
   'pieces/steel.webp',
-  'pieces/dice/bone.webp',
+  'pieces/dice/bones.webp',
   'pieces/dice/brass.webp',
   'pieces/dice/deadly.webp',
   'pieces/dice/ember.webp',

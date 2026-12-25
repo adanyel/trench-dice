@@ -49,15 +49,15 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Dice
 
-Bone, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain, whose colour is up to the player. They work in every theme.
+Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers and Plain, whose colour is up to the player. They work in every theme.
 
-- The scene takes on the light of the chosen dice, and so does the enamel of `Roll`: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. Bone leaves the original colours; Plain Colours never changes its background.
+- The scene takes on the light of the chosen dice, and so does the enamel of `Roll`: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. Default and Bones leave the original colours; Plain Colours never changes its background.
 - The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
 - To keep the dice from blending into a scene of the same colour they get more light, a pale edge and a dark shadow behind.
 - A Bloodbath always uses the Demon dice, whichever are chosen.
 - Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
 
-- All but Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
+- All but Default, Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
 - Flesh is meat going off, matt and heavy. It falls flat, gives once and stays, with a dark stain under it: no bounce and no wobble, which made it look like jelly.
 - The picture on a six glows more than anything else on the dice, but its cut stays black: without the black it looked flat. The light is uneven, two layers that take turns at different speeds, never a neon outline.
 - The skull follows plate 190 of Gray's Anatomy (public domain): the ones drawn from memory looked fake.

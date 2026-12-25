@@ -45,7 +45,7 @@ test('photographed dice have every face in their picture', () => {
   const skulls = faceArt(4, { pips: 'skulls', ink: 'dark', modelled: true });
   assert.equal(cell(skulls), 15);
   assert.equal(used(skulls).length, 4);
-  for (const { id } of DICE) if (id !== 'blood' && id !== 'plain') exists(`pieces/dice/${id}.webp`);
+  for (const { id } of DICE) if (!['bone', 'blood', 'plain'].includes(id)) exists(`pieces/dice/${id}.webp`);
 });
 
 test('only a six with a picture of its own glows', () => {
