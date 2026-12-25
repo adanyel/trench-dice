@@ -28,6 +28,14 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const LIFT = 16; // px the dice float while Roll is held down
 
+// How much smaller the dice are in the air: a cube that turns takes far more room than one lying flat, and would run into the next.
+const TURNING = 1.62; // times its side, seen from the front
+function smaller(box) {
+  const { columnGap, rowGap } = getComputedStyle(box), side = box.firstElementChild.offsetWidth;
+  const gap = Math.min(parseFloat(columnGap) || 0, parseFloat(rowGap) || 0);
+  return Math.min(1, (side + gap) / (side * TURNING));
+}
+
 // The dice whirl where they are, on no value in particular, until the function it returns is called.
 export function whirl(box, count, solid) {
   const any = () => Array.from({ length: count }, () => 1 + Math.floor(Math.random() * 6));
@@ -36,9 +44,10 @@ export function whirl(box, count, solid) {
     const timer = setInterval(() => drawDice(box, any(), false), 70);
     return () => clearInterval(timer);
   }
+  const small = smaller(box);
   [...box.children].forEach((die, i) => {
     const way = i % 2 ? -1 : 1, x = Math.random() * 360, y = Math.random() * 360;
-    die.animate([{ transform: 'none' }, { transform: `translateY(${-LIFT}px)` }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
+    die.animate([{ transform: 'none' }, { transform: `translateY(${-LIFT}px) scale(${small})` }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
     die.firstChild.animate(
       [{ transform: `rotateX(${x}deg) rotateY(${y}deg)` }, { transform: `rotateX(${x + way * 720}deg) rotateY(${y + 360}deg)` }],
       { duration: 560 + Math.random() * 160, iterations: Infinity },
@@ -64,28 +73,31 @@ export async function throwOnto(box, values, { solid, whirled, onImpact, onLand 
   drawDice(box, values, true);
   const meat = box.dataset.skin === 'flesh';
   const drop = whirled ? LIFT : place(box).bottom + 40;
+  const small = smaller(box), from = whirled ? 0 : (Math.random() - 0.5) * 90; // all from one side, so that they never cross
+  const bounce = Math.min(34, box.firstElementChild.offsetWidth * 0.32);
   const spin = () => (Math.random() < 0.5 ? -1 : 1) * 360 * (1 + Math.floor(Math.random() * 2));
+  // The last falls first: the rows below are in place before those above arrive.
   [...box.children].forEach((die, i) => {
     const [x, y] = TURN[values[i]];
     const [sx, sy] = [spin(), spin()];
-    const side = whirled ? 0 : (Math.random() - 0.5) * 120, tilt = (Math.random() - 0.5) * 10;
-    const options = { duration: FALL_MS, delay: i * STAGGER_MS, fill: 'backwards' };
-    const at = (dx, dy, z) => `translate(${dx}px, ${dy}px) rotate(${z}deg)`;
+    const side = from, tilt = (Math.random() - 0.5) * 10;
+    const options = { duration: FALL_MS, delay: (values.length - 1 - i) * STAGGER_MS, fill: 'backwards' };
+    const at = (dx, dy, z, large = 1) => `translate(${dx}px, ${dy}px) rotate(${z}deg) scale(${large})`;
     die.style.transform = at(0, 0, tilt);
     if (meat) { // a dead weight: it slaps down, gives once and stays
       die.style.transformOrigin = '50% 100%';
       die.animate([
-        { transform: at(side, -drop, 0), easing: 'cubic-bezier(.6, 0, 1, .7)' },
+        { transform: at(side, -drop, 0, whirled ? small : 1), easing: 'cubic-bezier(.6, 0, 1, .7)' },
         { offset: 0.42, transform: at(side * 0.12, 0, tilt), easing: 'ease-out' },
         { offset: 0.5, transform: `${at(side * 0.06, 0, tilt)} scale(1.09, .87)`, easing: 'cubic-bezier(.2, .6, .2, 1)' },
         { transform: at(0, 0, tilt) },
       ], options);
     } else die.animate([
-      { transform: at(side, -drop, 0), easing: 'cubic-bezier(.45, 0, 1, .8)' },
-      { offset: 0.42, transform: at(side * 0.3, 0, -tilt * 3), easing: 'cubic-bezier(0, .5, .5, 1)' },
-      { offset: 0.62, transform: at(side * 0.12, -34, tilt * 2), easing: 'cubic-bezier(.5, 0, 1, .6)' },
+      { transform: at(side, -drop, 0, small), easing: 'cubic-bezier(.45, 0, 1, .8)' },
+      { offset: 0.42, transform: at(side * 0.3, 0, -tilt * 3, small), easing: 'cubic-bezier(0, .5, .5, 1)' },
+      { offset: 0.62, transform: at(side * 0.12, -bounce, tilt * 2, (2 * small + 1) / 3), easing: 'cubic-bezier(.5, 0, 1, .6)' },
       { offset: 0.8, transform: at(side * 0.03, 0, tilt), easing: 'cubic-bezier(0, .5, .5, 1)' },
-      { offset: 0.9, transform: at(0, -7, tilt), easing: 'ease-in' },
+      { offset: 0.9, transform: at(0, -bounce / 5, tilt), easing: 'ease-in' },
       { transform: at(0, 0, tilt) },
     ], options);
     die.firstChild.animate([
