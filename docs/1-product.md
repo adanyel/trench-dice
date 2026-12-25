@@ -46,14 +46,15 @@ Switching it off without rolling brings back the last roll.
 
 The panel recalls the cost in Blood Markers, but the app does not count them. The app always reopens with 2 dice, even with `Keep after roll`.
 
-## A single D6
+## A single D6, D3 or D66
 
 For charges, roll-offs, D3 rolls and the tables of the campaign. `D6` at the top, beside the menu, rolls one at once from any view.
 
 - The die lies large over the screen, with its value and, under it, what it is worth as a D3 (half, rounded up). A tap puts it away; `D6` again rolls again.
 - What was set for the next roll and the last result stay as they were.
-- It is saved in the log as `D6`, but does not count as lucky or unlucky.
-- For a D66, roll twice: tens first, then units.
+- It is saved in the log as `D6`, `D3` or `D66`, but does not count as lucky or unlucky.
+- Holding `D6` down offers `D6`, `D3` and `D66`: slide onto one and let go, or let go and tap it. The button stays a D6 for the next tap.
+- A D3 is a D6 halved, rounded up (page 12 of the rulebook). A D66 is two dice, the left one for the tens and the right one for the units (page 53).
 
 ## Odds
 
@@ -97,7 +98,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Symbols on the dice
 
-Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: New Antioch, Trench Pilgrims, Iron Sultanate, Heretic Legion, Black Grail and Serpent Court. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
+Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: shield, burning heart, crescent, horned sword, fly and serpents. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 ## Lettering
 
@@ -148,10 +149,10 @@ The dice give something off, a little while they lie still and more when they la
 | Default | A faint band of light | Dust |
 | Bones | Nothing | Dust |
 | Flesh | A dark stain under it | Drops of blood |
-| Antioch | Nothing | Dust |
-| Pilgrims | A thread of smoke, as from a candle | Smoke |
-| Sultanate | Now and then a glint | Glints |
-| Heretic | A little smoke, now and then a glint | Sparks |
+| Trench | Nothing | Dust |
+| Relic | A thread of smoke, as from a candle | Smoke |
+| Mosaic | Now and then a glint | Glints |
+| Spikes | A little smoke, now and then a glint | Sparks |
 | Serpent | Green vapour | Green cloud |
 | Thorns, Fangs | Nothing | Drops of blood |
 | Plain | A faint band of light | Nothing |
@@ -162,7 +163,7 @@ With a Bloodbath on, blood also drips from the button. Discarded dice give off n
 
 Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `Music` in the menu, off at first and remembered, switches it on, with a few notes at once to show that it works. When the app is opened again it starts with the first tap, because phones allow no sound before, and it stops when the app is left. On an iPhone it is heard with the silent switch on too, and it may stop music from other apps.
 
-`Dice and voice`, a switch of its own, off at first too, gives every kind of dice the sound of what it is made of: bone for Default, Bones, Plain, Antioch, Pilgrims, Thorns and Fangs, metal for Gunmetal, Brass, Heretic and `Deadly`, stone for Marble, Lapis, Sultanate and Serpent, glass for Obsidian, cracking embers, and wet meat for Flesh, Plague and Demon. All of them low and dirty, on rotten planks, with a gun far away as they land. They knock together while `Roll` is held; with many dice only five are heard. A deep voice calls out when a Bloodbath is switched on (`Bloodbath` or `Finish him`) and, in the advanced mode, when the result is Out of Action (`Out of Action`, `Death`, `Go to hell`, `Piece of cake` or `You are death`): at random, each phrase in six versions, never the same twice in a row. When every die that counts is a 1, it laughs. The music sinks while it speaks. `Volume`, under `Music` while that is on, sets how loud the music is; half way at first, and remembered.
+`Dice and voice`, a switch of its own, off at first too, gives every kind of dice the sound of what it is made of: bone for Default, Bones, Plain, Trench, Relic, Thorns and Fangs, metal for Gunmetal, Brass, Spikes and `Deadly`, stone for Marble, Lapis, Mosaic and Serpent, glass for Obsidian, cracking embers, and wet meat for Flesh, Plague and Demon. All of them low and dirty, on rotten planks, with a gun far away as they land. They knock together while `Roll` is held; with many dice only five are heard. A deep voice calls out when a Bloodbath is switched on (`Bloodbath` or `Finish him`) and, in the advanced mode, when the result is Out of Action (`Out of Action`, `Death`, `Go to hell`, `Piece of cake` or `You are death`): at random, each phrase in six versions, never the same twice in a row. When every die that counts is a 1, it laughs. The music sinks while it speaks. `Volume`, under `Music` while that is on, sets how loud the music is; half way at first, and remembered.
 
 ## Log
 
@@ -171,7 +172,7 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 - Each row has the time, the modifier, every die (discarded ones faded) and the total. The latest is at the top.
 - At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with how rare it was: `Unlucky, 1 in 259`.
 - With two players there is one summary for each, side by side, under `Faithful` and `Heretics`. Each roll names its side.
-- A single D6 says `D6` in place of the modifier, and its value as a D3.
+- A single die says `D6`, `D3` or `D66` in place of the modifier; a D6 also says its value as a D3.
 - Rolls made in the advanced mode also say `Action` or `Injury`.
 - The log survives closing the app and restarting the phone.
 - `New game` asks for confirmation and starts a new game. Earlier games can still be read, with the date and time they started.
@@ -180,4 +181,4 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
 ## Out of scope
 
-The full text of the Success and Injury tables, Blood and Blessing Markers, D3, D66, Exploration dice, warbands, accounts, syncing between phones.
+The full text of the Success and Injury tables, Blood and Blessing Markers, Exploration dice, warbands, accounts, syncing between phones.

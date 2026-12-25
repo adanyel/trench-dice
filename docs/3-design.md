@@ -49,7 +49,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Dice
 
-Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers, Antioch, Pilgrims, Sultanate, Heretic, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
+Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers, Trench, Relic, Mosaic, Spikes, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
 
 - The scene takes on the light of the chosen dice, and so does the enamel of `Roll`: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. Default and Bones leave the original colours; Plain Colours never changes its background.
 - The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
@@ -58,7 +58,7 @@ Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble
 - Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
 
 - All but Default, Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
-- Five are after factions, as Plague is after the Black Grail: Antioch is duckboard with spent cartridges for dots, Pilgrims vellum with seals of red wax under tallow, Sultanate glazed tiles joined in brass, Heretic black iron with bloody spikes, Serpent wet scales inlaid with gold. Thorns wears a crown of thorns and Fangs has teeth all round. The spikes stick out of the face, which is smaller to make room.
+- Five take after factions of the game, but never carry their names, which are trademarks: Trench is duckboard with spent cartridges for dots, Relic vellum with seals of red wax under tallow, Mosaic glazed tiles joined in brass, Spikes black iron with bloody spikes, Serpent wet scales inlaid with gold. Thorns wears a crown of thorns and Fangs has teeth all round. The spikes stick out of the face, which is smaller to make room.
 - The signs of the factions are our own, never their official marks: a shield over bayonets, a burning heart, a crescent with a star of eight points, a sword with horns, a fly, a serpent with seven heads.
 - In the air the dice are smaller: a cube that turns needs far more room than one lying flat, and they ran into each other. The lower rows land first.
 - Flesh is meat going off, matt and heavy. It falls flat, gives once and stays, with a dark stain under it: no bounce and no wobble, which made it look like jelly.

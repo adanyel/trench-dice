@@ -16,6 +16,14 @@ export const ownDice = (roll) => (isBloodbath(roll) ? 'blood' : roll.deadly ? 'd
 // The rulebook reads a D3 on a D6: half of it, rounded up.
 export const half = (value) => Math.ceil(value / 2);
 
+// The rolls of the D6 button: what they add up to is read on the dice, not a sum. A D66 is two dice, tens and units.
+export const SINGLES = {
+  D6: { base: 1, read: ([die]) => die },
+  D3: { base: 1, read: ([die]) => half(die) },
+  D66: { base: 2, read: ([tens, units]) => tens * 10 + units },
+};
+export const singleName = ({ die }) => die ?? 'D6'; // rolls saved before the D3 and the D66 have no name
+
 // A single D6 is neither a success roll nor an injury: it has no luck and is not the last roll on screen.
 export const isSingle = ({ kind }) => kind === 'die';
 
@@ -29,7 +37,7 @@ export function describe(roll) {
 
 // The small line under a roll in the log: only what the dice don't show already.
 export function remark(roll) {
-  if (isSingle(roll)) return `D3: ${half(roll.total)}`;
+  if (isSingle(roll)) return { D6: `D3: ${half(roll.total)}`, D3: 'Half, rounded up', D66: 'Tens, then units' }[singleName(roll)];
   if (roll.kind === 'hit') return 'Action';
   if (roll.base !== NORMAL) return describe({ ...roll, mod: 0 });
   return roll.kind === 'injury' ? `Injury${roll.injury ? ` ${flat(roll.injury)}` : ''}` : '';

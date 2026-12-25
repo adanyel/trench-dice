@@ -16,7 +16,7 @@ import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
 import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
-import { NORMAL, describe, flat, half, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
+import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, singleName } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
 
@@ -332,16 +332,18 @@ async function throwDice(whirled) {
   $('spoken').textContent = `Total ${total}.${verdict}${fate} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
-/* A single D6: for a charge, a roll-off, a D3. It lies over the screen and leaves the next roll and the last one alone. */
+/* A single D6, D3 or D66: for a charge, a roll-off, the tables of a campaign. It lies over the screen and leaves the next roll and the last one alone. */
 
 let casting = 0; // counts the throws, so that an old one can't write over a new one
 let single = false; // in the air
 
-async function throwSingle() {
+async function throwSingle(die = 'D6') {
   if (rolling || single) return;
   openPanel(null);
   showOdds(false);
-  const result = { ...roll({ base: 1 }), kind: 'die', ...(two && { player, side: sideName(player) }) };
+  const { base, read } = SINGLES[die];
+  const thrown = roll({ base });
+  const result = { ...thrown, total: read(thrown.dice), kind: 'die', die, ...(two && { player, side: sideName(player) }) };
   log.add(result);
   $('warning').hidden = log.saved;
   const mine = ++casting, box = $('single-die');
@@ -349,7 +351,7 @@ async function throwSingle() {
   sizeSingle();
   $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
   dress(box, currentLook().skin);
-  const land = () => sound.land(currentLook().skin, 1);
+  const land = () => sound.land(currentLook().skin, base);
   if (calm.matches) {
     drawDice(box, result.dice, solid());
     land();
@@ -360,8 +362,8 @@ async function throwSingle() {
     single = false;
   }
   $('single-total').textContent = result.total;
-  $('single-half').textContent = `D3: ${half(result.total)}`;
-  $('spoken').textContent = `D6: ${result.total}. As a D3: ${half(result.total)}.`;
+  $('single-half').textContent = remark(result);
+  $('spoken').textContent = `${die}: ${result.total}. ${remark(result)}.`;
   showLuck(); // the number of rolls in the menu
 }
 
@@ -488,7 +490,7 @@ function rollList(rolls, name) {
   const both = rolls.some((r) => r.player === 2);
   return el('ol', { className: 'rolls' }, ...rolls.toReversed().map((r) => el('li', {},
     el('time', {}, clock.format(r.at), ...(both ? [el('small', { textContent: name(r.player ?? 1) })] : [])),
-    el('span', { textContent: isSingle(r) ? 'D6' : signed(r.mod) }),
+    el('span', { textContent: isSingle(r) ? singleName(r) : signed(r.mod) }),
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
       ...(remark(r) ? [el('small', { className: isBloodbath(r) ? 'bloodied' : '', textContent: remark(r) })] : []),
@@ -548,12 +550,12 @@ function openSheet(id) {
 
 /* Small panels under the top bar: they close on any tap outside, which still counts as a tap. */
 
-const panels = { 'open-menu': 'menu', bloodbath: 'options' };
+const panels = { 'open-menu': 'menu', bloodbath: 'options', d6: 'kinds' };
 
 function openPanel(opener) {
   for (const [button, panel] of Object.entries(panels)) {
     $(panel).hidden = button !== opener;
-    if (button === 'open-menu') $(button).setAttribute('aria-expanded', button === opener);
+    if ($(button).hasAttribute('aria-expanded')) $(button).setAttribute('aria-expanded', button === opener);
   }
 }
 
@@ -584,7 +586,35 @@ $('sky').addEventListener('pointerdown', ({ target, clientX }) => {
   }
 });
 
-$('d6').onclick = throwSingle;
+// A tap rolls a D6. Holding it down offers the D3 and the D66 too: slide onto one, or let go and tap it.
+let offering = 0, offered = false;
+const pointed = ({ clientX, clientY }) => document.elementFromPoint(clientX, clientY)?.closest('#kinds button');
+const mark = (chosen) => { for (const button of $('kinds').children) button.classList.toggle('pointed', button === chosen); };
+$('d6').onpointerdown = (event) => {
+  offered = false;
+  clearTimeout(offering);
+  if (event.button || rolling || single) return;
+  offering = setTimeout(() => {
+    offered = true;
+    closeSingle();
+    openPanel('d6');
+  }, HOLD_MS);
+};
+$('d6').onpointermove = (event) => { if (offered) mark(pointed(event)); };
+addEventListener('pointerup', (event) => {
+  clearTimeout(offering);
+  mark(null);
+  if (offered && event.target.closest?.('#d6')) pointed(event)?.click();
+  setTimeout(() => { offered = false; }, 50); // after the click, if there is one
+});
+addEventListener('pointercancel', () => { clearTimeout(offering); mark(null); });
+$('d6').oncontextmenu = (event) => event.preventDefault();
+$('d6').onclick = () => {
+  if (!offered) throwSingle(); // the click that ends a long press is not a roll
+  offered = false;
+};
+$('d6').onkeydown = ({ key }) => { if (key === 'ArrowDown') { openPanel('d6'); $('kinds').firstElementChild.focus(); } };
+for (const button of $('kinds').children) button.onclick = () => throwSingle(button.textContent);
 addEventListener('resize', sizeSingle);
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 // Plain switches: one tap on, one tap off, and both can be on. Switching on also offers the injury modifier.

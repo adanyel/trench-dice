@@ -90,7 +90,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 
 - Every roll is saved before its animation.
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
-- Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`.
+- Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`; `die` says whether it was a `D6`, a `D3` or a `D66` (`base: 2`), and is missing in older rolls. `total` is the value read on the dice, not their sum.
 - Rolls have a `player` only when `2 players` is on; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
 - Mode, number of players, their sides, theme, dice with their colours, `Keep after roll`, `Effects`, `Music` with its volume and `Dice and voice` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.

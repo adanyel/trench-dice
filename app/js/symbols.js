@@ -28,12 +28,12 @@ export const SIXES = [
   { id: 'invert', name: 'Inverted cross' },
   { id: 'keys', name: 'Papal keys' },
   { id: 'grail', name: 'Holy Grail' },
-  { id: 'antioch', name: 'New Antioch' }, // from here on, signs of our own for the factions
-  { id: 'pilgrims', name: 'Trench Pilgrims' },
-  { id: 'sultan', name: 'Iron Sultanate' },
-  { id: 'legion', name: 'Heretic Legion' },
-  { id: 'fly', name: 'Black Grail' },
-  { id: 'serpent', name: 'Serpent Court' },
+  { id: 'antioch', name: 'Shield' }, // plain names from here on: those of the factions are trademarks
+  { id: 'pilgrims', name: 'Burning heart' },
+  { id: 'sultan', name: 'Crescent' },
+  { id: 'legion', name: 'Horned sword' },
+  { id: 'fly', name: 'Fly' },
+  { id: 'serpent', name: 'Serpents' },
 ];
 
 // Which ink stands out on which dice; on the others, dark.
