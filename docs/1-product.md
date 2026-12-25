@@ -139,13 +139,14 @@ The dice give something off, a little while they lie still and more when they la
 | Dice | At rest | Landing |
 |---|---|---|
 | Bloodbath and Demon | Blood runs down the faces and drips from the lower edge | Drops fly |
-| Gunmetal, Brass | A band of light, now and then a glint | Sparks |
-| Obsidian | A band of light, dark smoke | Dark smoke |
-| Marble | A band of light, now and then a glint | White dust |
-| Lapis | A band of light, golden glints | Glints |
+| Gunmetal, Brass | Now and then a glint | Sparks |
+| Obsidian | Dark smoke | Dark smoke |
+| Marble | Now and then a glint | White dust |
+| Lapis | Golden glints | Glints |
 | Plague | Green vapour and bubbles | Green cloud |
-| Embers | They glow and fade, with smoke and sparks | Sparks and smoke |
-| Default, Bones | A faint band of light | Dust |
+| Embers | Smoke and sparks | Sparks and smoke |
+| Default | A faint band of light | Dust |
+| Bones | Nothing | Dust |
 | Flesh | A dark stain under it | Drops of blood |
 | Plain | A faint band of light | Nothing |
 
