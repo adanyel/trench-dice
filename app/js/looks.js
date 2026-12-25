@@ -178,12 +178,14 @@ export function fetchDice(arrived) {
   }
 }
 
-// The same for the symbols: those in use, for both players and with the dice of a Bloodbath and of a DEADLY weapon.
+// The same for the symbols: those in use, for both players and with the dice of a Bloodbath and of a DEADLY weapon; or
+// all of them, for the lists where they are picked.
 const carved = new Set();
-export function fetchSymbols(arrived) {
+export function fetchSymbols(arrived, all = false) {
   const mine = [look, { ...look, ...secondDice(look, other), pips: other.pips ?? look.pips, six: other.six ?? look.six }];
   const wanted = mine.flatMap(({ skin, dice, pips, six }) => [inkOn(skin, isLight(dice)), 'gold', 'pale']
     .flatMap((ink) => [pips !== 'dots' && picture(pips, ink), six !== 'normal' && picture(six, ink)]));
+  if (all) wanted.push(...[...PIPS, ...SIXES].filter(({ id }) => id !== 'dots' && id !== 'normal').flatMap(({ id }) => ['dark', 'gold', 'pale'].map((ink) => picture(id, ink))));
   for (const src of new Set(wanted.filter(Boolean))) {
     if (carved.has(src)) continue;
     carved.add(src);
