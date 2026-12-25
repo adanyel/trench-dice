@@ -37,7 +37,7 @@ app/                      everything that gets published
   js/awake.js             keeps the screen on
   js/sound.js             wind, guns and notes, worked out on the phone, and the voice
   js/clatter.js           knocks of the dice, one sound for each material
-  voice/                  the words called out, made by assets/voice.py
+  voice/                  what the voice calls out, made by assets/voice.py
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)
   photo/                  rendered 3D trench
@@ -50,7 +50,7 @@ app/                      everything that gets published
   sw.js                   offline use
 assets/dice/              3D models of dice, pictures of the six, their embers and the icon
 assets/trench.py          3D model of the trench, for Blender
-assets/voice.py           the voice, spoken by Kokoro (Apache License 2.0) and made deeper
+assets/voice.py           makes the recorded voice deep
 assets/pieces.py          models of the buttons, for Blender
 assets/carve.js           models of the symbols (WebGL)
 assets/carve.mjs          renders them with Chrome into app/pieces/carved

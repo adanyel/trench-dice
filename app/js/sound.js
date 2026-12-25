@@ -128,14 +128,26 @@ export function compose(ctx, end) {
   };
 }
 
-const WORDS = ['bloodbath', 'out-of-action'];
-const LATE = 700; // ms after which a word is no longer worth saying
+// What the voice may call out for each event. Each was spoken three times and made deep in two ways.
+export const CALLS = {
+  bloodbath: ['bloodbath', 'finish-him'],
+  out: ['out-of-action', 'death', 'go-to-hell', 'piece-of-cake', 'you-are-death'],
+};
+export const TAKES = [1, 2, 3], WAYS = ['deep', 'demon'];
+const LATE = 700; // ms after which a call is no longer worth making
+
+// Any of them, but never the same twice in a row; with enough of them, not even the same words.
+export function another(event, last) {
+  const all = CALLS[event].flatMap((words) => TAKES.flatMap((take) => WAYS.map((way) => ({ words, file: `${words}-${take}-${way}` }))));
+  return pick(all.filter(({ words, file }) => (CALLS[event].length > 2 ? words !== last?.words : file !== last?.file)));
+}
 
 // The music of the trench, and apart from it the dice with a voice that calls out. Each has its own switch.
 // The phone only lets a page be heard after a tap, so it starts with the first one.
 export function createSound() {
   let ctx = null, trench = null, gate = null, clatter = null, table = null, music = false, dice = false;
-  const timers = {}, words = {};
+  let speaking = null;
+  const timers = {}, next = {};
   const every = (name, low, high) => {
     clearTimeout(timers[name]);
     timers[name] = setTimeout(() => {
@@ -157,9 +169,13 @@ export function createSound() {
     table = ctx.createDynamicsCompressor();
     table.connect(ctx.destination);
     clatter = createClatter(ctx, table);
-    for (const word of WORDS) {
-      words[word] = fetch(`voice/${word}.mp3`).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).catch(() => null); // then it says nothing
-    }
+    for (const event in CALLS) prepare(event);
+  }
+
+  // Chosen and made ready beforehand, or it would come late.
+  function prepare(event) {
+    const { words, file } = another(event, next[event]);
+    next[event] = { words, file, buffer: fetch(`voice/${file}.mp3`).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).catch(() => null) }; // then it says nothing
   }
 
   function wake() {
@@ -202,16 +218,21 @@ export function createSound() {
     },
     land(skin, count) { if (audible()) clatter.land(skin, count); },
     shake: (skin) => (audible() ? clatter.shake(skin) : () => {}),
-    async say(word) {
+    // Works out the sound of these dice before they are thrown.
+    ready(skin) { if (clatter && dice) clatter.ready(skin); },
+    // `event` is one of CALLS.
+    async say(event) {
       if (!dice || !ctx) return;
       const asked = performance.now();
       if (ctx.state !== 'running') await ctx.resume().catch(() => {});
-      const buffer = await words[word];
+      const buffer = await next[event]?.buffer;
+      if (next[event]) prepare(event);
       if (!buffer || !audible() || performance.now() - asked > LATE) return;
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(table);
-      source.start();
+      speaking?.stop(); // one voice
+      speaking = ctx.createBufferSource();
+      speaking.buffer = buffer;
+      speaking.connect(ctx.destination);
+      speaking.start();
     },
   };
 }

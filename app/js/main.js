@@ -63,6 +63,7 @@ let waiting = false; // a Bloodbath or a DEADLY weapon was switched on and its d
 function draw(values, own) {
   dress($('dice'), own ?? currentLook().skin); // a Bloodbath always gets the demonic ones, a DEADLY weapon the black iron
   drawDice($('dice'), values, solid());
+  sound.ready(skinNow());
 }
 
 // Safari may leave a die clear when a picture on it arrives late.
@@ -316,7 +317,7 @@ async function throwDice(whirled) {
   showNext();
 
   showResult(result);
-  if (advanced && outcome(result.kind, result.total).name === 'Out of Action') sound.say('out-of-action');
+  if (advanced && outcome(result.kind, result.total).name === 'Out of Action') sound.say('out');
   showLuck(); // only now, or it would give the result away
   const { dice, kept, total } = result;
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';

@@ -10,7 +10,7 @@ This project is an independent production and is not affiliated with or sponsore
 
 Trench Crusade was created by Mike Franchina, and the tabletop wargame by Mike Franchina, Tuomas Pirinen and James Sherriff. The game, its rules, names and terms belong to Factory Fortress Inc. The official site is <https://www.trenchcrusade.com>.
 
-No logos, artwork or rulebook pages from the game are included. The voice is made with Kokoro, an open speech model under the Apache License 2.0. The typefaces are under the SIL Open Font License, except Special Elite, under the Apache License 2.0; each licence is in [app/fonts](app/fonts), and `About` in the app names their authors.
+No logos, artwork or rulebook pages from the game are included. The voice was recorded for this app. The typefaces are under the SIL Open Font License, except Special Elite, under the Apache License 2.0; each licence is in [app/fonts](app/fonts), and `About` in the app names their authors.
 
 ## Getting started
 

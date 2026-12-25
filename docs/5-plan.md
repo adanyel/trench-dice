@@ -80,6 +80,10 @@ New dice next to the flat one, which stays the first choice, Flesh among them, n
 
 Dice with a sound of their own, a voice for Bloodbath and Out of Action, and `Music` on a switch apart: built and tried in Chrome on 25 December 2026.
 
+## Version 17
+
+Lower, dirtier dice and a recorded voice with seven phrases picked at random: built and tried in Chrome on 25 December 2026.
+
 ## To consider after a few games
 
 - Native app with Capacitor.
