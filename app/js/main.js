@@ -18,7 +18,7 @@ import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, singleName } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', MARKS_KEY = 'trench-dice-modifiers';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -550,7 +550,7 @@ function openSheet(id) {
 
 /* Small panels under the top bar: they close on any tap outside, which still counts as a tap. */
 
-const panels = { 'open-menu': 'menu', bloodbath: 'options', d6: 'kinds' };
+const panels = { 'open-menu': 'menu', bloodbath: 'options', d6: 'kinds', 'open-marks': 'marks' };
 
 function openPanel(opener) {
   for (const [button, panel] of Object.entries(panels)) {
@@ -616,6 +616,7 @@ $('d6').onclick = () => {
 $('d6').onkeydown = ({ key }) => { if (key === 'ArrowDown') { openPanel('d6'); $('kinds').firstElementChild.focus(); } };
 for (const button of $('kinds').children) button.onclick = () => throwSingle(button.textContent);
 addEventListener('resize', sizeSingle);
+$('open-marks').onclick = () => openPanel($('marks').hidden ? 'open-marks' : null);
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 // Plain switches: one tap on, one tap off, and both can be on. Switching on also offers the injury modifier.
 function toggle(bath, weapon) {
@@ -641,6 +642,21 @@ $('keep').onclick = () => {
   keepAfterRoll = !keepAfterRoll;
   showKeep();
   try { localStorage.setItem(KEEP_KEY, keepAfterRoll ? 'yes' : 'no'); } catch { /* lasts until closing */ }
+};
+
+// The panel of modifiers of the advanced mode: off until it is asked for.
+let marking = false;
+try { marking = localStorage.getItem(MARKS_KEY) === 'yes'; } catch { /* start without */ }
+const showMarking = () => { $('marking').setAttribute('aria-checked', marking); expert.marking = marking; };
+showMarking();
+$('marking').onclick = () => {
+  if (rolling) return;
+  marking = !marking;
+  showMarking();
+  try { localStorage.setItem(MARKS_KEY, marking ? 'yes' : 'no'); } catch { /* lasts until closing */ }
+  if (!advanced) return;
+  redraw();
+  showNext();
 };
 
 let lively = true; // everything that moves only to be looked at; the dice tumble either way

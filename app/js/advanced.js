@@ -3,6 +3,7 @@
 
 import { createChart } from './chart.js';
 import { INJURY, MAX_MOD, percent } from './dice.js';
+import { armourLeft, diceOf, panel, tags, toggle, withoutDice } from './marks.js';
 import { place } from './place.js';
 import { forecast, likeliest, netInjury, outcome, shares, summary } from './rules.js';
 import { flat, minus, ownDice } from './words.js';
@@ -10,7 +11,7 @@ import { flat, minus, ownDice } from './words.js';
 const MOST_ARMOUR = -INJURY.min;
 const $ = (id) => document.getElementById(id);
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
-const fresh = () => ({ mod: 0, injury: 0, armour: 0, bloodbath: false, deadly: false });
+const fresh = () => ({ mod: 0, injury: 0, armour: 0, bloodbath: false, deadly: false, marks: [] });
 
 // `onChange()` runs after every tap that changes the next roll.
 export function createAdvanced(onChange) {
@@ -18,6 +19,8 @@ export function createAdvanced(onChange) {
   let kind = 'hit';
   let thrown = null; // the roll on screen, until the next one is touched
   let total = null; // its total, once the dice have landed
+  let thrownMarks = []; // the modifiers it was thrown with
+  let marking = false; // the panel of modifiers is in use
 
   // Fills the whole screen, but the bars stand on the line of figures under them.
   const chart = createChart($('backdrop'), () => {
@@ -33,14 +36,15 @@ export function createAdvanced(onChange) {
 
   // What Roll will throw.
   const plan = () => {
-    const { mod, injury, armour, bloodbath, deadly } = sets[kind];
-    return { kind, base: 2 + bloodbath + deadly, mod, injury: netInjury(injury, armour), deadly };
+    const { mod, injury, armour, bloodbath, deadly, marks } = sets[kind];
+    return { kind, base: 2 + bloodbath + deadly, mod: clamp(mod + diceOf(marks), -MAX_MOD, MAX_MOD), injury: netInjury(injury, armourLeft(armour, marks)), deadly };
   };
 
   const touch = (change) => {
     Object.assign(sets[kind], change);
     thrown = total = null;
     chart.unpick();
+    showMarks(); // first: it moves the dice, and what they give off follows them
     onChange();
   };
 
@@ -63,6 +67,18 @@ export function createAdvanced(onChange) {
     $('every-chance').innerHTML = `<tr><th>Total</th><th>Odds</th></tr>${drawn.chances.map(([t, p]) => `<tr><td>${minus(t)}</td><td>${percent(p)}</td></tr>`).join('')}`;
   }
 
+  function showMarks() {
+    const { armour, marks } = sets[kind];
+    $('open-marks').hidden = !marking;
+    $('open-marks').lastElementChild.textContent = marks.length || '';
+    for (const box of $('marks').children) box.hidden = box.dataset.kind !== kind;
+    for (const button of $('marks').querySelectorAll('[data-mark]')) button.setAttribute('aria-pressed', marks.includes(button.dataset.mark));
+    for (const button of $('marks').querySelectorAll('[data-armour]')) button.setAttribute('aria-pressed', +button.dataset.armour === armour);
+    // A model Out of Action is taken away: no markers to place.
+    const gone = total !== null && outcome(thrown.kind, total).name === 'Out of Action';
+    $('tags').innerHTML = gone ? '' : tags(thrown ? thrownMarks : marks, armour, !!thrown).map(({ text, blood }) => `<span${blood ? ' class="blood"' : ''}>${text}</span>`).join('');
+  }
+
   function show() {
     const { injury, armour, bloodbath, deadly } = sets[kind];
     $('kind-hit').setAttribute('aria-pressed', kind === 'hit');
@@ -78,6 +94,7 @@ export function createAdvanced(onChange) {
     $('plate-more').disabled = armour >= MOST_ARMOUR;
     $('frenzy').setAttribute('aria-pressed', bloodbath);
     $('lethal').setAttribute('aria-pressed', deadly);
+    showMarks();
     drawChart();
   }
 
@@ -98,16 +115,30 @@ export function createAdvanced(onChange) {
   $('frenzy').onclick = () => touch({ bloodbath: !sets.injury.bloodbath });
   $('lethal').onclick = () => touch({ deadly: !sets.injury.deadly });
 
+  $('marks').innerHTML = panel(MOST_ARMOUR);
+  $('marks').onclick = ({ target }) => {
+    const { mark, armour } = target.closest('button')?.dataset ?? {};
+    if (mark) touch({ marks: toggle(sets[kind].marks, mark) });
+    else if (armour) touch({ armour: +armour });
+  };
+
   return {
     plan,
     show,
     get landed() { return total !== null; },
     get dice() { return ownDice(plan()); },
-    step(by) { touch({ mod: clamp(sets[kind].mod + by, -MAX_MOD, MAX_MOD) }); },
-    zero() { touch({ mod: 0 }); },
+    // The counter shows the taps and the panel together, so it moves from there.
+    step(by) { touch({ mod: clamp(plan().mod + by, -MAX_MOD, MAX_MOD) - diceOf(sets[kind].marks) }); },
+    zero() { touch({ mod: 0, marks: withoutDice(sets[kind].marks) }); },
+    // Without the panel nothing it set is left behind.
+    set marking(on) {
+      marking = on;
+      if (!on) for (const set of Object.values(sets)) set.marks = [];
+    },
     // The chart stays on this roll while the controls go back to the next one.
     launch(roll, keep) {
       thrown = roll;
+      thrownMarks = sets[kind].marks;
       total = null;
       chart.unpick();
       if (!keep) sets[kind] = fresh();
@@ -121,6 +152,7 @@ export function createAdvanced(onChange) {
     restore(settings) {
       sets.hit = settings?.hit ?? fresh();
       sets.injury = settings?.injury ?? fresh();
+      this.marking = marking;
       kind = settings?.kind ?? 'hit';
       this.clear();
     },
