@@ -96,6 +96,8 @@ A panel with the modifiers of the rulebook, one button each, was published on 25
 
 ## To consider after a few games
 
+Three and four players: the official [All Out War](https://www.trenchcrusade.com/trench-wire/rules/all-out-war-multiplayer-rules/) supplement has scenarios for them (3 to 8 against each other, 2 against 2, 3 or 4 with alliances). Its general rules change the order of play, not the rolls. The app would need a way to say who is rolling, since the screen only turns between two, and two more colours.
+
 - Native app with Capacitor.
 
 Ruled out on 22 December 2026: undoing the last roll, labels on rolls. The log only serves to judge luck in the rolls. Exporting it was ruled out the same day, then asked for on 24 December.

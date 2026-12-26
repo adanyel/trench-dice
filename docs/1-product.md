@@ -176,15 +176,18 @@ Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `
 
 The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
-- Each row has the time, the modifier, every die (discarded ones faded) and the total. The latest is at the top.
-- At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with the chance it had: `Unlucky, 81% chance of 7+`.
-- With two players there is one summary for each, side by side, under `Faithful` and `Heretics`. Each roll names its side.
-- A single die says `D6`, `D3` or `D66` in place of the modifier; a D6 also says its value as a D3.
-- Rolls made in the advanced mode also say `Action` or `Injury`.
+- A game has two pages, `Summary` and `Rolls`.
+- **Everything is about one game.** Nothing is compared or added up across games: people share the phone and may forget to change the names. A line such as `Luckier than 19% of games` was drawn and dropped, because it read as a comparison with other games.
+- `Summary`, for each player: successes above or below the expected ones as one number (`−1.9`) with the count of unlucky and lucky rolls, the same number as it grew during the game, successes and `Out of Action` against the expected ones, every roll as made or missed with the longest run of misses and how rare it was (`5 missed in a row, 1 in 79`), and up to two lucky and two unlucky rolls to remember.
+- Expected successes are the sum of the chances each roll had, with its own dice and modifiers. The rarity of a run is the chance of missing all of those rolls, not of finding such a run somewhere in the game.
+- `Out of Action` counts only rolls known to be injuries: those of the advanced mode, a Bloodbath or a DEADLY weapon.
+- `Rolls`: the time, every die (discarded ones faded), what the roll was, the total and its result, the latest at the top. Unlucky and lucky ones say the chance they had. It can be narrowed to one player or to the rolls against the odds.
+- A single die says `D6`, `D3` or `D66`; a D6 also says its value as a D3.
+- With two players each has a colour and can have a name, up to 14 letters, with the pencil in `Summary`. Without one they are `Faithful` and `Heretics`. Names belong to one game: `New game` asks for them again, empty. Those of an earlier game can be corrected.
 - The log survives closing the app and restarting the phone.
-- `New game` asks for confirmation and starts a new game. Earlier games can still be read, with the date and time they started.
-- The bin beside a game, the one being played or an earlier one, deletes it whole after a confirmation. Single rolls cannot be edited.
-- `Download CSV`, after the games, saves every roll of every game for a spreadsheet: game, date, time, side, kind of roll, modifiers, dice, total, chance of 7+ and whether it was unlucky or lucky. On a phone it opens the share sheet, to save the file or send it.
+- `New game` asks for confirmation and starts a new game. Earlier games are listed under it with the date and time they started, who played and two bars that compare those players; a tap opens one.
+- The bin at the top of a game, the one being played or an earlier one, deletes it whole after a confirmation. Single rolls cannot be edited.
+- `Download CSV`, after the games, saves every roll of every game for a spreadsheet: game, date, time, side, name, kind of roll, modifiers, dice, total, chance of 7+ and whether it was unlucky or lucky. On a phone it opens the share sheet, to save the file or send it.
 
 ## Out of scope
 

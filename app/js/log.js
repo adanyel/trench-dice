@@ -60,6 +60,14 @@ export function createLog(storage, now = Date.now) {
       save();
     },
 
+    // Names belong to one game: the next one starts without them, as other people may be playing.
+    rename(id, names) {
+      if (!games.length) start();
+      const game = games.find((g) => g.id === id) ?? games.at(-1);
+      game.names = Object.fromEntries(Object.entries(names).map(([n, name]) => [n, name.trim()]).filter(([, name]) => name));
+      save();
+    },
+
     // Without the game being played an empty one takes its place, or the next rolls would go into the game before it.
     remove(id) {
       const playing = games.at(-1)?.id === id;
@@ -80,3 +88,6 @@ export function sideOf(rolls, player) {
   if (!last) return SIDES[player - 1];
   return last.player === player ? last.side : SIDES.find((side) => side !== last.side);
 }
+
+// What to call a player of a saved game.
+export const nameOf = (game, player) => game.names?.[player] ?? sideOf(game.rolls, player);

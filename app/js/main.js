@@ -1,4 +1,5 @@
 import { createAdvanced } from './advanced.js';
+import { createBook } from './book.js';
 import { keepAwake } from './awake.js';
 import { whenIdle } from './idle.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
@@ -16,7 +17,7 @@ import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
 import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
-import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, singleName } from './words.js';
+import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
 
@@ -384,6 +385,7 @@ function closeSingle() {
 /* Two players */
 
 const sideName = (n) => SIDES[+((n === 2) !== swapped)];
+const playerName = (n) => log.current.names?.[n] ?? sideName(n);
 let left = {}; // what each player had set when the phone went to the other side
 
 const ownRolls = () => (two ? rollsOf(log.current.rolls, player) : log.current.rolls).filter((r) => !isSingle(r));
@@ -394,13 +396,13 @@ function showLuck() {
   const [first, second] = $('luck').children;
   const found = rolls.length ? count(luck(rolls)) : 'No rolls yet';
   $('luck').hidden = !two && !rolls.length;
-  first.textContent = two ? sideName(player) : found;
+  first.textContent = two ? playerName(player) : found;
   second.textContent = two ? found : `in ${plural(rolls.length, 'roll')}`;
 }
 
 function nameSides() {
-  $('turn').setAttribute('aria-label', `Turn the screen to the ${sideName(3 - player)}`);
-  $('screen').dataset.name = sideName(player);
+  $('turn').setAttribute('aria-label', `Turn the screen to ${playerName(3 - player)}`);
+  $('screen').dataset.name = playerName(player);
   $('sides').hidden = !two;
   $('side-faithful').setAttribute('aria-pressed', sideName(player) === SIDES[0]);
   $('side-heretics').setAttribute('aria-pressed', sideName(player) === SIDES[1]);
@@ -442,7 +444,7 @@ $('turn').onclick = () => {
   left[player] = { simple: { bloody, deadly, mod, injury, waiting }, advanced: expert.settings };
   passTo(3 - player);
   announce();
-  $('spoken').textContent = sideName(player);
+  $('spoken').textContent = playerName(player);
 };
 // Whoever has the phone picks their side, and the other gets the other one.
 function takeSide(name) {
@@ -464,81 +466,37 @@ $('two').onclick = () => {
 
 /* Log */
 
-const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const book = createBook({
+  log, ask, startOver,
+  playing: () => (two ? 2 : 1),
+  name: playerName,
+  rename: async (game) => { if (await askNames(game)) showLuck(); },
+});
+const showLog = () => book.open();
 
-const WORST = 3; // rolls named at the top; the list below marks them all
-
-// How the game went: the rolls against the odds, for each player when there are two.
-function summary(rolls, name) {
-  const named = (title, list) => (list.length ? [el('h3', { textContent: title }),
-    el('ul', { className: 'odd-ones' }, ...list.slice(0, WORST).map((r) => el('li', {},
-      el('b', { textContent: r.total }), ` with ${describe(r)}`,
-      el('small', { textContent: `${fate(r).great ? 'Super lucky, ' : ''}${percent(fate(r).p)} chance of ${fate(r).goal}+` }))))] : []);
-  const report = (all) => {
-    const own = all.filter((r) => !isSingle(r));
-    const found = luck(own);
-    return [el('h2', { textContent: count(found) }),
-      el('p', { className: 'drift', textContent: `in ${plural(own.length, 'roll')}` }),
-      ...named('Unlucky', found.unlucky), ...named('Lucky', found.lucky)];
-  };
-  const rule = el('p', { className: 'drift rule', textContent: 'Lucky: a success, Down or Out of Action that had a chance of 20% or lower; super lucky, 5% or lower. Unlucky: a better result had 80% or higher.' });
-  if (!rolls.some((r) => r.player === 2)) return [...report(rolls), rule];
-  return [el('div', { className: 'sides' }, ...[1, 2].map((n) =>
-    el('section', {}, el('p', { className: 'who', textContent: name(n) }), ...report(rollsOf(rolls, n))))), rule];
+// Empty fields leave the names of the sides.
+function askNames(game) {
+  const box = $('names'), playing = game.id === log.current.id;
+  for (const n of [1, 2]) {
+    $(`name-${n}`).value = game.names?.[n] ?? '';
+    $(`name-${n}`).placeholder = `Player ${n}`;
+    $(`name-${n}-side`).textContent = playing ? sideName(n) : sideOf(game.rolls, n);
+  }
+  box.returnValue = '';
+  box.showModal();
+  return new Promise((resolve) => {
+    box.addEventListener('close', () => {
+      const yes = box.returnValue === 'yes';
+      if (yes) {
+        log.rename(game.id, { 1: $('name-1').value, 2: $('name-2').value });
+        $('warning').hidden = log.saved;
+        nameSides();
+      }
+      resolve(yes);
+    }, { once: true });
+  });
 }
-
-function rollList(rolls, name) {
-  const both = rolls.some((r) => r.player === 2);
-  return el('ol', { className: 'rolls' }, ...rolls.toReversed().map((r) => el('li', {},
-    el('time', {}, clock.format(r.at), ...(both ? [el('small', { textContent: name(r.player ?? 1) })] : [])),
-    el('span', { textContent: isSingle(r) ? singleName(r) : signed(r.mod) }),
-    el('span', { className: 'values' },
-      ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
-      ...(remark(r) ? [el('small', { className: isBloodbath(r) ? 'bloodied' : '', textContent: remark(r) })] : []),
-      ...[fate(r)].filter(Boolean).map((odd) => el('small', { className: odd.verdict, textContent: `${fateName(odd)}, ${percent(odd.p)} chance of ${odd.goal}+` }))),
-    el('strong', { textContent: r.total }),
-  )));
-}
-
-function showLog() {
-  const { rolls } = log.current;
-  $('new-game').hidden = !rolls.length;
-  $('current').replaceChildren(...(rolls.length
-    ? [...summary(rolls, sideName), rollList(rolls, sideName),
-      bin(log.current, `Delete the game you are playing and its ${plural(rolls.length, 'roll')}?`, startOver)]
-    : [el('p', { textContent: 'No rolls yet. Every roll you make is saved here.' })]));
-
-  $('save-csv').hidden = !rolls.length && !log.previous.length;
-  $('previous').replaceChildren(...(log.previous.length
-    ? [el('h2', { className: 'past', textContent: 'Previous games' }), ...log.previous.map(gameEntry)]
-    : []));
-}
-
-function gameEntry(game) {
-  const name = (n) => sideOf(game.rolls, n); // as they were called then
-  const amount = plural(game.rolls.length, 'roll');
-  return el('div', { className: 'game' },
-    el('details', {},
-      el('summary', {}, el('span', { textContent: day.format(game.startedAt) }), el('span', { textContent: amount })),
-      ...summary(game.rolls, name),
-      rollList(game.rolls, name)),
-    bin(game, `Delete this game and its ${amount}?`, () => {}));
-}
-
-// A bin at the end of the first line of a game: the whole game goes, after a question.
-function bin(game, question, then) {
-  const button = el('button', { type: 'button', className: 'plain bin', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>' });
-  button.setAttribute('aria-label', `Delete game, ${day.format(game.startedAt)}`);
-  button.onclick = async () => {
-    if (!await ask(question, 'Delete game', 'Keep')) return;
-    log.remove(game.id);
-    $('warning').hidden = log.saved;
-    then();
-    showLog();
-  };
-  return button;
-}
+$('names-no').onclick = () => $('names').close();
 
 function ask(question, yes, no) {
   const box = $('confirm');
@@ -764,7 +722,7 @@ function showThemes() {
     return choice;
   }));
   $('theme-colours').replaceChildren(...(currentTheme().id === 'plain' ? [colourRow('screen'), colourRow('button')] : []));
-  $('whose').textContent = two ? `Dice for the ${sideName(player)}` : 'Dice';
+  $('whose').textContent = two ? `Dice for ${playerName(player)}` : 'Dice';
   showSkins();
   showLetters();
 }
@@ -938,8 +896,10 @@ $('new-game').onclick = async () => {
   const amount = plural(log.current.rolls.length, 'roll');
   if (await ask(`Start a new game? This one, with ${amount}, stays in the log.`, 'New game', 'Cancel')) {
     log.newGame();
-    showLog();
     startOver();
+    nameSides();
+    showLog();
+    if (two) book.rename(log.current); // whoever plays now may not be who played before
   }
 };
 // The screen as before the first roll of a game.

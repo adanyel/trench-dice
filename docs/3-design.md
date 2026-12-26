@@ -136,26 +136,29 @@ Two still dice and the line `Set your dice, then roll`. No total.
 ```
 ┌───────────────────────────┐
 │ Close            New game │
-│                           │
-│ 3 unlucky, 1 lucky      ⌫ │
-│ in 23 rolls               │
-│                           │
-│ 21:14   −1D   5 (5) 1   6 │
-│ 21:12    0    4 3       7 │
-│ 21:09   +1D   5 (1) 4   9 │
-│                           │
+│ This game               ⌫ │
+│ 26 Dec, 20:12 · 48 rolls  │
+│ [ Summary ][   Rolls    ] │
+│ ┌ Anna ✎ ───┐┌ Luca ✎ ──┐ │
+│ │ −4.6      ││ +0.1     │ │
+│ └───────────┘└──────────┘ │
+│ Luck during the game   ∿  │
+│ Successes  ▬▬▬▬▬|  10/14.6│
 │ Previous games            │
-│ 14 Dec, 20:30  31 rolls ⌫ │
+│ 14 Dec, 20:30     ▬|▬   › │
 └───────────────────────────┘
 ```
 
-Dark background from the chosen theme, light text. In the app the discarded dice are faded and struck through; the brackets are only for this sketch.
+- Dark background from the chosen theme, light text (`log.css`).
+- Player 1 is amber (`#cf8a3c`), player 2 blue (`#5b8fd0`), in every chart, whatever their dice: the two stay apart for the colour-blind too, and a name always stands beside the colour. Text is never in the colour of a player.
+- The expected number is a white mark across the bar.
 
 ## Wording
 
 | Moment | Text |
 |---|---|
 | Empty log | `No rolls yet. Every roll you make is saved here.` |
+| Names of the players | `Who is playing?`, `Only for this game, and only on this phone.` with `Cancel` and `Save` |
 | Confirming a new game | `Start a new game? This one, with 23 rolls, stays in the log.` with `New game` and `Cancel` |
 | Confirming a deletion | `Delete this game and its 31 rolls?` with `Delete game` and `Keep`; for the one being played, `Delete the game you are playing and its 23 rolls?` |
 | Storage not available | `Rolls can't be saved on this device. Turn off Private Browsing to keep a log.` |

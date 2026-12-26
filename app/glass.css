@@ -57,9 +57,7 @@ dialog.log { background: linear-gradient(rgb(20 11 8 / 0.42), rgb(12 7 5 / 0.66)
 [data-theme="plain"] dialog.log { background: rgb(19 17 19 / 0.88); }
 .log header { padding-inline: calc(var(--side) - 6px); }
 .log header .plain { min-height: 46px; padding: 0 18px; margin: 0; border: 1px solid var(--edge); border-radius: 23px; background: rgb(255 220 170 / 0.09); box-shadow: var(--rim); }
-.log :is(.drift, .who, time, small:not(.bloodied, .unlucky, .lucky)), .log summary span:last-child { color: var(--quiet); }
-.rolls { padding: 4px 16px; border: 1px solid rgb(226 178 108 / 0.2); border-radius: 22px; background: rgb(0 0 0 / 0.3); }
-.rolls li:last-child { border-bottom: 0; }
+.log :is(.drift, time, small) { color: var(--quiet); }
 .confirm { border: 1px solid var(--edge); border-radius: 26px; box-shadow: var(--rim), 0 18px 44px rgb(0 0 0 / 0.8); }
 .confirm button { border-radius: 26px; }
 

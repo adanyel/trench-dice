@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="letters.css">
   <link rel="stylesheet" href="side.css">
   <link rel="stylesheet" href="outcome.css">
+  <link rel="stylesheet" href="log.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -276,6 +277,19 @@
         <p>Also Pirata One by Rodrigo Fuenzalida and Nicolas Massi, Texturina by Omnibus-Type, Germania One by John Vargas Beltrán, IM Fell English by Igino Marini, UnifrakturCook by j. ‘mach’ wust and Peter Wiegel, and Almendra by Ana Sanfelippo, under the same licence. Special Elite by Astigmatic is under the Apache License 2.0.</p>
       </div>
     </div>
+  </dialog>
+
+  <dialog class="confirm" id="names" aria-labelledby="who">
+    <form method="dialog">
+      <p id="who">Who is playing?</p>
+      <label><span id="name-1-side"></span><input id="name-1" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+      <label><span id="name-2-side"></span><input id="name-2" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+      <small>Only for this game, and only on this phone.</small>
+      <div>
+        <button id="names-no" type="button">Cancel</button>
+        <button class="go" type="submit" value="yes">Save</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="confirm" id="confirm" aria-labelledby="question">

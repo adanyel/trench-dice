@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLog, rollsOf, sideOf } from '../app/js/log.js';
+import { createLog, nameOf, rollsOf, sideOf } from '../app/js/log.js';
 
 const memory = (initial = {}) => {
   const data = new Map(Object.entries(initial));
@@ -84,4 +84,19 @@ test('a game keeps the sides it was played with', () => {
   const swapped = [{ player: 2, side: 'Heretics' }, { player: 1, side: 'Heretics' }];
   assert.equal(sideOf(swapped, 1), 'Heretics');
   assert.equal(sideOf(swapped, 2), 'Faithful');
+});
+
+test('names stay with their game', () => {
+  const storage = memory();
+  let time = 0;
+  const log = createLog(storage, () => ++time);
+  log.rename(undefined, { 1: ' Anna ', 2: '' }); // before the first roll
+  assert.deepEqual(log.current.names, { 1: 'Anna' });
+  log.add(seven);
+  log.newGame();
+  assert.equal(log.current.names, undefined);
+  assert.equal(nameOf(log.previous[0], 1), 'Anna');
+  assert.equal(nameOf(log.previous[0], 2), 'Heretics');
+  log.rename(log.previous[0].id, { 1: 'Sara', 2: 'Luca' });
+  assert.deepEqual(createLog(storage).previous[0].names, { 1: 'Sara', 2: 'Luca' });
 });

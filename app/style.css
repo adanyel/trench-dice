@@ -324,55 +324,11 @@ dialog { border: 0; color: var(--bone); background: var(--sheet, var(--earth)); 
 .log h2 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
 .log h2.past { margin-top: 40px; }
 .drift { color: var(--ash); }
-.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 12px; }
-.sides h2 { font-size: 1.375rem; }
-.who { font-weight: 600; color: var(--ash); }
 .pages h3 { margin-top: 14px; font-size: 1.1875rem; font-weight: 600; }
-.odd-ones { list-style: none; padding: 0; }
-.odd-ones li { margin-top: 6px; line-height: 1.25; }
-.odd-ones b { font-size: 1.25rem; font-weight: 600; }
-.odd-ones small { display: block; font-size: 1rem; color: var(--ash); }
 .rule { margin-top: 18px; text-wrap: balance; }
 
-.rolls { list-style: none; padding: 0; margin-top: 16px; }
-.rolls li {
-  display: grid;
-  grid-template-columns: var(--clock, 3.2rem) 2.8rem 1fr 2.2rem;
-  align-items: baseline;
-  padding: 6px 0;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.rolls time { color: var(--ash); }
-.rolls time small { display: block; font-size: 1rem; }
-.rolls .values { display: flex; flex-wrap: wrap; gap: 0 0.55em; }
-.rolls .values small { flex-basis: 100%; font-size: 1rem; color: var(--ash); }
-.rolls .values .bloodied { color: #d9664f; }
-.rolls .values :is(.unlucky, .lucky) { color: var(--bone); font-weight: 600; }
-.rolls s { color: var(--ash); opacity: 0.75; }
-.rolls strong { font-size: 1.5rem; font-weight: 600; line-height: 1; text-align: right; }
-
-summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 48px;
-  cursor: pointer;
-  list-style: none;
-}
-summary::-webkit-details-marker { display: none; }
-summary span:last-child { color: var(--ash); }
-details[open] { padding-bottom: 20px; }
 /* Saving everything comes last, after the games. */
 .save { margin: 32px 0 0 -12px; text-decoration: underline; text-underline-offset: 3px; }
-.game, #current { position: relative; }
-.game summary { padding-right: 54px; }
-.bin { position: absolute; top: 0; right: -10px; width: 48px; height: 48px; padding: 12px; color: var(--ash); }
-#current .bin { top: -6px; }
-#current .sides { padding-right: 40px; column-gap: 14px; }
-#current .sides h2 { font-size: 1.125rem; }
-.bin svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.bin:active { color: #ff6a4a; }
-
 .confirm {
   width: min(22rem, calc(100% - 40px));
   margin: auto;

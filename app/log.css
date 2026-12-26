@@ -1,0 +1,91 @@
+/* The page of the log. Each player keeps one colour everywhere; the two stay apart for the colour-blind too. */
+
+[data-player="1"] { --own: #cf8a3c; }
+[data-player="2"] { --own: #5b8fd0; }
+#log { --ink: #efe3cb; --line: rgb(226 178 108 / 0.18); --well: rgb(0 0 0 / 0.36); }
+#log svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#log small { font-size: 0.9375rem; line-height: 1.2; }
+
+#log .title { display: flex; align-items: flex-start; justify-content: space-between; }
+#log .bin { width: 48px; height: 48px; margin: -6px -10px 0 0; padding: 12px; color: var(--quiet); }
+#log .bin svg { width: 24px; }
+#log .bin:active { color: #ff6a4a; }
+#log .back { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 6px; padding: 0 12px 0 0; color: var(--quiet); font-size: 1.125rem; }
+#log .back svg { width: 9px; }
+
+.halves { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 14px; padding: 3px; border: 1px solid var(--line); border-radius: 14px; background: rgb(0 0 0 / 0.42); }
+.halves button { min-height: 44px; border-radius: 11px; font-weight: 600; color: var(--quiet); }
+.halves [aria-pressed="true"] { color: #fff1d8; background: linear-gradient(#94190f, #5a0c08); }
+
+/* Summary */
+.players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.player { padding: 6px 12px 12px; border: 1px solid var(--line); border-top: 4px solid var(--own); border-radius: 16px; background: var(--well); }
+.called { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.1875rem; font-weight: 600; line-height: 44px; }
+.naming { display: flex; align-items: center; gap: 7px; max-width: 100%; min-height: 44px; padding: 0; text-align: left; }
+.naming svg { flex: none; width: 17px; color: var(--quiet); }
+.player b { display: block; font-size: 2.5rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
+.player small { display: block; }
+.player p { margin-top: 6px; font-size: 1rem; line-height: 1.2; color: var(--ink); }
+.card { margin-top: 12px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--well); }
+.card h3 { margin: 0; font-size: 1.125rem; }
+.card .drift { font-size: 0.9375rem; line-height: 1.25; }
+
+.course { width: 100%; margin-top: 8px; }
+.course text { fill: #b9aa91; stroke: none; font-size: 12.5px; }
+.course .end { fill: var(--ink); font-size: 14px; }
+.course .grid { stroke: rgb(230 217 191 / 0.13); stroke-width: 1; }
+.course .even { stroke: #cbbca3; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.course .line { stroke: var(--own); stroke-width: 2; }
+.course circle { fill: var(--own); stroke: #120c0a; stroke-width: 2; }
+
+.measure, .strip { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 9px; }
+.strip { grid-template-columns: 84px minmax(0, 1fr); align-items: start; }
+.whose { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.whose::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; background: var(--own); }
+.track { position: relative; height: 18px; background: linear-gradient(rgb(230 217 191 / 0.22), rgb(230 217 191 / 0.22)) center / 100% 1px no-repeat; }
+.track i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--own); }
+.track s { position: absolute; top: -4px; width: 2px; height: 26px; margin-left: -1px; background: #fff3d6; box-shadow: 0 0 0 2px #120c0a; }
+.amount { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+.amount b { font-weight: 600; }
+.ticks { display: flex; flex-wrap: wrap; gap: 3px 2px; padding-top: 2px; }
+.ticks i { width: 9px; height: 18px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--own) 55%, #3a322c); }
+.ticks .made-it { background: var(--own); box-shadow: none; }
+.ticks .worst { box-shadow: inset 0 0 0 2px #fff3d6; }
+.run { margin-top: 8px; line-height: 1.25; }
+.run b { font-weight: 600; }
+.odd { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; margin-top: 9px; }
+.odd > b { font-size: 1.5rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
+.odd span small { display: block; }
+
+/* Rolls */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { max-width: 9.5em; min-height: 44px; padding: 0 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid rgb(226 178 108 / 0.25); border-radius: 22px; color: var(--quiet); font-size: 1rem; }
+.filters button:last-child { max-width: none; }
+.filters [aria-pressed="true"] { color: var(--ink); background: rgb(226 178 108 / 0.2); }
+.filters ~ .drift { margin-top: 16px; }
+.rolls { margin-top: 6px; padding: 0; list-style: none; }
+.rolls li { display: grid; grid-template-columns: 4px 58px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgb(226 178 108 / 0.13); }
+.rolls li::before { content: ""; align-self: stretch; border-radius: 2px; background: var(--own); }
+.rolls time { font-size: 0.9375rem; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; }
+.rolls time span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.thrown { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.thrown :is(span, s) { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; font-size: 1rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; text-decoration: none; color: #1a1310; background: #d9c9a4; }
+.thrown s { color: #a99c8c; background: #3b3430; }
+.rolls small b { display: block; margin-top: 2px; font-weight: 600; color: var(--ink); }
+.got { text-align: right; }
+.got strong { display: block; font-size: 1.625rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
+
+/* Earlier games */
+.game { display: grid; grid-template-columns: minmax(0, 1fr) 108px 10px; gap: 12px; align-items: center; width: 100%; padding: 11px 0; border-bottom: 1px solid rgb(226 178 108 / 0.13); text-align: left; }
+.game small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game svg { width: 9px; color: var(--quiet); }
+.balance { display: grid; gap: 3px; padding: 2px 0; background: linear-gradient(#8d8170, #8d8170) center / 1px 100% no-repeat; }
+.balance i { height: 10px; margin-left: calc(50% + 1px); border-radius: 0 4px 4px 0; background: var(--own); }
+.balance .under { justify-self: end; margin: 0 calc(50% + 1px) 0 0; border-radius: 4px 0 0 4px; }
+
+/* The names of the players */
+#names label { display: block; margin-top: 12px; font-size: 1rem; color: var(--quiet); }
+#names input { display: block; box-sizing: border-box; width: 100%; height: 48px; margin-top: 4px; padding: 0 14px; border: 1px solid rgb(226 178 108 / 0.3); border-radius: 12px; font: inherit; font-size: 1.1875rem; color: #efe3cb; background: #0c0807; -webkit-user-select: text; user-select: text; }
+#names small { display: block; margin-top: 12px; font-size: 0.9375rem; color: var(--quiet); }
+#names div { margin-top: 16px; }
+.confirm .go { background: linear-gradient(#94190f, #4a0806); }

@@ -15,12 +15,15 @@ app/                      everything that gets published
   advanced.css            look of the advanced mode
   iron.css                iron frames of buttons, switches and panels
   side.css                the phone on its side
+  log.css                 the page of the log and its charts
   outcome.css             colours of a result and the halves to tap in the `Dice` view
   js/dice.js              works out the roll, never touches the screen
   js/effects.js           blood, smoke, sparks and glints
   js/steady.js            stops the zoom of two quick taps
   js/export.js            the log as a CSV file
   js/log.js               games and saving
+  js/book.js              the page of the log
+  js/stats.js             how a player's rolls went against their odds in one game
   js/letters.js           chosen lettering (typefaces in letters.css)
   js/luck.js              which rolls went against the odds, and how rare they were
   js/place.js             positions in the page, even when it is turned
@@ -58,7 +61,7 @@ assets/carve.js           model of the small pentagram (WebGL)
 assets/carve.mjs          renders it with Chrome into app/pieces/carved
 assets/pack-pieces.sh     prepares those images for the app
 assets/pack.sh            prepares the trench images for the app
-test/                     tests for dice, rules, log, luck, export, looks, offline list and syntax
+test/                     tests for dice, rules, log, luck, statistics, export, looks, offline list and syntax
 .github/workflows/        publishing
 docs/                     these documents
 ```
@@ -83,7 +86,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 {
   version: 1,
   games: [
-    { id, startedAt, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly?, player?, side? }] }
+    { id, startedAt, names?: { 1?, 2? }, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly?, player?, side? }] }
   ]
 }
 ```
@@ -92,6 +95,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
 - Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`; `die` says whether it was a `D6`, a `D3` or a `D66` (`base: 2`), and is missing in older rolls. `total` is the value read on the dice, not their sum.
 - Rolls have a `player` only when `2 players, 1 phone` is on; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
+- `names` belong to the game, not to the phone, and a new game starts without them.
 - Mode, number of players, their sides, theme, dice with their colours, `Keep dice after roll`, `Visual effects`, `Background music` with its volume and `Dice and voice sounds` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.

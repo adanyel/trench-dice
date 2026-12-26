@@ -1,0 +1,239 @@
+// The page of the log. Everything it shows about a game comes from that game alone: people share the phone.
+
+import { oneIn, percent } from './dice.js';
+import { nameOf, rollsOf } from './log.js';
+import { count, fate, fateName, luck } from './luck.js';
+import { outcome } from './rules.js';
+import { isMade, record } from './stats.js';
+import { describe, flat, isBloodbath, isSingle, minus, plural, remark, signed, singleName } from './words.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const draw = (tag, attributes, text = '') => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  node.textContent = text;
+  return node;
+};
+const icon = (path, box = '0 0 24 24') => {
+  const svg = draw('svg', { viewBox: box, 'aria-hidden': true });
+  svg.append(draw('path', { d: path }));
+  return svg;
+};
+const BIN = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', PEN = 'M4 20l1-4L16 5l3 3L8 19z', NEXT = 'M1 1l8 8-8 8', BACK = 'M9 1L1 9l8 8';
+
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+const REMEMBERED = 2; // of each kind; the list of rolls marks them all
+const LEAST = 2; // successes: a smaller gap than this doesn't fill a bar
+
+const gap = (n) => { const text = Math.abs(n).toFixed(1); return text === '0.0' ? text : `${n > 0 ? '+' : '−'}${text}`; };
+const short = (name) => (name.length > 9 ? `${name.slice(0, 8)}…` : name);
+const button = (className, label, onclick, ...children) => {
+  const node = el('button', { type: 'button', className, onclick }, ...children);
+  if (label) node.setAttribute('aria-label', label);
+  return node;
+};
+
+// `playing` says how many share the phone now, `name` what they are called now.
+export function createBook({ log, ask, rename, startOver, playing, name }) {
+  let opened = null; // the earlier game being read
+  let tab = 'summary', filter = 'all', left = 0;
+
+  const isCurrent = (game) => game.id === log.current.id;
+  const nameIn = (game, n) => (isCurrent(game) ? name(n) : nameOf(game, n));
+  const playersOf = (game) => (game.rolls.some((r) => r.player === 2) || (isCurrent(game) && playing() === 2) ? [1, 2] : [1])
+    .map((n) => ({ n, name: '', ...record(rollsOf(game.rolls, n)) }))
+    .map((p, _, all) => ({ ...p, name: all.length > 1 ? nameIn(game, p.n) : 'You' }));
+
+  const change = async (game) => { await rename(game); show(); };
+  const own = (tag, player, props = {}, ...children) => {
+    const node = el(tag, props, ...children);
+    node.dataset.player = player;
+    return node;
+  };
+  const label = (p) => own('span', p.n, { className: 'whose', textContent: p.name });
+  const card = (title, note, ...children) => el('section', { className: 'card' }, el('h3', { textContent: title }),
+    ...(note ? [el('p', { className: 'drift', textContent: note })] : []), ...children);
+
+  /* The summary */
+
+  function headline(game, p, many) {
+    const title = el('span', { className: 'called', textContent: p.name });
+    return own('div', p.n, { className: 'player' },
+      many ? button('naming', `Change the names, ${p.name}`, () => change(game), title, icon(PEN)) : title,
+      ...(p.rolls.length
+        ? [el('b', { textContent: gap(p.drift) }), el('small', { textContent: 'successes against the odds' }), el('p', { textContent: count(luck(p.rolls)) })]
+        : [el('small', { textContent: 'No rolls yet' })]));
+  }
+
+  // Each player's successes above or below the expected ones, roll after roll, in the order they were made.
+  function course(game, players) {
+    const W = 330, H = 132, L = 30, R = 66, right = W - R;
+    const measured = game.rolls.filter((r) => !isSingle(r));
+    const x = (i) => L + (i / measured.length) * (right - L);
+    const top = Math.ceil(Math.max(2, ...players.flatMap((p) => p.drifts.map(Math.abs))));
+    const y = (v) => H / 2 - (v / top) * (H / 2 - 8);
+    const lines = players.filter((p) => p.rolls.length).map((p) => {
+      let next = 0;
+      const points = [[L, y(0)]];
+      measured.forEach((r, i) => { if ((r.player ?? 1) === p.n) points.push([x(i + 1), y(p.drifts[next++])]); });
+      return { p, points, end: points.at(-1), at: points.at(-1)[1] };
+    });
+    if (lines.length === 2 && Math.abs(lines[0].at - lines[1].at) < 17) { // the two names must not cover each other
+      const middle = Math.min(H - 17, Math.max(17, (lines[0].at + lines[1].at) / 2)), up = lines[0].at <= lines[1].at ? -8.5 : 8.5;
+      lines[0].at = middle + up;
+      lines[1].at = middle - up;
+    }
+    const svg = draw('svg', { class: 'course', viewBox: `0 0 ${W} ${H + 18}`, role: 'img', 'aria-label': players.map((p) => `${p.name}: ${gap(p.drift)}`).join(', ') });
+    for (const v of [top, -top]) svg.append(draw('path', { class: 'grid', d: `M${L} ${y(v)}H${right}` }));
+    svg.append(draw('path', { class: 'even', d: `M${L} ${y(0)}H${right}` }));
+    for (const { p, points, end } of lines) {
+      const line = draw('g', { 'data-player': p.n });
+      line.append(draw('path', { class: 'line', d: `M${points.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L')}` }),
+        draw('circle', { cx: end[0], cy: end[1], r: 4.5 }));
+      svg.append(line);
+    }
+    for (const { p, at } of lines) if (players.length > 1) svg.append(draw('text', { class: 'end', x: right + 9, y: at + 5 }, short(p.name)));
+    for (const v of [top, 0, -top]) svg.append(draw('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, flat(v)));
+    svg.append(draw('text', { x: L, y: H + 14 }, clock.format(measured[0].at)), draw('text', { x: right, y: H + 14, 'text-anchor': 'end' }, clock.format(measured.at(-1).at)));
+    return svg;
+  }
+
+  function against(players, made, expected) {
+    const most = Math.max(...players.flatMap((p) => [p[made], p[expected]])) * 1.05 || 1;
+    return players.map((p) => {
+      const bar = own('i', p.n, { className: 'bar-of' }), track = el('span', { className: 'track' }, bar, el('s'));
+      bar.style.width = `${(p[made] / most) * 100}%`;
+      track.lastChild.style.left = `${(p[expected] / most) * 100}%`;
+      return el('div', { className: 'measure' }, label(p), track,
+        el('span', { className: 'amount' }, el('b', { textContent: p[made] }), el('small', { textContent: ` / ${p[expected].toFixed(1)}` })));
+    });
+  }
+
+  const strip = (p) => el('div', { className: 'strip' }, label(p), own('span', p.n, { className: 'ticks', role: 'img', ariaLabel: `${p.made} of ${p.rolls.length} made` },
+    ...p.rolls.map((r, i) => el('i', { className: `${isMade(r) ? 'made-it' : ''}${p.streak.count > 1 && i >= p.streak.from && i < p.streak.from + p.streak.count ? ' worst' : ''}` }))));
+
+  function summary(game) {
+    const players = playersOf(game), many = players.length > 1, active = players.filter((p) => p.rolls.length);
+    const heads = el('div', { className: 'players' }, ...players.map((p) => headline(game, p, many)));
+    if (!active.length) return [heads];
+    const streaks = active.filter((p) => p.streak.count > 1);
+    const odd = ['lucky', 'unlucky'].flatMap((kind) => luck(game.rolls)[kind].slice(0, REMEMBERED));
+    return [heads,
+      card('Luck during the game', 'Successes above or below what the odds promised.', course(game, players)),
+      card('Successes', '7 or more. The white mark is the expected number.', ...against(active, 'made', 'expected')),
+      ...(active.some((p) => p.injuries) ? [card('Out of Action', 'Injuries of 9 or more. White mark: expected.', ...against(active, 'out', 'outExpected'))] : []),
+      card('Roll by roll', `Full: made. Empty: missed.${streaks.length ? ' Outlined: the longest run of misses.' : ''}`, ...active.map(strip),
+        ...streaks.map((p) => el('p', { className: 'run' }, `${many ? `${p.name}: ` : ''}${p.streak.count} missed in a row, `, el('b', { textContent: oneIn(p.streak.p) })))),
+      ...(odd.length ? [card('Rolls to remember', '', ...odd.map((r) => el('div', { className: 'odd' }, el('b', { textContent: minus(r.total) }),
+        el('span', {}, fateName(fate(r)), el('small', { textContent: `${many ? `${nameIn(game, r.player ?? 1)}, ` : ''}${describe(r)}` })),
+        el('small', { textContent: `${percent(fate(r).p)} chance of ${fate(r).goal}+` }))))] : []),
+      el('p', { className: 'drift rule', textContent: 'Lucky: a success, Down or Out of Action that had a chance of 20% or lower; super lucky, 5% or lower. Unlucky: a better result had 80% or higher.' }),
+    ];
+  }
+
+  /* The rolls */
+
+  const kindOf = (r) => {
+    if (isSingle(r)) return `${singleName(r)}${remark(r) ? `, ${remark(r)}` : ''}`;
+    const parts = [r.kind === 'hit' ? 'Action' : isBloodbath(r) || r.deadly ? describe({ ...r, mod: 0, injury: 0 }) : r.kind === 'injury' ? 'Injury' : ''];
+    if (r.mod) parts.push(signed(r.mod));
+    if (r.injury) parts.push(`injury\u00a0${flat(r.injury)}`);
+    return parts.filter(Boolean).join(', ') || describe(r);
+  };
+
+  function line(game, r, many) {
+    const odd = fate(r), n = r.player ?? 1;
+    return own('li', n, {},
+      el('time', {}, clock.format(r.at), ...(many ? [el('span', { textContent: nameIn(game, n) })] : [])),
+      el('div', {}, el('div', { className: 'thrown' }, ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d }))),
+        el('small', {}, kindOf(r), ...(odd ? [el('b', { textContent: `${fateName(odd)}, ${percent(odd.p)} chance of ${odd.goal}+` })] : []))),
+      el('div', { className: 'got' }, el('strong', { textContent: minus(r.total) }), ...(r.kind && !isSingle(r) ? [el('small', { textContent: outcome(r.kind, r.total).name })] : [])));
+  }
+
+  function rolls(game) {
+    const many = playersOf(game).length > 1;
+    const choices = [['all', 'All'], ...(many ? [1, 2].map((n) => [n, nameIn(game, n)]) : []), ['odd', 'Against the odds']];
+    if (!choices.some(([id]) => id === filter)) filter = 'all';
+    const found = game.rolls.filter((r) => (filter === 'all' ? true : filter === 'odd' ? fate(r) : (r.player ?? 1) === filter));
+    return [
+      el('div', { className: 'filters' }, ...choices.map(([id, text]) => {
+        const choice = button('', '', () => { filter = id; show(); }, text);
+        choice.setAttribute('aria-pressed', filter === id);
+        return choice;
+      })),
+      found.length ? el('ol', { className: 'rolls' }, ...found.toReversed().map((r) => line(game, r, many)))
+        : el('p', { className: 'drift', textContent: filter === 'odd' ? 'Every roll went about as expected.' : 'No rolls yet.' }),
+    ];
+  }
+
+  /* The page */
+
+  function page(game) {
+    const amount = plural(game.rolls.length, 'roll'), now = isCurrent(game);
+    const remove = async () => {
+      if (!await ask(now ? `Delete the game you are playing and its ${amount}?` : `Delete this game and its ${amount}?`, 'Delete game', 'Keep')) return;
+      log.remove(game.id);
+      $('warning').hidden = log.saved;
+      if (now) startOver();
+      close();
+    };
+    const tabs = el('div', { className: 'halves', role: 'group', ariaLabel: 'What to show' }, ...[['summary', 'Summary'], ['rolls', 'Rolls']].map(([id, text]) => {
+      const half = button('', '', () => { tab = id; show(); }, text);
+      half.setAttribute('aria-pressed', tab === id);
+      return half;
+    }));
+    return [
+      ...(now ? [] : [button('back', '', close, icon(BACK, '0 0 10 18'), 'All games')]),
+      el('div', { className: 'title' }, el('div', {}, el('h2', { textContent: now ? 'This game' : 'Earlier game' }), el('p', { className: 'drift', textContent: `${day.format(game.startedAt)} · ${amount}` })),
+        button('plain bin', `Delete game, ${day.format(game.startedAt)}`, remove, icon(BIN))),
+      tabs, ...(tab === 'rolls' ? rolls(game) : summary(game)),
+    ];
+  }
+
+  // One line for each earlier game. The bars compare its own players with each other, never with another game.
+  function entry(game) {
+    const players = playersOf(game), many = players.length > 1, most = Math.max(LEAST, ...players.map((p) => Math.abs(p.drift)));
+    const bars = el('span', { className: 'balance', role: 'img', ariaLabel: players.map((p) => `${p.name} ${gap(p.drift)}`).join(', ') }, ...players.map((p) => {
+      const bar = own('i', p.n, { className: p.drift < 0 ? 'under' : '' });
+      bar.style.width = `${(Math.abs(p.drift) / most) * 50}%`;
+      return bar;
+    }));
+    return button('game', '', () => { left = pages().scrollTop; opened = game.id; tab = 'summary'; filter = 'all'; show(); pages().scrollTop = 0; },
+      el('span', {}, day.format(game.startedAt), el('small', { textContent: `${many ? `${players.map((p) => p.name).join(', ')} · ` : ''}${plural(game.rolls.length, 'roll')}` })), bars, icon(NEXT, '0 0 10 18'));
+  }
+
+  const pages = () => $('current').parentElement;
+  function close() {
+    const back = opened !== null;
+    opened = null;
+    show();
+    if (back) pages().scrollTop = left;
+  }
+
+  function show() {
+    const past = log.previous.find((g) => g.id === opened), game = past ?? log.current;
+    if (!past) opened = null;
+    $('new-game').hidden = !!past || !log.current.rolls.length;
+    $('current').replaceChildren(...(game.rolls.length ? page(game) : [
+      el('p', { textContent: 'No rolls yet. Every roll you make is saved here.' }),
+      ...(playing() === 2 ? summary(game) : []),
+    ]));
+    $('previous').replaceChildren(...(past || !log.previous.length ? [] : [
+      el('h2', { className: 'past', textContent: 'Previous games' }),
+      ...(log.previous.some((g) => playersOf(g).length > 1) ? [el('p', { className: 'drift', textContent: 'The bars say who was luckier in that game: right of the line, more successes than the odds promised.' })] : []),
+      ...log.previous.map(entry)]));
+    $('save-csv').hidden = !!past || (!log.current.rolls.length && !log.previous.length);
+  }
+
+  return {
+    open() { opened = null; tab = 'summary'; filter = 'all'; show(); },
+    rename: change,
+  };
+}

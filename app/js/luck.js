@@ -4,7 +4,8 @@
 import { odds } from './dice.js';
 import { isSingle, NORMAL } from './words.js';
 
-const GOAL = 7, OUT = 9;
+const GOAL = 7;
+export const OUT = 9;
 const LIKELY = 0.8, UNLIKELY = 0.2, EXTRAORDINARY = 0.05;
 
 // How likely this roll was to reach a total, with its own dice and injury modifier.
@@ -12,7 +13,7 @@ export const chance = ({ base, mod, injury }, goal = GOAL) =>
   odds(base, mod).reduce((sum, [total, p]) => (total + (injury ?? 0) >= goal ? sum + p : sum), 0);
 
 // The simple mode doesn't say what a roll is for, but more than two dice added together are always an injury.
-const isInjury = ({ kind, base }) => kind === 'injury' || (!kind && base > NORMAL);
+export const isInjury = ({ kind, base }) => kind === 'injury' || (!kind && base > NORMAL);
 
 // What a roll was up against, or null when it went about as expected.
 // Lucky: a result this good, or better, had at most 20 chances in 100; `great` when it had at most 5.
