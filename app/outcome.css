@@ -21,10 +21,6 @@ main[data-came="best"] :is(.total, .verdict) {
 /* The Dice view: a tap on the left half takes a die away, on the right half adds one. Two signs cut beside the words say so. */
 .flanks, .sign { display: none; }
 .dice-first[data-theme="advanced"] .flanks { position: absolute; z-index: 0; inset: calc(var(--above) + 60px) 0 0; display: grid; grid-template-columns: 1fr 1fr; }
-/* Bloodbath and Deadly lie on the left half: a strip that does nothing keeps a thumb busy with the dice away from them. */
-@media (orientation: portrait) {
-  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .flanks { top: calc(var(--above) + 156px); }
-}
 .flanks button { min-height: 0; padding: 0; border: 0; border-radius: 0; opacity: 0; background: radial-gradient(90% 60% at var(--from) 50%, color-mix(in srgb, var(--glow) 45%, transparent), transparent); }
 #side-minus { --from: 0%; }
 #side-plus { --from: 100%; }
@@ -43,20 +39,15 @@ main[data-came="best"] :is(.total, .verdict) {
 .dice-first[data-theme="advanced"] main:has(#extras) .stepper { grid-template-columns: minmax(6.5rem, 150px) !important; min-height: 48px; }
 .dice-first[data-theme="advanced"] :is(#minus, #plus) { display: none; }
 
-/* An injury roll has numbers of its own beside Roll: the one of the dice goes right under them. The two halves of the
-   screen behind it don't feel a tap on it. Once thrown, the total takes
-   its place, so that no "0" for the next roll stands beside the dice of this one. */
+/* The number of dice stands over them, at the same height in an action and in an injury, before the roll and after it:
+   under the line of Bloodbath and Deadly, above the halves to tap, so that one tap on it always takes it back to 0. */
 @media (orientation: portrait), (min-height: 501px) {
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .ground { padding-top: 58px; }
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .stepper {
-    position: absolute; z-index: 3; top: calc(var(--dice-end) - var(--ground-top) + 4px); left: 50%; translate: -50% 0;
-    width: 136px; min-height: 48px; padding: 0; grid-template-columns: 1fr !important; pointer-events: auto;
+  .dice-first[data-theme="advanced"] { --count: calc(var(--above) + 100px); }
+  .dice-first[data-theme="advanced"] main .stepper {
+    position: absolute; z-index: 3; top: calc(var(--count) - var(--ground-top)); left: 50%; translate: -50% 0;
+    width: 150px; min-height: 48px; padding: 0; grid-template-columns: 1fr !important;
   }
-  /* Back to 0 is the arrow alone: over the whole number, as elsewhere, a tap meant for a side would undo everything. */
-  :root.dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .stepper .count > #mod-zero { left: calc(50% + 28px); right: auto; width: 40px; }
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .stepper #mod-zero svg { left: 8px; }
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])):has(.result:not(.idle)) .stepper { display: none; }
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .idle .halo { padding-top: 34px; }
+  .dice-first[data-theme="advanced"] main .flanks { top: calc(var(--count) + 52px) !important; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {

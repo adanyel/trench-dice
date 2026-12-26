@@ -32,17 +32,13 @@ export function createAdvanced(onChange) {
     }
     $('backdrop').classList.remove('worth');
     if (beside) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 26, floor: stats.top - 28, deep: screen.height };
-    const top = dice.top + 34;
+    const top = place($('mod')).bottom + 12;
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
-  // Where the dice end: in the Dice view the number of an injury roll stands right under them.
-  const follow = () => {
-    const { style } = $('screen');
-    style.setProperty('--dice-end', `${place($('dice')).bottom}px`);
-    style.setProperty('--ground-top', `${place($('ground')).top}px`);
-  };
-  const watch = new ResizeObserver(() => { chart.draw(); follow(); });
-  for (const id of ['screen', 'shares', 'result', 'chances', 'dice']) watch.observe($(id));
+  // The number of dice belongs to the controls, but in the Dice view it stands over the dice, measured from the top.
+  const follow = () => $('screen').style.setProperty('--ground-top', `${place($('ground')).top}px`);
+  const watch = new ResizeObserver(() => { follow(); chart.draw(); });
+  for (const id of ['screen', 'shares', 'result', 'chances', 'ground']) watch.observe($(id));
 
   // What Roll will throw.
   const plan = () => {

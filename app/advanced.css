@@ -164,11 +164,15 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dice-first #backdrop text.rolled { opacity: 1; }
 .dice-first[data-theme="advanced"] .die { perspective: 1400px; } /* so large, the dice would swell and touch */
 .dice-first[data-theme="advanced"] .idle .dice .die { filter: brightness(0.8) drop-shadow(0 10px 14px #000); }
+/* Their number stands over them: see outcome.css. */
+@media (orientation: portrait), (min-height: 501px) {
+  .dice-first[data-theme="advanced"] .result { padding-top: 88px; }
+  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { padding-top: 46px; }
+}
 /* On shorter screens the dice keep the size they have in the other view: there is no room for more. */
 @media (min-height: 601px) {
   /* What the bar and the percentages leave free: a bit less than two thirds for the dice, the rest for the total. */
-  .dice-first[data-theme="advanced"] .result { --bar: 0px; --room: calc(100cqh - var(--above) - 176px - var(--bar)); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
-  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { --bar: 46px; }
+  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 282px); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(var(--wide-die), var(--tall-die)); gap: var(--between); max-width: calc(var(--across) * (var(--die) + var(--between))); }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
   .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(41cqw, 170px); --between: 20px; --across: 2; }
@@ -176,7 +180,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dice-first[data-theme="advanced"] #dice:not([data-size="large"]) { --tall-die: calc((var(--room) * 0.6 - var(--between)) / 2); } /* two rows */
   .dice-first[data-theme="advanced"] #dice[data-size="medium"] { --wide-die: min(27cqw, 124px); --between: 16px; --across: 3; }
   .dice-first[data-theme="advanced"] #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: 124px; --across: 2; }
-  /* An injury roll: its number is under the dice, which take the room it leaves. Three stand two and one. */
+  /* An injury roll: three stand two and one. */
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --wide-die: min(42cqw, 172px); --between: 20px; }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"]:has(.die:nth-child(3)), .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: min(39cqw, 160px); --tall-die: calc((var(--room) * 0.62 - 14px) / 2); --between: 14px; --across: 2; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"] { --wide-die: 20cqw; --between: 12px; --across: 4; }
@@ -184,6 +188,9 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:has(.die:nth-child(9)) { --wide-die: 16cqw; --across: 5; }
   .dice-first[data-theme="advanced"] #dice[data-size="tiny"] { --wide-die: 13cqw; --between: 10px; --across: 6; }
   .dice-first[data-theme="advanced"] .total { font-size: clamp(2.75rem, calc(var(--room) * 0.34), 9rem); }
+  /* The line of a lucky roll takes its room from the total, so that the dice never reach their number. */
+  .dice-first[data-theme="advanced"] .result:not(.idle):has(.fate:not([hidden])) { gap: calc(var(--room) * 0.03); }
+  .dice-first[data-theme="advanced"] .result:has(.fate:not([hidden])) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.24), 6rem); }
 }
 
 @media (max-height: 700px) {
@@ -215,22 +222,23 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dose .zero svg { width: 10px; }
 }
 
-/* With the phone upright the two stand at the sides of the counter and of Roll, where there is nothing: one tap away, and no line taken from the chart. */
+/* With the phone upright the two stand at the sides of the counter and of Roll, where there is nothing: one tap away, and no line
+   taken from the chart. In the Dice view the number is over the dice, so they keep a line of their own over Roll. */
 @media (orientation: portrait), (min-height: 501px) {
-  main:has(#extras:not([hidden])) .ground { --middle: min(212px, 100cqw - 128px); }
-  .extras { display: contents; }
-  .extras .dose { position: absolute; z-index: 3; bottom: var(--foot); left: 8px; width: calc((100cqw - var(--middle)) / 2 - 14px); max-width: 80px; grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .extras .dose:last-child { left: auto; right: 8px; }
-  .extras .dose span { grid-column: auto; margin: 0; font-size: 0.875rem; line-height: 1; white-space: nowrap; text-transform: capitalize; }
-  .extras .dose button:not(.zero) { width: 100%; height: 40px; background-size: 36px 36px; }
-  .extras i { display: none; }
-  .extras .dose button[id$="more"] { grid-row: 2; }
-  .extras .dose .count { grid-row: 3; width: 100%; }
-  .extras .dose button[id$="less"] { grid-row: 4; }
-  .extras .dose output { line-height: 1.2; }
-  :root .extras .dose .count > button.zero { height: 22px; --away: 14px; } /* never over the knobs */
+  :root:not(.dice-first) main:has(#extras:not([hidden])) .ground { --middle: min(212px, 100cqw - 128px); }
+  :root:not(.dice-first) .extras { display: contents; }
+  :root:not(.dice-first) .extras .dose { position: absolute; z-index: 3; bottom: var(--foot); left: 8px; width: calc((100cqw - var(--middle)) / 2 - 14px); max-width: 80px; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  :root:not(.dice-first) .extras .dose:last-child { left: auto; right: 8px; }
+  :root:not(.dice-first) .extras .dose span { grid-column: auto; margin: 0; font-size: 0.875rem; line-height: 1; white-space: nowrap; text-transform: capitalize; }
+  :root:not(.dice-first) .extras .dose button:not(.zero) { width: 100%; height: 40px; background-size: 36px 36px; }
+  :root:not(.dice-first) .extras i { display: none; }
+  :root:not(.dice-first) .extras .dose button[id$="more"] { grid-row: 2; }
+  :root:not(.dice-first) .extras .dose .count { grid-row: 3; width: 100%; }
+  :root:not(.dice-first) .extras .dose button[id$="less"] { grid-row: 4; }
+  :root:not(.dice-first) .extras .dose output { line-height: 1.2; }
+  :root:not(.dice-first) .extras .dose .count > button.zero { height: 22px; --away: 14px; } /* never over the knobs */
   [data-theme="advanced"]:not(.dice-first) main:has(#extras:not([hidden])) .stepper { grid-template-columns: 54px calc(var(--middle) - 108px) 54px; }
-  main:has(#extras:not([hidden])) .roll { width: var(--middle); }
+  :root:not(.dice-first) main:has(#extras:not([hidden])) .roll { width: var(--middle); }
 }
 @media (orientation: portrait) and (max-width: 359px) {
   main:has(#extras:not([hidden])) .stepper output { font-size: 1.75rem; }
