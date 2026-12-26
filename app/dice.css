@@ -93,7 +93,7 @@
 .tray .modelled[data-skin="flesh"] .die::before { inset: 60% -16% -15%; background: radial-gradient(closest-side at 44% 48%, #2a0302 50%, transparent 82%), radial-gradient(34% 26% at 74% 66%, #240202 60%, transparent), radial-gradient(28% 17% at 20% 72%, #240202 55%, transparent); }
 .idle .dice .model { --column: 1 !important; --row: 4 !important; } /* blank until thrown */
 [data-theme="glass"] .dice.modelled .face { border: 0; background: none; box-shadow: none; }
-/* `Effects` off: see also setLively in themes.js */
+/* `Visual effects` off: see also setLively in themes.js */
 .still .scene *, .still .roll::after, .still .total, .still .total::before, .still .petal { animation: none !important; }
 :is(.resting, .resting *), .resting *::before, .resting *::after { animation-play-state: paused !important; } /* untouched for a while: see idle.js */
 .still .tray .die::before, .still .tray .face::after { display: none; }

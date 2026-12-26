@@ -18,7 +18,7 @@ Phase 5: published on 22 December 2026 at <https://adanyel.github.io/trench-dice
 
 ## Version 2
 
-Bloodbath, single menu, `Keep after roll` and photorealistic theme: built and tried in Chrome on 22 December 2026, published together with version 1.
+Bloodbath, single menu, `Keep dice after roll` and photorealistic theme: built and tried in Chrome on 22 December 2026, published together with version 1.
 
 On 23 December 2026 `Injury modifier` was added to the odds of normal injury rolls: until then it was only available with a Bloodbath.
 
@@ -62,7 +62,7 @@ In the advanced mode, results in ash, gold or molten red together with the fire 
 
 ## Version 12
 
-Zoom on quick taps stopped again, luck in the corner and opened with two taps, `−` and `+` fixed in the background, `Roll` held down to whirl the dice, `Effects` for everything that moves, and a sound of the trench: built and tried in Chrome on 25 December 2026. To be tried on a real iPhone: the zoom and how the sound comes across.
+Zoom on quick taps stopped again, luck in the corner and opened with two taps, `−` and `+` fixed in the background, `Roll` held down to whirl the dice, `Visual effects` for everything that moves, and a sound of the trench: built and tried in Chrome on 25 December 2026. To be tried on a real iPhone: the zoom and how the sound comes across.
 
 ## Version 13
 
@@ -78,7 +78,7 @@ New dice next to the flat one, which stays the first choice, Flesh among them, n
 
 ## Version 16
 
-Dice with a sound of their own, a voice for Bloodbath and Out of Action, and `Music` on a switch apart: built and tried in Chrome on 25 December 2026.
+Dice with a sound of their own, a voice for Bloodbath and Out of Action, and `Background music` on a switch apart: built and tried in Chrome on 25 December 2026.
 
 ## Version 17
 

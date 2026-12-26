@@ -37,7 +37,8 @@ main.bloodbath { --edge: rgb(255 110 80 / 0.4); }
 #menu .item:active { background: rgb(255 226 180 / 0.12); }
 .settings { margin: 6px 0; padding: 4px 14px; border-radius: 18px; background: rgb(0 0 0 / 0.32); }
 .settings .switch { min-height: 44px; padding-block: 0; }
-.settings .view { min-height: 46px; padding: 0; }
+.settings .view { min-height: 46px; padding: 0; white-space: nowrap; }
+@media (max-width: 359px), (orientation: landscape) and (max-width: 600px) { .settings #sides button { padding: 0 10px; } }
 #menu .volume { padding: 0; }
 /* The pages to open, side by side */
 .lead { display: flex; gap: 5px; }

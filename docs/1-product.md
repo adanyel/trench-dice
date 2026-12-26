@@ -12,13 +12,13 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Modifier | One counter, one step for each +1D or -1D |
 | Result | Every die, with the discarded ones faded, and the total in large type |
 | Interpretation | None in the simple mode: the app never says success, critical or injury. The advanced mode names the result |
-| Modes | Simple, the default, and `Advanced`, a switch in the menu. The choice is remembered and both share one log |
-| After the roll | Chosen in the menu (`Keep after roll`): either back to 2 dice and modifier 0, or everything stays as it was. The default is back to 0 |
+| Modes | Simple, the default, and `Advanced mode`, a switch in the menu. The choice is remembered and both share one log |
+| After the roll | Chosen in the menu (`Keep dice after roll`): either back to 2 dice and modifier 0, or everything stays as it was. The default is back to 0 |
 | Log | Keeps every roll of the game |
-| Who rolls | One person, or two who share the phone with `2 players`, a switch in the menu. The choice is remembered |
+| Who rolls | One person, or two who share the phone with `2 players, 1 phone`, a switch in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), `Advanced` with its `View`, `2 players`, `Keep after roll`, `Effects`, `Music`, `Dice and voice`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), `Advanced mode` with its `Show first`, `2 players, 1 phone`, `Keep dice after roll`, `Visual effects`, `Background music`, `Dice and voice sounds`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -29,7 +29,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 1. Tap `+` or `−` until the modifier is right.
 2. Tap `Roll`.
 3. The roll is worked out and saved in the log at once, then the animation starts.
-4. The dice, the total and the modifier used stay on screen. The counter is back at 0, unless `Keep after roll` is on.
+4. The dice, the total and the modifier used stay on screen. The counter is back at 0, unless `Keep dice after roll` is on.
 
 `Roll` does not respond during the animation, so a double tap never makes two rolls.
 
@@ -40,11 +40,11 @@ Held down for more than a quarter of a second, `Roll` keeps the dice whirling un
 1. Tap `Bloodbath` at the top left: one tap on, one tap off. When on it is enamelled red, the whole screen turns red, the 3 demonic dice appear ready and `Roll` becomes `Bloodbath`.
 2. If the weapon is DEADLY, tap `Deadly` beside it. The two are separate, as in the rulebook: either one adds 3 dice together, both add 4. `Deadly` alone turns the screen cold and grey. `Injury modifier` is in the panel below them.
 3. Set +1D or -1D as usual and tap the `Bloodbath` button at the bottom.
-4. The screen stays red until the dice stop, then goes back to normal, unless `Keep after roll` is on. The dice of the result stay demonic.
+4. The screen stays red until the dice stop, then goes back to normal, unless `Keep dice after roll` is on. The dice of the result stay demonic.
 
 Switching it off without rolling brings back the last roll.
 
-The panel recalls the cost in Blood Markers, but the app does not count them. The app always reopens with 2 dice, even with `Keep after roll`.
+The panel recalls the cost in Blood Markers, but the app does not count them. The app always reopens with 2 dice, even with `Keep dice after roll`.
 
 ## A single D6, D3 or D66
 
@@ -85,9 +85,9 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - After the roll: the bar of the total lights up and the name of the result appears, such as `8 Down`. The chart stays on that roll until the next one is touched.
 - The result takes a colour before it is read: ash for a failure, gold for a success, gold melting into red for a critical success. The fire in the background follows until the next roll is touched.
 - In the `Chart` view, tapping a bar shows its odds, as in the simple mode.
-- `View` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
+- `Show first` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
 - In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the controls. With `Bloodbath` and `Deadly` on the screen they start lower, and for a moment after a tap those two do nothing, so that a hurried thumb can't switch them on. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
-- After a roll only the modifiers of that kind of roll go back to 0, unless `Keep after roll` is on.
+- After a roll only the modifiers of that kind of roll go back to 0, unless `Keep dice after roll` is on.
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
 - The theme does not apply, the chosen dice do: they tint the background and `Roll`.
 
@@ -100,7 +100,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Symbols on the dice
 
-Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: shield, burning heart, crescent, horned sword, fly and serpents. That picture glows, like embers for hell and like candles for heaven, unless `Effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
+Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: shield, burning heart, crescent, horned sword, fly and serpents. That picture glows, like embers for hell and like candles for heaven, unless `Visual effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 ## Lettering
 
@@ -112,12 +112,12 @@ Picking a theme or dice leaves the list open, to try others: `Close` goes back t
 
 ## Two players
 
-The phone lies on the table between the players, and whoever is about to roll takes the turn. `2 players` in the menu adds a button with two turning arrows beside the menu: at the top, so on the side of the player opposite, in the colour of their light.
+The phone lies on the table between the players, and whoever is about to roll takes the turn. `2 players, 1 phone` in the menu adds a button with two turning arrows beside the menu: at the top, so on the side of the player opposite, in the colour of their light.
 
 - A tap turns the whole screen upside down for the player opposite, menus and log included, and changes its colour. A Bloodbath is red for both.
 - Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. Theme and background are shared.
 - The two are `Faithful` and `Heretics`. The name of who is playing is in the bottom left corner, and shows large in the middle while the screen turns.
-- `Side` in the menu, under `2 players`, gives the other side to whoever has the phone, and theirs to the opponent. It is remembered. Earlier games keep the names they were played with.
+- `Your side` in the menu, under `2 players, 1 phone`, gives the other side to whoever has the phone, and theirs to the opponent. It is remembered. Earlier games keep the names they were played with.
 - Every roll is saved with its player. Rolls made before the switch was on belong to player 1.
 - Each player keeps what they had set for the next roll until they roll: modifiers, `Bloodbath`, `Deadly` and, in the advanced mode, the kind of roll. A tap by mistake loses nothing. The last roll of that player is back on screen too; in the advanced mode the dice are blank.
 - The app always reopens on player 1.
@@ -159,13 +159,13 @@ The dice give something off, a little while they lie still and more when they la
 | Thorns, Fangs | Nothing | Drops of blood |
 | Plain | A faint band of light | Nothing |
 
-With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Effects` in the menu, on at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects.
+With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Visual effects` in the menu, on at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects.
 
 ## Sound
 
-Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `Music` in the menu, off at first and remembered, switches it on, with a few notes at once to show that it works. When the app is opened again it starts with the first tap, because phones allow no sound before, and it stops when the app is left. On an iPhone it is heard with the silent switch on too, and it may stop music from other apps.
+Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `Background music` in the menu, off at first and remembered, switches it on, with a few notes at once to show that it works. When the app is opened again it starts with the first tap, because phones allow no sound before, and it stops when the app is left. On an iPhone it is heard with the silent switch on too, and it may stop music from other apps.
 
-`Dice and voice`, a switch of its own, off at first too, gives every kind of dice the sound of what it is made of: bone for Default, Bones, Plain, Trench, Relic, Thorns and Fangs, metal for Gunmetal, Brass, Spikes and `Deadly`, stone for Marble, Lapis, Mosaic and Serpent, glass for Obsidian, cracking embers, and wet meat for Flesh, Plague and Demon. All of them low and dirty, on rotten planks, with a gun far away as they land. They knock together while `Roll` is held; with many dice only five are heard. A deep voice calls out when a Bloodbath is switched on (`Bloodbath` or `Finish him`) and, in the advanced mode, when the result is Out of Action (`Out of Action`, `Death`, `Go to hell`, `Piece of cake` or `You are death`): at random, each phrase in six versions, never the same twice in a row. When every die that counts is a 1, it laughs. The music sinks while it speaks. `Volume`, under `Music` while that is on, sets how loud the music is; half way at first, and remembered.
+`Dice and voice sounds`, a switch of its own, off at first too, gives every kind of dice the sound of what it is made of: bone for Default, Bones, Plain, Trench, Relic, Thorns and Fangs, metal for Gunmetal, Brass, Spikes and `Deadly`, stone for Marble, Lapis, Mosaic and Serpent, glass for Obsidian, cracking embers, and wet meat for Flesh, Plague and Demon. All of them low and dirty, on rotten planks, with a gun far away as they land. They knock together while `Roll` is held; with many dice only five are heard. A deep voice calls out when a Bloodbath is switched on (`Bloodbath` or `Finish him`) and, in the advanced mode, when the result is Out of Action (`Out of Action`, `Death`, `Go to hell`, `Piece of cake` or `You are death`): at random, each phrase in six versions, never the same twice in a row. When every die that counts is a 1, it laughs. The music sinks while it speaks. `Volume`, under `Background music` while that is on, sets how loud the music is; half way at first, and remembered.
 
 ## Log
 

@@ -67,11 +67,26 @@ test('bytes from 252 to 255 are thrown away', () => {
   assert.deepEqual(rollDice(2, () => batches.shift()), [1, 6]);
 });
 
+test('of the 256 bytes, exactly 42 give each face and 4 are thrown away', () => {
+  const counts = Array(7).fill(0);
+  let fed = 0;
+  for (let b = 0; b < 256; b++) {
+    // The byte on trial, then a 0, which is a 1: a byte thrown away shows as a second one asked for.
+    const queue = [b, 0];
+    const [die] = rollDice(1, () => [queue.shift()]);
+    if (queue.length) counts[die]++;
+    else fed++;
+  }
+  assert.deepEqual(counts, [0, 42, 42, 42, 42, 42, 42]);
+  assert.equal(fed, 4);
+});
+
+// Chance alone goes over 1000 once in 300 runs, over 1500 about once in a million.
 test('every face comes up equally often', () => {
   const counts = Array(7).fill(0);
   for (let i = 0; i < 600; i++) for (const d of rollDice(1000)) counts[d]++;
   for (let face = 1; face <= 6; face++) {
-    assert.ok(Math.abs(counts[face] - 100000) < 1000, `face ${face}: ${counts[face]}`);
+    assert.ok(Math.abs(counts[face] - 100000) < 1500, `face ${face}: ${counts[face]}`);
   }
 });
 
