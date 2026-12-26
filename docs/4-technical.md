@@ -100,7 +100,7 @@ The phone doesn't move, so the browser knows nothing of the turn. For the player
 
 - Every roll is saved before its animation.
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
-- Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`; `die` says whether it was a `D6`, a `D3` or a `D66` (`base: 2`), and is missing in older rolls. `total` is the value read on the dice, not their sum.
+- Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`; `die` says whether it was a `D6`, a `D66` (`base: 2`) or, in games of December 2026, a `D3`, and is missing in older rolls. `total` is the value read on the dice, not their sum.
 - Rolls have a `player` only when more than one shares the phone, and a `side` only with two; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
 - `names` belong to the game, not to the phone, and a new game starts without them.
 - Mode, number of players, where they sit, their sides of the war, theme, dice with their colours, `Keep dice after roll`, `Visual effects`, `Background music` with its volume and `Dice and voice sounds` have entries of their own.

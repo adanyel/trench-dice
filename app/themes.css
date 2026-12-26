@@ -130,8 +130,8 @@
 [data-theme="glass"] .dice[data-size="medium"] { --die: 48px; gap: 8px; }
 [data-theme="glass"] .dice[data-size="small"] { --die: 44px; gap: 8px; }
 [data-theme="glass"] .dice[data-size="tiny"] { --die: 39px; gap: 8px 6px; }
-[data-theme="glass"] .dice:not([data-die]) .face { border-radius: 0; border: 3px solid #0d0b10; }
-[data-theme="glass"] .dice:not([data-skin], [data-die], .bloody) .face { background: radial-gradient(#f3d58c, #c9953f); box-shadow: 0 0 16px rgb(240 180 90 / 0.55); }
+[data-theme="glass"] .dice .face { border-radius: 0; border: 3px solid #0d0b10; }
+[data-theme="glass"] .dice:not([data-skin], .bloody) .face { background: radial-gradient(#f3d58c, #c9953f); box-shadow: 0 0 16px rgb(240 180 90 / 0.55); }
 [data-theme="glass"] .dice:not([data-skin], .bloody) .out .face { background: #1a1c33; box-shadow: none; }
 [data-theme="glass"] .dice:not([data-skin], .bloody) .out svg { fill: #9aa0c8; stroke: #9aa0c8; color: #9aa0c8; }
 [data-theme="glass"] .dice .out .face svg { stroke: none; }

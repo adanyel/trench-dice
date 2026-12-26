@@ -19,10 +19,9 @@ export const half = (value) => Math.ceil(value / 2);
 // The rolls of the D6 button: what they add up to is read on the dice, not a sum. A D66 is two dice, tens and units.
 export const SINGLES = {
   D6: { base: 1, read: ([die]) => die },
-  D3: { base: 1, read: ([die]) => half(die) },
   D66: { base: 2, read: ([tens, units]) => tens * 10 + units },
 };
-export const singleName = ({ die }) => die ?? 'D6'; // rolls saved before the D3 and the D66 have no name
+export const singleName = ({ die }) => die ?? 'D6'; // the oldest rolls have no name; for a while there was a D3 too, still in the logs
 
 // A single D6 is neither a success roll nor an injury: it has no luck and is not the last roll on screen.
 export const isSingle = ({ kind }) => kind === 'die';

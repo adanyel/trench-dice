@@ -358,7 +358,7 @@ async function throwDice(whirled) {
   $('spoken').textContent = `Total ${total}.${verdict}${lucky} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
-/* A single D6, D3 or D66: for a charge, a roll-off, the tables of a campaign. It lies over the screen and leaves the next roll and the last one alone. */
+/* A single D6, or the two of a D66: for a charge, a roll-off, the tables of a campaign. It lies over the screen and leaves the next roll and the last one alone. */
 
 let casting = 0; // counts the throws, so that an old one can't write over a new one
 let single = false; // in the air
@@ -370,30 +370,31 @@ async function throwSingle(die = 'D6') {
   const { base, read } = SINGLES[die];
   const thrown = roll({ base });
   const total = read(thrown.dice);
-  const result = { ...thrown, ...(die === 'D3' && { dice: [total] }), total, kind: 'die', die, ...whose() };
+  const result = { ...thrown, total, kind: 'die', die, ...whose() };
   log.add(result);
   $('warning').hidden = log.saved;
   const mine = ++casting, box = $('single-die');
   $('single').hidden = false;
   sizeSingle();
   $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
-  const own = die !== 'D6', shown = own ? [total] : result.dice, skin = own ? 'bone' : currentLook().skin; // a D3 and a D66 have dice of their own
+  $('single-hint').hidden = true;
+  $('single-places').hidden = die !== 'D66';
+  const { skin } = currentLook(), shown = result.dice;
   dress(box, skin);
-  if (own) box.dataset.die = die;
-  else delete box.dataset.die;
   const land = () => sound.land(skin, shown.length);
   if (calm.matches) {
-    drawDice(box, shown, own || solid());
+    drawDice(box, shown, solid());
     land();
   } else {
     single = true;
-    await throwOnto(box, shown, { solid: own || solid(), onImpact: impact, onLand: land });
+    await throwOnto(box, shown, { solid: solid(), onImpact: impact, onLand: land });
     if (mine !== casting) return;
     single = false;
   }
   $('single-total').textContent = result.total;
-  const note = own ? '' : remark(result); // their numbers say it all
+  const note = die === 'D6' ? remark(result) : ''; // the two of a D66 have their names under them
   $('single-half').textContent = note;
+  $('single-hint').hidden = die !== 'D6';
   $('spoken').textContent = [`${die}: ${result.total}`, note].filter(Boolean).join('. ');
   showLuck();
 }
@@ -575,7 +576,7 @@ function openSheet(id) {
 
 /* Small panels under the top bar: they close on any tap outside, which still counts as a tap. */
 
-const panels = { 'open-menu': 'menu', bloodbath: 'options', d6: 'kinds' };
+const panels = { 'open-menu': 'menu', bloodbath: 'options' };
 
 function openPanel(opener) {
   for (const [button, panel] of Object.entries(panels)) {
@@ -612,35 +613,27 @@ $('sky').addEventListener('pointerdown', (event) => {
   }
 });
 
-// A tap rolls a D6. Holding it down offers the D3 and the D66 too: slide onto one, or let go and tap it.
-let offering = 0, offered = false;
-const pointed = ({ clientX, clientY }) => document.elementFromPoint(clientX, clientY)?.closest('#kinds button');
-const mark = (chosen) => { for (const button of $('kinds').children) button.classList.toggle('pointed', button === chosen); };
+// A tap rolls a D6. Holding it down rolls a D66.
+let holding = 0, heldDown = false;
 $('d6').onpointerdown = (event) => {
-  offered = false;
-  clearTimeout(offering);
+  heldDown = false;
+  clearTimeout(holding);
   if (event.button || rolling || single) return;
-  offering = setTimeout(() => {
-    offered = true;
-    closeSingle();
-    openPanel('d6');
+  holding = setTimeout(() => {
+    heldDown = true;
+    throwSingle('D66');
   }, HOLD_MS);
 };
-$('d6').onpointermove = (event) => { if (offered) mark(pointed(event)); };
-addEventListener('pointerup', (event) => {
-  clearTimeout(offering);
-  mark(null);
-  if (offered && event.target.closest?.('#d6')) pointed(event)?.click();
-  setTimeout(() => { offered = false; }, 50); // after the click, if there is one
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => {
+  clearTimeout(holding);
+  setTimeout(() => { heldDown = false; }, 50); // after the click, if there is one
 });
-addEventListener('pointercancel', () => { clearTimeout(offering); mark(null); });
 $('d6').oncontextmenu = (event) => event.preventDefault();
 $('d6').onclick = () => {
-  if (!offered) throwSingle(); // the click that ends a long press is not a roll
-  offered = false;
+  if (!heldDown) throwSingle(); // the click that ends a long press is not a roll
+  heldDown = false;
 };
-$('d6').onkeydown = ({ key }) => { if (key === 'ArrowDown') { openPanel('d6'); $('kinds').firstElementChild.focus(); } };
-for (const button of $('kinds').children) button.onclick = () => throwSingle(button.textContent);
+$('d6').onkeydown = ({ key }) => { if (key === 'ArrowDown') throwSingle('D66'); };
 addEventListener('resize', sizeSingle);
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 // Plain switches: one tap on, one tap off, and both can be on. Switching on also offers the injury modifier.

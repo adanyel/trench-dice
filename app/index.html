@@ -43,7 +43,7 @@
           <button id="bloodbath" type="button" aria-pressed="false">Bloodbath</button>
           <button id="deadly" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
-        <button class="plain burger one" id="d6" type="button" aria-label="Roll a single D6" aria-description="Hold down for a D3 or a D66" aria-expanded="false">D6</button>
+        <button class="plain burger one" id="d6" type="button" aria-label="Roll a single D6" aria-description="Hold down, or press the down arrow, for a D66">D6</button>
         <button class="plain burger take" id="turn" type="button" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10A8 8 0 0 0 5 7.5M4.5 3v5h5M4.5 14A8 8 0 0 0 19 16.500M19.5 21v-5h-5"/></svg>
           <svg class="crowd" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16.5 11.5a2.5 2.5 0 1 0 0-5M2.5 19c0-4 2.5-6 5.5-6s5.5 2 5.5 6M16 14c3.5 0 5.500 2 5.500 5"/></svg>
@@ -65,11 +65,6 @@
           <button id="injury-plus" type="button" aria-label="Raise the injury modifier">+</button>
         </div>
         <p id="cost">A Bloodbath costs 6 Blood Markers, or 3 if the target is Down.</p>
-      </div>
-
-      <div class="panel right" id="kinds" role="group" aria-label="Roll another die" hidden>
-        <button type="button" aria-label="Roll a D3">D3</button>
-        <button type="button" aria-label="Roll a D66">D66</button>
       </div>
 
       <div class="panel right" id="menu" role="group" aria-label="Menu" hidden>
@@ -177,8 +172,10 @@
       </div>
       <div class="single" id="single" aria-hidden="true" hidden>
         <div class="tray"><div class="dice" id="single-die"></div></div>
+        <p class="places" id="single-places" hidden><span>tens</span><span>units</span></p>
         <p class="value" id="single-total"></p>
         <p class="half" id="single-half"></p>
+        <p class="hint" id="single-hint" hidden>Hold the D6 button to roll a D66</p>
       </div>
       <p class="spoken" id="spoken" role="status"></p>
     </section>

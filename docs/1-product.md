@@ -46,16 +46,15 @@ Switching it off without rolling brings back the last roll.
 
 The panel recalls the cost in Blood Markers, but the app does not count them. The app always reopens with 2 dice, even with `Keep dice after roll`.
 
-## A single D6, D3 or D66
+## A single D6, or a D66
 
 For charges, roll-offs, D3 rolls and the tables of the campaign. `D6` at the top, beside the menu, rolls one at once from any view.
 
-- The die lies large over the screen, with its value and, under it, what it is worth as a D3 (half, rounded up). A tap puts it away; `D6` again rolls again.
+- The die lies large over the screen, with its value and, under it, what it is worth as a D3 (half, rounded up, page 12 of the rulebook), and that holding the button rolls a D66. A tap puts it away; `D6` again rolls again.
 - What was set for the next roll and the last result stay as they were.
-- It is saved in the log as `D6`, `D3` or `D66`, but does not count as lucky or unlucky.
-- Holding `D6` down offers `D3` and `D66`: slide onto one and let go, or let go and tap it. The button stays a D6 for the next tap.
-- A D3 has the odds of a D6 halved, rounded up (page 12 of the rulebook), and is saved with its own value. A D66 is two D6, one for the tens and one for the units (page 53).
-- Both have dice of their own: a long die with three sides and pointed ends, and one with 36 triangles, like a D20 with more sides, numbered 11 to 66. On the table a D66 is two dice; the odds are the same, and the log keeps tens and units. They are always in the bone of `Default`, whatever dice, symbols or theme are chosen; the D6 follows the choice.
+- It is saved in the log as `D6` or `D66`, but does not count as lucky or unlucky.
+- Holding `D6` down rolls a `D66`: two D6 side by side, `tens` and `units` (page 53), in the dice the player has chosen. The button stays a D6 for the next tap.
+- There is no D3 of its own: the D6 already says it. Both once had dice made for them, a long one with three sides and one with 36, which looked like dice of another game. Logs from then still show their `D3`.
 
 ## Odds
 
@@ -191,7 +190,7 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 - `Luck during the game` counts successes, not shares: at the start of a game a share jumps too much to be drawn.
 - `Out of Action` counts only rolls known to be injuries: those of the advanced mode, a Bloodbath or a DEADLY weapon.
 - `Rolls`: the time, every die (discarded ones faded), what the roll was, the total and its result, the latest at the top. Unlucky and lucky ones say the chance they had. It can be narrowed to one player or to the rolls against the odds.
-- A single die says `D6`, `D3` or `D66`; a D6 also says its value as a D3.
+- A single die says `D6` or `D66`; a D6 also says its value as a D3.
 - With more than one player each has a colour and can have a name, up to 14 letters, with the pencil in `Summary`. Teams have no total of their own. Names belong to one game: `New game` asks for them again, empty. Those of an earlier game can be corrected.
 - The log survives closing the app and restarting the phone.
 - `New game` asks for confirmation and starts a new game. Earlier games are listed under it with the date and time they started, who played and two bars that compare those players; a tap opens one.

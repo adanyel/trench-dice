@@ -89,20 +89,19 @@
 :root:not([data-theme="plain"]) .bar .harm button { min-height: 34px; padding: 0 11px; font-size: 1rem; }
 @media (prefers-contrast: more) { .ground .luck, .bar :is(.burger, .tabs) { opacity: 1 !important; } }
 
-/* A single D6, over everything but the bar: a tap puts it away */
-.single { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: radial-gradient(circle at 50% 46%, rgb(8 4 3 / 0.8), rgb(6 3 2 / 0.95)); }
+/* A single D6, or the two of a D66, over everything but the bar: a tap puts it away */
+.single { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: radial-gradient(circle at 50% 46%, rgb(8 4 3 / 0.9), rgb(6 3 2 / 0.95)); }
 .single[hidden] { display: none; }
-.single .dice, .single .dice[data-size] { --die: 124px !important; width: auto; height: auto; max-width: none; margin: 0; justify-content: center; }
+.single { --one: 124px; --apart: 32px; }
+.single .dice, .single .dice[data-size] { --die: var(--one) !important; gap: var(--apart); width: auto; height: auto; max-width: none; margin: 0; justify-content: center; }
 .single .value { min-height: 1em; margin: 12px 0 0; font: 600 5rem/1 var(--title); color: #f0dcb4; text-shadow: 0 2px 3px #000; }
 .single .half { min-height: 1.4em; margin: 0; font-size: 1.25rem; color: #cbbca3; }
+.single .places { display: grid; grid-template-columns: repeat(2, var(--one)); gap: var(--apart); margin: 10px 0 0; font-size: 1.125rem; line-height: 1.2; color: #cbbca3; }
+.single .places[hidden] { display: none; }
+.single .hint { margin: 6px 0 0; font-size: 1rem; color: #a89981; }
 main:has(.single:not([hidden])) .sky { z-index: 2; }
 @media (orientation: landscape) and (max-height: 500px) {
   .single { gap: 4px; }
-  .single .dice, .single .dice[data-size] { --die: 92px !important; }
+  .single { --one: 92px; }
   .single .value { margin-top: 6px; font-size: 3.75rem; }
 }
-
-/* The other dice of the D6 button, offered while it is held down */
-#kinds:not([hidden]) { display: flex; gap: 6px; width: auto; }
-#kinds button { min-width: 64px; min-height: 56px; border-radius: 8px; font-size: 1.375rem; text-align: center; }
-#kinds :is(button:active, .pointed) { color: #f3e3c3; background: linear-gradient(#7a1d14, #430e09); }
