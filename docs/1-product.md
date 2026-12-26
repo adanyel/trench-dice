@@ -97,7 +97,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 - Before the roll, the dice on screen are the ones about to be thrown, blank: each `+` or `−` adds one. Back at 0, the last roll returns.
 - Dice stay in the order they were rolled. The ones that don't count go dark and are struck through; nothing is moved or hidden.
-- An unlucky or lucky roll says so with the chance it had, in both modes: `Unlucky, chance of 7+: 81%`. Other rolls say nothing. How rare the total was, as `1 in 259`, was tried and dropped: beside the odds of the single totals in the chart it only confused.
+- An unlucky or lucky roll says so with the chance it had, in both modes: `Unlucky, chance of 7+: 81%`, `Super lucky, chance of 9+: 2.8%`. Other rolls say nothing. How rare the total was, as `1 in 259`, was tried and dropped: beside the odds of the single totals in the chart it only confused.
 - A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
 
 ## Symbols on the dice
@@ -128,9 +128,12 @@ The phone lies on the table between the players, and whoever is about to roll ta
 
 The question after a game is which likely rolls failed, so luck is counted in rolls, not in points.
 
-- A roll does well with a total of **7 or more**, modifiers included: a hit, or at least `Down` for an injury. One rule for both modes and both kinds of roll.
-- **Unlucky**: under 7, when 7 or more had a chance of 80% or higher. With 2 dice that means a miss with +1D or better.
-- **Lucky**: 7 or more, when it had a chance of 20% or lower. With 2 dice that means making it with -2D or worse: -1D still has 32%. It was 2 chances in 3 and 1 in 3 at first, too common to be called luck.
+- An action, and a roll of the simple mode, does well with a total of **7 or more**, modifiers included.
+- An injury has two steps, `Down` (7 or more) and `Out of Action` (9 or more), each judged on its own: taking out a model in heavy armour with two dice is not the same luck as knocking it down.
+- **Lucky**: the step reached, or better, had a chance of 20% or lower. With 2 dice: a success with -2D or worse, `Out of Action` against armour -1. At 5% or lower it is **Super lucky**, such as `Out of Action` against armour -3 (2.8%). It counts among the lucky ones.
+- **Unlucky**: a better step had a chance of 80% or higher. With 2 dice that means a failure with +1D or better. A Bloodbath with a DEADLY weapon is unlucky even with a `Down`: `Out of Action` had 95%.
+- The simple mode doesn't know what a roll is for, but a Bloodbath and a DEADLY weapon are always injuries. A critical success is not judged.
+- The limits were 2 chances in 3 and 1 in 3 at first, too common to be called luck.
 - Every other roll went as it could be expected, and does not count.
 
 The count, such as `3 unlucky, 1 lucky`, is always in very small letters in the bottom left corner and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped. Two taps open the log: one, so close to `Roll`, opened it by mistake.

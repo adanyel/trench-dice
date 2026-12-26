@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chance, count, judge, luck } from '../app/js/luck.js';
+import { chance, count, fate, fateName, judge, luck } from '../app/js/luck.js';
 
 const rolled = (mod, total, more) => ({ base: 2, mod, total, ...more });
 
@@ -38,4 +38,27 @@ test('the least likely rolls come first', () => {
   assert.deepEqual(found.lucky.map((r) => r.mod), [-3, -2]);
   assert.equal(count(found), '3 unlucky, 2 lucky');
   assert.equal(count(luck([])), '0 unlucky, 0 lucky');
+});
+
+test('an injury judges Down and Out of Action each on its own', () => {
+  const said = (injury, total, more) => {
+    const odd = fate({ kind: 'injury', base: 2, mod: 0, injury, total, ...more });
+    return odd ? `${fateName(odd)} ${odd.goal}+ ${Math.round(odd.p * 100)}` : '';
+  };
+  assert.deepEqual([0, -1, -2, -3].map((armour) => said(armour, 9)), ['', 'Lucky 9+ 17', 'Lucky 9+ 8', 'Super lucky 9+ 3']);
+  assert.deepEqual([0, -1, -2, -3].map((armour) => said(armour, 8)), ['', '', '', 'Lucky 7+ 17']);
+  assert.equal(said(-3, 2), ''); // a Minor Hit is never lucky
+  const blood = { base: 3 }, both = { base: 4, deadly: true };
+  assert.deepEqual([6, 8, 9].map((total) => said(0, total, blood)), ['Unlucky 7+ 91', '', '']);
+  assert.deepEqual([6, 8, 9].map((total) => said(0, total, both)), ['Unlucky 7+ 99', 'Unlucky 9+ 95', '']);
+  assert.equal(said(0, 8, { ...both, kind: undefined }), 'Unlucky 9+ 95'); // the simple mode
+});
+
+test('an action is only made or missed', () => {
+  const action = (mod, total) => fate({ kind: 'hit', base: 2, mod, injury: 0, total });
+  assert.equal(action(3, 7), null); // 9 or more had 80%, but a success is a success
+  assert.equal(action(0, 12), null);
+  assert.equal(fateName(action(-2, 9)), 'Lucky');
+  assert.equal(action(-2, 9).goal, 7);
+  assert.equal(fateName(action(-5, 7)), 'Super lucky');
 });

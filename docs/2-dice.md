@@ -75,7 +75,7 @@ The `Odds` chart uses the same count (`odds` in `dice.js`): the probabilities ar
 
 ## Luck
 
-For each roll `luck.js` works out the chance of a total of 7 or more with its own `base`, `mod` and `injury`, then compares it with what happened. See [Product](1-product.md#luck) for the rule.
+For each roll `luck.js` works out the chance of a total of 7 or more, and of 9 or more for an injury, with its own `base`, `mod` and `injury`, then compares it with what happened. See [Product](1-product.md#luck) for the rule.
 
 | Mod | Chance of 7+ (2D) | Missed | Made |
 |---|---|---|---|
