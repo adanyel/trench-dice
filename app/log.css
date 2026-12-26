@@ -53,7 +53,7 @@
 .ticks .worst { box-shadow: inset 0 0 0 2px #fff3d6; }
 .tally { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
 .tally + .odd { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.more { display: block; min-height: 44px; margin-top: 4px; padding: 0 12px 0 0; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.see-all { display: block; min-height: 44px; margin-top: 4px; padding: 0 12px 0 0; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .card .rule { margin-top: 10px; text-wrap: pretty; }
 .odd { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; margin-top: 9px; }
 .odd > b { font-size: 1.5rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }

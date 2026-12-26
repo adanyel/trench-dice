@@ -105,8 +105,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 
 .chances { flex: none; display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; text-align: left; line-height: 1.15; }
 /* The likeliest result before the roll, and the one that came up after it, stand out from the others. */
-.chances div { min-width: min(78px, 22%); opacity: 0.58; transition: opacity 200ms; }
-.chances .lit { opacity: 1; }
+.chances div { min-width: min(78px, 22%); color: #b3a48b; }
 .chances div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .chances dd { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1; white-space: nowrap; }
 .chances dd::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: 0.12em; }
@@ -116,8 +115,8 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances .worse { color: #ec8b6c; }
 .dice-first .change, .chances:has(div:nth-child(4)) .change { display: none; }
 @media (max-width: 359px), (orientation: landscape) and (max-width: 700px) { .chances .change { display: none; } }
-.chances dt { font-size: 0.9375rem; color: #cbbca3; }
-.chances dt b { display: block; font-weight: 400; color: var(--ash); }
+.chances dt { font-size: 0.9375rem; }
+.chances dt b { display: block; font-weight: 400; }
 .chances .lit dt { font-weight: 600; color: #fff6e2; }
 .chances .lit dt b { color: #cbbca3; }
 .chances .lit dd { margin-top: -3px; padding-top: 3px; font-size: 1.5rem; line-height: 1.25rem; color: #fff6e2; }
@@ -134,9 +133,9 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; max-width: 420px; width: 100%; margin: 0 auto 4px; }
 /* The same round knobs as the dice counter, smaller. */
 .dose { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
-.dose { opacity: 0.6; transition: opacity 200ms; }
-.dose:has(.zero:not([hidden])) { opacity: 1; } /* it counts in the next roll, so it stands out */
 .dose span { grid-column: 1 / -1; margin-bottom: -5px; font-size: 0.9375rem; line-height: 1.2; color: #cbbca3; }
+.dose output { color: #cbbca3; }
+.dose:has(.zero:not([hidden])) :is(span, output) { color: #fff6e2; } /* it counts in the next roll, so it stands out */
 .dose button { height: 44px; padding-bottom: 5px; background: url(pieces/knob.webp) center / 33px 33px no-repeat; font-size: 1.1875rem; line-height: 1; color: #dccba9; }
 .dose button:disabled { opacity: 0.4; }
 .dose button:active { filter: brightness(0.65); }
@@ -222,24 +221,6 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dose .zero svg { width: 10px; }
 }
 
-/* With the phone upright the two stand at the sides of the counter and of Roll, where there is nothing: one tap away, and no line
-   taken from the chart. In the Dice view the number is over the dice, so they keep a line of their own over Roll. */
-@media (orientation: portrait), (min-height: 501px) {
-  :root:not(.dice-first) main:has(#extras:not([hidden])) .ground { --middle: min(212px, 100cqw - 128px); }
-  :root:not(.dice-first) .extras { display: contents; }
-  :root:not(.dice-first) .extras .dose { position: absolute; z-index: 3; bottom: var(--foot); left: 8px; width: calc((100cqw - var(--middle)) / 2 - 14px); max-width: 80px; grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  :root:not(.dice-first) .extras .dose:last-child { left: auto; right: 8px; }
-  :root:not(.dice-first) .extras .dose span { grid-column: auto; margin: 0; font-size: 0.875rem; line-height: 1; white-space: nowrap; text-transform: capitalize; }
-  :root:not(.dice-first) .extras .dose button:not(.zero) { width: 100%; height: 40px; background-size: 36px 36px; }
-  :root:not(.dice-first) .extras i { display: none; }
-  :root:not(.dice-first) .extras .dose button[id$="more"] { grid-row: 2; }
-  :root:not(.dice-first) .extras .dose .count { grid-row: 3; width: 100%; }
-  :root:not(.dice-first) .extras .dose button[id$="less"] { grid-row: 4; }
-  :root:not(.dice-first) .extras .dose output { line-height: 1.2; }
-  :root:not(.dice-first) .extras .dose .count > button.zero { height: 22px; --away: 14px; } /* never over the knobs */
-  [data-theme="advanced"]:not(.dice-first) main:has(#extras:not([hidden])) .stepper { grid-template-columns: 54px calc(var(--middle) - 108px) 54px; }
-  :root:not(.dice-first) main:has(#extras:not([hidden])) .roll { width: var(--middle); }
-}
 @media (orientation: portrait) and (max-width: 359px) {
   main:has(#extras:not([hidden])) .stepper output { font-size: 1.75rem; }
   main:has(#extras:not([hidden])) .dial .zero { --away: 31px; }

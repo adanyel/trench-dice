@@ -130,7 +130,7 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
       ...odd.map((r) => el('div', { className: 'odd' }, el('b', { textContent: minus(r.total) }),
         el('span', {}, fateName(fate(r)), el('small', { textContent: `${many ? `${nameIn(game, r.player ?? 1)}, ` : ''}${describe(r)}` })),
         el('small', { textContent: `${percent(fate(r).p)} chance of ${fate(r).goal}+` }))),
-      ...(all > odd.length ? [button('more', '', () => { tab = 'rolls'; filter = 'odd'; show(); pages().scrollTop = 0; }, `See all ${all}`)] : []),
+      ...(all > odd.length ? [button('see-all', '', () => { tab = 'rolls'; filter = 'odd'; show(); pages().scrollTop = 0; }, `See all ${all}`)] : []),
       el('p', { className: 'drift rule', textContent: 'Lucky: a success, Down or Out of Action that had a chance of 20% or lower; super lucky, 5% or lower. Unlucky: a better result had 80% or higher.' }));
   }
 

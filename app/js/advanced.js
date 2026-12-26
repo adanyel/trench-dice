@@ -76,8 +76,10 @@ export function createAdvanced(onChange) {
     const [worst] = parts;
     const figures = drawn.kind === 'injury' ? [...rows].reverse()
       : [...(worst.name === 'Failure' ? [['2–6', 'Failure', percent(worst.p), 'miss']] : []), ...rows];
+    // A critical success is a success too: without saying so the figures would seem to add up to more than 100%.
+    // Once it came up it has its full name, as over the dice.
     $('chances').innerHTML = figures.map(([range, name, p, tone]) =>
-      `<div class="${tone}${total === null && name === 'Critical success' ? '' : lit(name)}"><dt>${name}<b>${range}</b></dt><dd>${p}${change(name)}</dd></div>`).join('');
+      `<div class="${tone}${total === null && name === 'Critical success' ? '' : lit(name)}"><dt>${name === 'Critical success' && (total === null || !names.includes(name)) ? 'of which critical' : name}<b>${range}</b></dt><dd>${p}${change(name)}</dd></div>`).join('');
     $('backdrop').setAttribute('aria-label', `Odds of each total. ${rows.map(([range, name, p]) => `${name}, ${range}: ${p}`).join('. ')}`);
     $('every-chance').innerHTML = `<tr><th>Total</th><th>Odds</th></tr>${drawn.chances.map(([t, p]) => `<tr><td>${minus(t)}</td><td>${percent(p)}</td></tr>`).join('')}`;
   }
