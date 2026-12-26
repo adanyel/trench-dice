@@ -47,11 +47,11 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
 
   const isCurrent = (game) => game.id === log.current.id;
   const nameIn = (game, n) => (isCurrent(game) ? name(n) : nameOf(game, n));
-  const playersOf = (game) => (game.rolls.some((r) => r.player === 2) || (isCurrent(game) && playing() === 2) ? [1, 2] : [1])
+  const playersOf = (game) => [1, 2, 3, 4].filter((n) => n <= (isCurrent(game) ? playing() : 1) || (n < 3 ? game.rolls.some((r) => r.player > 1) : game.rolls.some((r) => r.player === n)))
     .map((n) => ({ n, name: '', ...record(rollsOf(game.rolls, n)) }))
     .map((p, _, all) => ({ ...p, name: all.length > 1 ? nameIn(game, p.n) : 'You' }));
 
-  const change = async (game) => { await rename(game); show(); };
+  const change = async (game) => { await rename(game, playersOf(game).at(-1).n); show(); };
   const own = (tag, player, props = {}, ...children) => {
     const node = el(tag, props, ...children);
     node.dataset.player = player;
@@ -85,11 +85,10 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
       measured.forEach((r, i) => { if ((r.player ?? 1) === p.n) points.push([x(i + 1), y(p.drifts[next++])]); });
       return { p, points, end: points.at(-1), at: points.at(-1)[1] };
     });
-    if (lines.length === 2 && Math.abs(lines[0].at - lines[1].at) < 17) { // the two names must not cover each other
-      const middle = Math.min(H - 17, Math.max(17, (lines[0].at + lines[1].at) / 2)), up = lines[0].at <= lines[1].at ? -8.5 : 8.5;
-      lines[0].at = middle + up;
-      lines[1].at = middle - up;
-    }
+    // The names must not cover each other: from the top each one keeps its distance, then from the bottom they are brought back in.
+    const stack = [...lines].sort((a, b) => a.at - b.at), APART = 17;
+    stack.forEach((l, i) => { l.at = Math.max(l.at, i ? stack[i - 1].at + APART : 8); });
+    stack.toReversed().forEach((l, i, all) => { l.at = Math.min(l.at, i ? all[i - 1].at - APART : H - 8); });
     const svg = draw('svg', { class: 'course', viewBox: `0 0 ${W} ${H + 18}`, role: 'img', 'aria-label': players.map((p) => `${p.name}: ${gap(p.drift)}`).join(', ') });
     for (const v of [top, -top]) svg.append(draw('path', { class: 'grid', d: `M${L} ${y(v)}H${right}` }));
     svg.append(draw('path', { class: 'even', d: `M${L} ${y(0)}H${right}` }));
@@ -159,7 +158,7 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
 
   function rolls(game) {
     const many = playersOf(game).length > 1;
-    const choices = [['all', 'All'], ...(many ? [1, 2].map((n) => [n, nameIn(game, n)]) : []), ['odd', 'Against the odds']];
+    const choices = [['all', 'All'], ...(many ? playersOf(game).map((p) => [p.n, p.name]) : []), ['odd', 'Against the odds']];
     if (!choices.some(([id]) => id === filter)) filter = 'all';
     const found = game.rolls.filter((r) => (filter === 'all' ? true : filter === 'odd' ? fate(r) : (r.player ?? 1) === filter));
     return [
@@ -223,7 +222,7 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
     $('new-game').hidden = !!past || !log.current.rolls.length;
     $('current').replaceChildren(...(game.rolls.length ? page(game) : [
       el('p', { textContent: 'No rolls yet. Every roll you make is saved here.' }),
-      ...(playing() === 2 ? summary(game) : []),
+      ...(playing() > 1 ? summary(game) : []),
     ]));
     $('previous').replaceChildren(...(past || !log.previous.length ? [] : [
       el('h2', { className: 'past', textContent: 'Previous games' }),

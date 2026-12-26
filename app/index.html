@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="side.css">
   <link rel="stylesheet" href="outcome.css">
   <link rel="stylesheet" href="log.css">
+  <link rel="stylesheet" href="turn.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -45,6 +46,7 @@
         <button class="plain burger one" id="d6" type="button" aria-label="Roll a single D6" aria-description="Hold down for a D3 or a D66" aria-expanded="false">D6</button>
         <button class="plain burger take" id="turn" type="button" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10A8 8 0 0 0 5 7.5M4.5 3v5h5M4.5 14A8 8 0 0 0 19 16.500M19.5 21v-5h-5"/></svg>
+          <svg class="crowd" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16.5 11.5a2.5 2.5 0 1 0 0-5M2.5 19c0-4 2.5-6 5.5-6s5.5 2 5.5 6M16 14c3.5 0 5.500 2 5.500 5"/></svg>
         </button>
         <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
@@ -87,9 +89,15 @@
             <button id="view-dice" type="button" aria-pressed="false">Dice</button>
           </div>
         </div>
-        <button class="switch" id="two" type="button" role="switch" aria-checked="false">
-          <span>2 players, 1 phone</span>
-        </button>
+        <div class="view" role="group" aria-label="Players sharing this phone">
+          <span>Players</span>
+          <div class="tabs" id="players">
+            <button type="button">1</button>
+            <button type="button">2</button>
+            <button type="button">3</button>
+            <button type="button">4</button>
+          </div>
+        </div>
         <div class="view" id="sides" role="group" aria-label="Your side" hidden>
           <span>Your side</span>
           <div class="tabs">
@@ -251,7 +259,7 @@
         <h2 class="past">The menu</h2>
         <p><strong>Style</strong> has the background, the dice, their symbols and the lettering.</p>
         <p><strong>Advanced mode</strong> has Action and Injury, with the odds as background. <strong>Show first</strong> gives the most room to the chart or to the dice.</p>
-        <p><strong>2 players, 1 phone</strong> adds a button that turns the screen to the player opposite.</p>
+        <p><strong>Players</strong>: up to 4 can share the phone. A button at the top turns the screen to who rolls next, on whichever side of the table they sit. Tap the number again to change names and sides. Leave the phone lying the same way.</p>
         <p><strong>Keep dice after roll</strong> leaves the number of dice as you set it. When off, the next roll starts from 2 dice.</p>
         <p><strong>Visual effects</strong> are moving fire, blood, smoke and sparks. <strong>Background music</strong> is wind, distant guns and a few notes. <strong>Dice and voice sounds</strong> are the sounds of a roll: each kind of dice has its own.</p>
         <h2 class="past">Lucky or unlucky?</h2>
@@ -279,12 +287,16 @@
     </div>
   </dialog>
 
-  <dialog class="confirm" id="names" aria-labelledby="who">
+  <dialog class="still" id="seats" aria-label="Who is rolling?"></dialog>
+
+  <dialog class="confirm still" id="names" aria-labelledby="who">
     <form method="dialog">
       <p id="who">Who is playing?</p>
-      <label><span id="name-1-side"></span><input id="name-1" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
-      <label><span id="name-2-side"></span><input id="name-2" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
-      <small>Only for this game, and only on this phone.</small>
+      <div class="many" id="how-many" role="group" aria-label="Players"></div>
+      <div id="map" aria-hidden="true"></div>
+      <div class="heads" id="sides-head"><span>Name</span><span>Side of the table</span></div>
+      <div id="people"></div>
+      <small>Names are only for this game, and only on this phone.</small>
       <div>
         <button id="names-no" type="button">Cancel</button>
         <button class="go" type="submit" value="yes">Save</button>

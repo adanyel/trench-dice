@@ -83,7 +83,9 @@ export const rollsOf = (rolls, player) => rolls.filter((r) => (r.player ?? 1) ==
 
 // What each player fought for. The name is saved with the roll, so a later swap doesn't rename old games.
 export const SIDES = ['Faithful', 'Heretics'];
+export const playerCalled = (n) => `Player ${n}`; // with three or four there are no sides
 export function sideOf(rolls, player) {
+  if (rolls.some((r) => r.player > SIDES.length)) return playerCalled(player);
   const last = rolls.findLast((r) => r.side);
   if (!last) return SIDES[player - 1];
   return last.player === player ? last.side : SIDES.find((side) => side !== last.side);

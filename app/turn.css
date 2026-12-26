@@ -1,0 +1,69 @@
+/* The page turned towards the player who has the phone: see js/turn.js. The far side is in style.css. */
+
+:root { --wide: 100vw; --high: 100vh; }
+
+/* From the left or the right the page is as wide as the screen is tall. Its margins follow the edges of the phone it ends up on. */
+:root.quarter { --wide: var(--page-h); --high: var(--page-w); --edge-x: max(16px, env(safe-area-inset-top) + var(--drop, 0px), env(safe-area-inset-bottom)) !important; --side: max(20px, env(safe-area-inset-top) + var(--drop, 0px), env(safe-area-inset-bottom)); }
+:root.quarter.to-left { --above: env(safe-area-inset-right); --below: env(safe-area-inset-left); --turn-by: 90deg; }
+:root.quarter.to-right { --above: env(safe-area-inset-left); --below: env(safe-area-inset-right); --turn-by: -90deg; }
+.quarter :is(main, dialog:not(.still)) { --tall: var(--page-w); rotate: var(--turn-by); transition: none; }
+.quarter :is(main, dialog.log) {
+  position: absolute; width: var(--page-h); height: var(--page-w);
+  inset: calc((var(--page-h) - var(--page-w)) / 2) auto auto calc((var(--page-w) - var(--page-h)) / 2);
+}
+.quarter dialog.confirm:not(.still) { width: min(22rem, var(--page-h) - 40px); max-height: calc(var(--page-w) - 24px); overflow-y: auto; }
+.quarter dialog::backdrop { height: var(--page-h); }
+
+/* How many share the phone */
+.settings #players button { min-width: 38px; padding: 0 12px; }
+
+/* Who is playing, and where */
+#names { width: min(27rem, calc(100% - 24px)); max-height: calc(var(--page-h, 100dvh) - 24px); overflow-y: auto; }
+#names[open] { display: block; }
+#names .many, #names .where { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin: 12px 0 0; padding: 3px; border-radius: 13px; background: #080504; }
+#names :is(.many, .where) button { display: grid; place-items: center; min-height: 44px; border-radius: 10px; font-weight: 600; color: var(--quiet); background: none; box-shadow: none; }
+#names :is(.many, .where) button::before { content: none !important; }
+#names :is(.many, .where) [aria-pressed="true"] { color: #fff1d8; background: linear-gradient(#94190f, #5a0c08) !important; }
+#names .where { margin: 0; }
+#names .where svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#names .heads { display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.9375rem; color: var(--quiet); }
+#names #people { display: block; margin: 0; }
+#names .person { display: grid; grid-template-columns: minmax(0, 1fr) 184px; gap: 8px; margin-top: 8px; }
+#names.only-names .person { grid-template-columns: 1fr; }
+#names.only-names .where { display: none; }
+#names .person input { margin: 0; height: 50px; border-left: 5px solid var(--own); }
+#names #map { display: grid; grid-template: auto 74px auto / 1fr 86px 1fr; gap: 6px 10px; justify-items: center; align-items: center; margin-top: 14px; }
+#names .board { grid-area: 2 / 2; position: relative; width: 86px; height: 74px; border: 1px solid rgb(226 178 108 / 0.4); border-radius: 6px; background: #17110e; }
+#names .board::after { content: ""; position: absolute; inset: 20px 34px; border: 1.5px solid #cbbca3; border-radius: 3px; } /* the phone */
+#map > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; min-width: 0; max-width: 100%; min-height: 1.35em; margin: 0; font-size: 1rem; }
+#map div span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#map div span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; background: var(--own); }
+#map .at-F { grid-area: 1 / 1 / 2 / 4; } #map .at-N { grid-area: 3 / 1 / 4 / 4; }
+#map .at-L { grid-area: 2 / 1; justify-self: end; } #map .at-R { grid-area: 2 / 3; justify-self: start; }
+@media (max-width: 359px) {
+  #names .person { grid-template-columns: minmax(0, 1fr) 134px; gap: 6px; }
+  #names .where { gap: 0; }
+  #names .person input { padding: 0 6px; font-size: 1.0625rem; }
+}
+
+/* Whose turn it is: a name on each side of the table, facing its player */
+#seats { position: absolute; width: 100%; max-width: none; height: var(--page-h, 100%); max-height: none; padding: calc(env(safe-area-inset-top) + var(--drop, 0px) + 14px) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: rgb(8 4 3 / 0.95); }
+#seats[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto; gap: 10px; }
+.bank { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.bank.at-F { grid-area: 1 / 1 / 2 / 4; rotate: 180deg; }
+.bank.at-N { grid-area: 3 / 1 / 4 / 4; }
+.bank:is(.at-L, .at-R) { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); width: 96px; }
+.bank.at-L { grid-area: 2 / 1; writing-mode: vertical-rl; }
+.bank.at-R { grid-area: 2 / 3; writing-mode: vertical-rl; rotate: 180deg; }
+.bank:is(.at-F, .at-N) .seat { height: clamp(96px, var(--page-h, 100vh) * 0.23, 200px); }
+.seat { position: relative; display: grid; place-content: center; min-width: 0; min-height: 0; padding: 10px; overflow: hidden; text-align: center; border: 1px solid rgb(226 178 108 / 0.22); border-block-end: 6px solid var(--own); border-radius: 18px; color: #efe3cb; background: color-mix(in srgb, var(--own) 20%, #0d0908); }
+.bank:is(.at-L, .at-R) { grid-auto-flow: column; }
+.seat span { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.seat b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.625rem; font-weight: 600; line-height: 1.2; }
+.seat small { display: block; white-space: nowrap; font-size: 0.9375rem; color: #c9baa1; }
+.seat[aria-current] { box-shadow: 0 0 0 2px #f3e3c3; }
+.middle { grid-area: 2 / 2; min-width: 0; font-size: 1.25rem; font-weight: 600; color: #efe3cb; }
+
+/* With three or four the button asks who is next, so it shows people instead of arrows. */
+.take .crowd, .take.ask svg:not(.crowd) { display: none; }
+.take.ask .crowd { display: block; }

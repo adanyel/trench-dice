@@ -94,9 +94,13 @@ New small symbols in the style of the six, except the pentagram; samples that fo
 
 A panel with the modifiers of the rulebook, one button each, was published on 25 December 2026 and taken away the same day: too many.
 
+## Version 20
+
+A log with charts and names, and up to four players around one phone, each on their own side of the table: built and tried in Chrome on 26 December 2026. Still to be tried on a real iPhone: the page turned to the left and right, and the keyboard over `Who is playing?`.
+
 ## To consider after a few games
 
-Three and four players: the official [All Out War](https://www.trenchcrusade.com/trench-wire/rules/all-out-war-multiplayer-rules/) supplement has scenarios for them (3 to 8 against each other, 2 against 2, 3 or 4 with alliances). Its general rules change the order of play, not the rolls. The app would need a way to say who is rolling, since the screen only turns between two, and two more colours.
+Totals for teams in the log, for the 2 against 2 of the official [All Out War](https://www.trenchcrusade.com/trench-wire/rules/all-out-war-multiplayer-rules/) supplement.
 
 - Native app with Capacitor.
 

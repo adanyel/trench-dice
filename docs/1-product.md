@@ -15,10 +15,10 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Modes | Simple, the default, and `Advanced mode`, a switch in the menu. The choice is remembered and both share one log |
 | After the roll | Chosen in the menu (`Keep dice after roll`): either back to 2 dice and modifier 0, or everything stays as it was. The default is back to 0 |
 | Log | Keeps every roll of the game |
-| Who rolls | One person, or two who share the phone with `2 players, 1 phone`, a switch in the menu. The choice is remembered |
+| Who rolls | From one to four people who share the phone, chosen with `Players` in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), `Advanced mode` with its `Show first`, `2 players, 1 phone`, `Keep dice after roll`, `Visual effects`, `Background music`, `Dice and voice sounds`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), `Advanced mode` with its `Show first`, `Players`, `Keep dice after roll`, `Visual effects`, `Background music`, `Dice and voice sounds`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -110,16 +110,22 @@ Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls,
 
 Picking a theme or dice leaves the list open, to try others: `Close` goes back to the screen.
 
-`Reset look`, at the end of the same list, puts theme, fire, dice, symbols, colours and lettering back as they were at first, for both players, after a confirmation. The log and the other settings stay.
+`Reset look`, at the end of the same list, puts theme, fire, dice, symbols, colours and lettering back as they were at first, for every player, after a confirmation. The log and the other settings stay.
 
 ## Two players
 
-The phone lies on the table between the players, and whoever is about to roll takes the turn. `2 players, 1 phone` in the menu adds a button with two turning arrows beside the menu: at the top, so on the side of the player opposite, in the colour of their light.
+The phone lies on the table between the players, always the same way round, and whoever is about to roll takes the turn. `Players` in the menu says how many share it, from 1 to 4. With two or more there is a button beside the menu.
 
-- A tap turns the whole screen upside down for the player opposite, menus and log included, and changes its colour. A Bloodbath is red for both.
-- Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. Theme and background are shared.
-- The two are `Faithful` and `Heretics`. The name of who is playing is in the bottom left corner, and shows large in the middle while the screen turns.
-- `Your side` in the menu, under `2 players, 1 phone`, gives the other side to whoever has the phone, and theirs to the opponent. It is remembered. Earlier games keep the names they were played with.
+- **Two**: a tap turns the whole screen to the other player, menus and log included, and changes its colour. The button has two turning arrows and the colour of the light of the player opposite.
+- **Three or four**: the button shows two people and opens `Who is rolling?`, a map of the table with each name on its own side, facing its player. A tap on a name turns the screen to them; a tap in the middle changes nothing. The order can't be guessed: in the official multiplayer rules it is drawn with cards every turn.
+- **Sides**: people stand behind their own miniatures, so each player has a side of the table: near, far, left or right, as seen with the phone upright. More than one can share a side. In the official scenarios miniatures start along all four edges, along two opposite ones or in the corners; from a corner the player picks either of its two sides.
+- At first two sit near and far, three near, left and right, four one on each side. It is remembered for each number of players.
+- For the left and the right the page turns by 90 degrees and takes the layout of the phone on its side.
+- `Who is playing?` asks for number, names and sides. It opens for three or four, with a second tap on the same number in the menu, with the pencil in the log and with every `New game`. It never turns: it is a map of the table, and the keyboard of the phone doesn't turn either.
+- A Bloodbath is red for everyone.
+- Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. The third starts with Fangs and a rose light, the fourth with Serpent and a green one, the colours they have in the log; those lights stay whatever dice they pick. Theme and background are shared.
+- Two players are `Faithful` and `Heretics`, three or four `Player 1` to `Player 4`, until they write a name. The name of who is playing is in the bottom left corner, and shows large in the middle while the screen turns.
+- `Your side` in the menu, under `Players` with two of them, gives the other side to whoever has the phone, and theirs to the opponent. It is remembered. Earlier games keep the names they were played with.
 - Every roll is saved with its player. Rolls made before the switch was on belong to player 1.
 - Each player keeps what they had set for the next roll until they roll: modifiers, `Bloodbath`, `Deadly` and, in the advanced mode, the kind of roll. A tap by mistake loses nothing. The last roll of that player is back on screen too; in the advanced mode the dice are blank.
 - The app always reopens on player 1.
@@ -183,7 +189,7 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 - `Out of Action` counts only rolls known to be injuries: those of the advanced mode, a Bloodbath or a DEADLY weapon.
 - `Rolls`: the time, every die (discarded ones faded), what the roll was, the total and its result, the latest at the top. Unlucky and lucky ones say the chance they had. It can be narrowed to one player or to the rolls against the odds.
 - A single die says `D6`, `D3` or `D66`; a D6 also says its value as a D3.
-- With two players each has a colour and can have a name, up to 14 letters, with the pencil in `Summary`. Without one they are `Faithful` and `Heretics`. Names belong to one game: `New game` asks for them again, empty. Those of an earlier game can be corrected.
+- With more than one player each has a colour and can have a name, up to 14 letters, with the pencil in `Summary`. Teams have no total of their own. Names belong to one game: `New game` asks for them again, empty. Those of an earlier game can be corrected.
 - The log survives closing the app and restarting the phone.
 - `New game` asks for confirmation and starts a new game. Earlier games are listed under it with the date and time they started, who played and two bars that compare those players; a tap opens one.
 - The bin at the top of a game, the one being played or an earlier one, deletes it whole after a confirmation. Single rolls cannot be edited.

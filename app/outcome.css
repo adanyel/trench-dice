@@ -27,7 +27,7 @@ main[data-came="best"] :is(.total, .verdict) {
 .flanks button:focus-visible { opacity: 1; outline-offset: -4px; }
 .dice-first[data-theme="advanced"] :is(.shares, .chances) { pointer-events: none; }
 /* Part of the background: at the edges, behind the dice, always at the same height whatever is on the screen. */
-.dice-first[data-theme="advanced"] .sign { position: absolute; top: calc(36vh - 60px); display: block; width: 34px; height: 34px; opacity: 0.5; pointer-events: none; }
+.dice-first[data-theme="advanced"] .sign { position: absolute; top: calc(var(--high) * 0.36 - 60px); display: block; width: 34px; height: 34px; opacity: 0.5; pointer-events: none; }
 .sign::before, .sign.more::after { content: ""; position: absolute; inset: 15px 6px; border-radius: 1px; background: #cdb892; box-shadow: 0 2px 2px #000, 0 -1px 0 #000; }
 .sign.more::after { rotate: 90deg; box-shadow: none; }
 .sign.less { left: calc(var(--side) - 16px); }
@@ -55,7 +55,7 @@ main[data-came="best"] :is(.total, .verdict) {
   .dice-first[data-theme="advanced"] .result { position: relative; }
   .dice-first[data-theme="advanced"] .halo { position: static; }
   .dice-first[data-theme="advanced"] .sign { top: calc(50% - 42px); }
-  .sign.less { left: max(2px, env(safe-area-inset-left) - 20px); }
+  .sign.less { left: max(2px, var(--edge-x) - 36px); }
   .sign.more { right: 0; }
   .dice-first[data-theme="advanced"] .verdict { align-self: center; }
   .dice-first [data-came="best"] .halo::before { inset: 0 calc(100% - 170px) 0 -20px; }

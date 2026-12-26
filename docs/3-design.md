@@ -122,7 +122,7 @@ They all ship with the project along with their licences. Reading the digits fro
 - The dice stay where they land, in the order they were rolled. Sorting them looked fake, even as an animation.
 - With the phone on its side, the total is on the left, the dice in the middle and the controls on the right, over a scene as wide as the screen. In the advanced mode the chart takes the middle and the dice stand over their total. The menu opens in two columns.
 
-- With two players, the button that turns the screen is beside the menu, 48 px: next to the player opposite, who takes the turn as on a chess clock, and far from `Roll`. It has the frame of the menu button and the light of the other player's dice. A tap by mistake costs nothing: another tap brings everything back, modifiers included.
+- With two players or more, the button that turns the screen is beside the menu, 48 px: next to the player opposite, who takes the turn as on a chess clock, and far from `Roll`. It has the frame of the menu button and the light of the other player's dice. A tap by mistake costs nothing: another tap brings everything back, modifiers included.
 - In the bottom left corner, in very small letters, the name of who is playing in the colour of their light, and their luck. The bar at the top stays free.
 - The turn takes 0.4 seconds, so it is clear that the same page went to the other side. The name of who gets the phone stands in the middle for half a second and then fades. With reduced motion the turn is instant.
 - The second player gets another light on the scene and another `Roll`, even when the dice of the two have similar colours, never another meaning: red, amber and brown say the same in the chart, and a Bloodbath is always red.
@@ -150,7 +150,7 @@ Two still dice and the line `Set your dice, then roll`. No total.
 ```
 
 - Dark background from the chosen theme, light text (`log.css`).
-- Player 1 is amber (`#cf8a3c`), player 2 blue (`#5b8fd0`), in every chart, whatever their dice: the two stay apart for the colour-blind too, and a name always stands beside the colour. Text is never in the colour of a player.
+- Player 1 is amber (`#cf8a3c`), 2 blue (`#5b8fd0`), 3 rose (`#db4b87`), 4 green (`#0f7b3f`), in every chart, whatever their dice: they stay apart for the colour-blind too, and a name always stands beside the colour. Text is never in the colour of a player.
 - The expected number is a white mark across the bar.
 
 ## Wording

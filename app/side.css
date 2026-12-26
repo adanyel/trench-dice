@@ -1,6 +1,6 @@
 /* The phone on its side: the total, the dice and the controls next to each other, over a scene as wide as the screen. */
 @media (orientation: landscape) and (max-height: 500px) {
-  :root { --edge-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); --desk: calc(254px + var(--edge-x) + 14px); --free: calc(100vw - var(--desk) - var(--edge-x) - 180px); /* for the dice */ }
+  :root { --edge-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); --desk: calc(254px + var(--edge-x) + 14px); --free: calc(var(--wide) - var(--desk) - var(--edge-x) - 180px); /* for the dice */ }
   main { display: block; }
   .sky { height: 100%; padding: calc(var(--above) + 8px) var(--edge-x) calc(var(--below) + 6px); }
   main:has(.panel:not([hidden])) .sky { z-index: 2; }
@@ -13,7 +13,7 @@
   .next { min-height: 2.5em; line-height: 1.25; margin: 6px 0 8px; text-wrap: balance; }
   .roll { width: 212px; height: 61px; }
 
-  :root[data-theme="glass"] { --free: calc(100vw - var(--desk) - var(--edge-x) - 214px); } /* its window is wider */
+  :root[data-theme="glass"] { --free: calc(var(--wide) - var(--desk) - var(--edge-x) - 214px); } /* its window is wider */
 
   /* The total on the left, the dice as large as the height allows */
   .result { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; justify-content: stretch; gap: 10px; margin-right: calc(var(--desk) - var(--edge-x) + 6px); }

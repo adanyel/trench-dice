@@ -29,7 +29,7 @@ export function createOdds(box, onInjury) {
       || `Average ${minus((average(drawn.base, drawn.mod) + drawn.shift).toFixed(1))}. Tap a bar for its odds.`;
   };
   svg.addEventListener('pointerdown', (event) => {
-    chart.pick(event.clientX);
+    chart.pick(event);
     read();
   });
 

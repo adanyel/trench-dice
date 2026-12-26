@@ -1,5 +1,6 @@
 // The bell of the odds: one bar for every total, with the curve drawn over them.
 
+import { along } from './turn.js';
 import { atLeast, outcome } from './rules.js';
 import { oneIn, percent } from './dice.js';
 import { minus } from './words.js';
@@ -129,9 +130,8 @@ export function createChart(svg, frame) {
     draw,
     show,
     // Picks the bar at this position on the screen; picking it again lets it go.
-    pick(clientX) {
-      const { left, right } = svg.getBoundingClientRect();
-      const x = svg.closest('.flipped') ? right - clientX : clientX - left;
+    pick(point) {
+      const x = along(svg, point);
       const edges = frame();
       if (!goal || !edges) return;
       const i = Math.floor((x - edges.left) / ((edges.right - edges.left) / goal.chances.length));

@@ -5,21 +5,23 @@ import { whenIdle } from './idle.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
-import { SIDES, createLog, rollsOf, sideOf } from './log.js';
-import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, setLook, setSecond, startLook, wornBy } from './looks.js';
+import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
+import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, setHolder, setLook, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { count, fate, fateName, luck } from './luck.js';
 import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
+import { USUAL, askTable, askWho, isSeating } from './seats.js';
 import { outcome } from './rules.js';
 import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
 import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
+import { face as turnTo, watchPage } from './turn.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -45,11 +47,16 @@ let keepAfterRoll = false;
 let rolling = false;
 let throwing = null; // the roll in the air, when it asks for dice of its own
 let advanced = false;
-let two = false; // two players share the phone
+let sharing = 1; // how many players share the phone
+let seating = { ...USUAL }; // where they sit, for each number of them
 let player = 1; // who holds it now
 let swapped = false; // player 1 is a Heretic
 try { swapped = localStorage.getItem(SIDES_KEY) === 'swapped'; } catch { /* start from Faithful */ }
-try { two = localStorage.getItem(PLAYERS_KEY) === '2'; } catch { /* start from one */ }
+try { sharing = Object.hasOwn(USUAL, localStorage.getItem(PLAYERS_KEY)) ? Number(localStorage.getItem(PLAYERS_KEY)) : 1; } catch { /* start from one */ }
+try {
+  const saved = JSON.parse(localStorage.getItem(SEATS_KEY)) ?? {};
+  for (const n of Object.keys(USUAL)) if (isSeating(saved[n], Number(n))) seating[n] = saved[n];
+} catch { /* start from the usual ones */ }
 try { advanced = localStorage.getItem(MODE_KEY) === 'advanced'; } catch { /* start from the simple mode */ }
 try { keepAfterRoll = localStorage.getItem(KEEP_KEY) === 'yes'; } catch { /* start from reset */ }
 
@@ -278,7 +285,7 @@ async function throwDice(whirled) {
   openPanel(null);
   showOdds(false); // the dice land where the chart is
   const next = advanced ? expert.plan() : plan();
-  const result = { ...roll(next), ...(advanced && { kind: next.kind }), ...('deadly' in next && { deadly: next.deadly }), ...(two && { player, side: sideName(player) }) };
+  const result = { ...roll(next), ...(advanced && { kind: next.kind }), ...('deadly' in next && { deadly: next.deadly }), ...whose() };
   log.add(result); // saved before the animation, so closing the app can't lose it
   $('warning').hidden = log.saved;
   const own = ownDice(result);
@@ -344,7 +351,7 @@ async function throwSingle(die = 'D6') {
   const { base, read } = SINGLES[die];
   const thrown = roll({ base });
   const total = read(thrown.dice);
-  const result = { ...thrown, ...(die === 'D3' && { dice: [total] }), total, kind: 'die', die, ...(two && { player, side: sideName(player) }) };
+  const result = { ...thrown, ...(die === 'D3' && { dice: [total] }), total, kind: 'die', die, ...whose() };
   log.add(result);
   $('warning').hidden = log.saved;
   const mine = ++casting, box = $('single-die');
@@ -384,26 +391,29 @@ function closeSingle() {
 
 /* Two players */
 
+// Two players are the two sides of the war; three or four are only numbered.
 const sideName = (n) => SIDES[+((n === 2) !== swapped)];
-const playerName = (n) => log.current.names?.[n] ?? sideName(n);
+const called = (n, among = sharing) => (among > 2 ? playerCalled(n) : sideName(n));
+const whose = () => (sharing > 1 ? { player, ...(sharing === 2 && { side: sideName(player) }) } : {});
+const playerName = (n) => log.current.names?.[n] ?? called(n);
 let left = {}; // what each player had set when the phone went to the other side
 
-const ownRolls = () => (two ? rollsOf(log.current.rolls, player) : log.current.rolls).filter((r) => !isSingle(r));
+const ownRolls = () => (sharing > 1 ? rollsOf(log.current.rolls, player) : log.current.rolls).filter((r) => !isSingle(r));
 const lastRoll = () => ownRolls().at(-1) ?? null;
 
 function showLuck() {
   const rolls = ownRolls();
   const [first, second] = $('luck').children;
   const found = rolls.length ? count(luck(rolls)) : 'No rolls yet';
-  $('luck').hidden = !two && !rolls.length;
-  first.textContent = two ? playerName(player) : found;
-  second.textContent = two ? found : `in ${plural(rolls.length, 'roll')}`;
+  $('luck').hidden = sharing === 1 && !rolls.length;
+  first.textContent = sharing > 1 ? playerName(player) : found;
+  second.textContent = sharing > 1 ? found : `in ${plural(rolls.length, 'roll')}`;
 }
 
 function nameSides() {
-  $('turn').setAttribute('aria-label', `Turn the screen to ${playerName(3 - player)}`);
+  $('turn').setAttribute('aria-label', sharing > 2 ? 'Who is rolling?' : `Turn the screen to ${playerName(3 - player)}`);
   $('screen').dataset.name = playerName(player);
-  $('sides').hidden = !two;
+  $('sides').hidden = sharing !== 2;
   $('side-faithful').setAttribute('aria-pressed', sideName(player) === SIDES[0]);
   $('side-heretics').setAttribute('aria-pressed', sideName(player) === SIDES[1]);
 }
@@ -416,11 +426,13 @@ function passTo(next) {
   showOdds(false);
   ({ bloody, deadly, mod, injury, waiting } = left[player]?.simple ?? { bloody: false, deadly: false, mod: 0, injury: 0, waiting: false });
   expert.restore(left[player]?.advanced);
-  document.documentElement.classList.toggle('flipped', player === 2);
-  setSecond(player === 2);
-  $('turn').hidden = !two;
+  turnTo(seating[sharing][player - 1]);
+  document.documentElement.classList.toggle('guest', player > 1); // the scene takes their light
+  setHolder(player, sharing);
+  $('turn').hidden = sharing === 1;
+  $('turn').classList.toggle('ask', sharing > 2);
   nameSides();
-  $('two').setAttribute('aria-checked', two);
+  for (const button of $('players').children) button.setAttribute('aria-pressed', Number(button.textContent) === sharing);
   shown = lastRoll();
   redraw();
   showNext();
@@ -439,10 +451,18 @@ function announce() {
   naming = setTimeout(() => classList.remove('passing'), 900);
 }
 
-$('turn').onclick = () => {
+const hold = () => { left[player] = { simple: { bloody, deadly, mod, injury, waiting }, advanced: expert.settings }; };
+$('turn').onclick = async () => {
   if (rolling) return;
-  left[player] = { simple: { bloody, deadly, mod, injury, waiting }, advanced: expert.settings };
-  passTo(3 - player);
+  let next = 3 - player;
+  if (sharing > 2) {
+    closeSingle();
+    openPanel(null);
+    next = await askWho({ seats: seating[sharing], now: player, name: playerName });
+    if (!next || next === player) return;
+  }
+  hold();
+  passTo(next);
   announce();
   $('spoken').textContent = playerName(player);
 };
@@ -456,45 +476,61 @@ function takeSide(name) {
 }
 $('side-faithful').onclick = () => takeSide(SIDES[0]);
 $('side-heretics').onclick = () => takeSide(SIDES[1]);
-$('two').onclick = () => {
-  if (rolling) return;
-  two = !two;
-  try { localStorage.setItem(PLAYERS_KEY, two ? '2' : '1'); } catch { /* lasts until closing */ }
-  left = {};
-  passTo(1);
-};
+function saveTable() {
+  try {
+    localStorage.setItem(PLAYERS_KEY, sharing);
+    localStorage.setItem(SEATS_KEY, JSON.stringify(seating));
+  } catch { /* lasts until closing */ }
+}
+function share(count, seats = seating) {
+  const moved = count !== sharing;
+  if (!moved && seats[count][player - 1] === seating[count][player - 1]) { // the screen stays as it is
+    seating = seats;
+    saveTable();
+    nameSides();
+    showLuck();
+    return;
+  }
+  if (moved) left = {}; // another table: everyone starts afresh
+  else hold();
+  sharing = count;
+  seating = seats;
+  saveTable();
+  passTo(moved ? 1 : player);
+  fetchDice(arrivedDice);
+  fetchSymbols(redrawDice);
+}
+// One and two need no questions. For three or four, and for a second tap, it matters who sits where.
+for (const button of $('players').children) {
+  button.onclick = () => {
+    if (rolling) return;
+    const count = Number(button.textContent), again = count === sharing;
+    if (!again) share(count);
+    if (count > 2 || (again && count > 1)) {
+      openPanel(null);
+      askNames(log.current);
+    }
+  };
+}
 
 /* Log */
 
 const book = createBook({
   log, ask, startOver,
-  playing: () => (two ? 2 : 1),
+  playing: () => sharing,
   name: playerName,
-  rename: async (game) => { if (await askNames(game)) showLuck(); },
+  rename: askNames,
 });
 const showLog = () => book.open();
 
-// Empty fields leave the names of the sides.
-function askNames(game) {
-  const box = $('names'), playing = game.id === log.current.id;
-  for (const n of [1, 2]) {
-    $(`name-${n}`).value = game.names?.[n] ?? '';
-    $(`name-${n}`).placeholder = `Player ${n}`;
-    $(`name-${n}-side`).textContent = playing ? sideName(n) : sideOf(game.rolls, n);
-  }
-  box.returnValue = '';
-  box.showModal();
-  return new Promise((resolve) => {
-    box.addEventListener('close', () => {
-      const yes = box.returnValue === 'yes';
-      if (yes) {
-        log.rename(game.id, { 1: $('name-1').value, 2: $('name-2').value });
-        $('warning').hidden = log.saved;
-        nameSides();
-      }
-      resolve(yes);
-    }, { once: true });
-  });
+// Empty fields leave the names of the sides, or the numbers. An earlier game, of `count` players, only has its names to change.
+async function askNames(game, count = sharing) {
+  const now = game.id === log.current.id;
+  const answer = await askTable(now ? { count: Math.max(2, sharing), names: game.names, seating, called } : { count, names: game.names, called: (n) => sideOf(game.rolls, n) });
+  if (!answer) return;
+  log.rename(game.id, { ...game.names, ...answer.names });
+  $('warning').hidden = log.saved;
+  if (now) share(answer.count, answer.seating);
 }
 $('names-no').onclick = () => $('names').close();
 
@@ -545,10 +581,11 @@ document.addEventListener('keydown', ({ key }) => {
 });
 
 // In the advanced mode the background is the chart: a tap on a bar reads its odds.
-$('sky').addEventListener('pointerdown', ({ target, clientX }) => {
+$('sky').addEventListener('pointerdown', (event) => {
+  const { target } = event;
   if (!advanced || diceFirst || rolling || !$('menu').hidden || target.closest('button, .panel, .single')) return;
   const idle = !expert.landed;
-  $('made').textContent = expert.pick(clientX) || '';
+  $('made').textContent = expert.pick(event) || '';
   if (!$('made').textContent) {
     if (idle) showPlan();
     else $('made').textContent = describe(shown);
@@ -722,7 +759,7 @@ function showThemes() {
     return choice;
   }));
   $('theme-colours').replaceChildren(...(currentTheme().id === 'plain' ? [colourRow('screen'), colourRow('button')] : []));
-  $('whose').textContent = two ? `Dice for ${playerName(player)}` : 'Dice';
+  $('whose').textContent = sharing > 1 ? `Dice for ${playerName(player)}` : 'Dice';
   showSkins();
   showLetters();
 }
@@ -899,7 +936,7 @@ $('new-game').onclick = async () => {
     startOver();
     nameSides();
     showLog();
-    if (two) book.rename(log.current); // whoever plays now may not be who played before
+    if (sharing > 1) book.rename(log.current); // whoever plays now may not be who played before
   }
 };
 // The screen as before the first roll of a game.
@@ -925,6 +962,7 @@ startThemes(advanced);
 showFire();
 $('advanced').setAttribute('aria-checked', advanced);
 showView();
+watchPage();
 passTo(1);
 fetchDice(arrivedDice);
 fetchSymbols(redrawDice);

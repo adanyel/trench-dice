@@ -16,6 +16,7 @@ app/                      everything that gets published
   iron.css                iron frames of buttons, switches and panels
   side.css                the phone on its side
   log.css                 the page of the log and its charts
+  turn.css                the turned page, the players and their sides
   outcome.css             colours of a result and the halves to tap in the `Dice` view
   js/dice.js              works out the roll, never touches the screen
   js/effects.js           blood, smoke, sparks and glints
@@ -26,6 +27,8 @@ app/                      everything that gets published
   js/stats.js             how a player's rolls went against their odds in one game
   js/letters.js           chosen lettering (typefaces in letters.css)
   js/luck.js              which rolls went against the odds, and how rare they were
+  js/turn.js              turns the page to one of the four sides of the table
+  js/seats.js             who is playing, from which side, and who rolls next
   js/place.js             positions in the page, even when it is turned
   js/main.js              screens and controls
   js/throw.js             3D dice and the throw
@@ -78,6 +81,10 @@ No CSS `filter` on the faces or on the cube of a die: some browsers then flatten
 
 Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma, as in Italy, the columns are separated by semicolons, or a spreadsheet would put everything in one column. The modifier is a plain number, because `+2D` would be read as a formula.
 
+## Turning the page
+
+The phone doesn't move, so the browser knows nothing of the turn. For the player opposite `main` and the lists only rotate by 180 degrees. For the left and the right they also swap width and height, and every media query about the size or orientation of the screen is rewritten with the opposite question (`turn.js`): the layout is then exactly the one of a phone on its side. Style sheets use `--wide` and `--high` instead of `100vw` and `100vh`, and scripts `matches()` instead of `matchMedia()` and `along()` for the place of a finger.
+
 ## Saving
 
 `localStorage`, a single entry with a version number:
@@ -86,7 +93,7 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 {
   version: 1,
   games: [
-    { id, startedAt, names?: { 1?, 2? }, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly?, player?, side? }] }
+    { id, startedAt, names?: { 1?, 2?, 3?, 4? }, rolls: [{ at, base, mod, injury, dice, kept, total, kind?, deadly?, player?, side? }] }
   ]
 }
 ```
@@ -94,9 +101,9 @@ Plain text with a UTF-8 mark for Excel. Where decimals are written with a comma,
 - Every roll is saved before its animation.
 - Rolls saved before the Bloodbath existed have no `injury`: it counts as 0.
 - Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`; `die` says whether it was a `D6`, a `D3` or a `D66` (`base: 2`), and is missing in older rolls. `total` is the value read on the dice, not their sum.
-- Rolls have a `player` only when `2 players, 1 phone` is on; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
+- Rolls have a `player` only when more than one shares the phone, and a `side` only with two; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
 - `names` belong to the game, not to the phone, and a new game starts without them.
-- Mode, number of players, their sides, theme, dice with their colours, `Keep dice after roll`, `Visual effects`, `Background music` with its volume and `Dice and voice sounds` have entries of their own.
+- Mode, number of players, where they sit, their sides of the war, theme, dice with their colours, `Keep dice after roll`, `Visual effects`, `Background music` with its volume and `Dice and voice sounds` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.

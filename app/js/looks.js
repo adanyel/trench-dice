@@ -38,8 +38,13 @@ const look = { ...FIRST };
 // The dice of the second player, who shares everything else. Until they choose, they get dice unlike the first player's.
 const FIRST_OTHER = { skin: null, pips: null, six: null, dice: '#2b5fae' };
 const other = { ...FIRST_OTHER };
+// The third and the fourth always have a light of their own, the colour they have in the log.
+const FIRST_MORE = { 3: { ...FIRST_OTHER, skin: 'fangs' }, 4: { ...FIRST_OTHER, skin: 'serpent' } };
+const more = { 3: { ...FIRST_MORE[3] }, 4: { ...FIRST_MORE[4] } };
+const LIGHTS = { 3: { colour: '#db4b87', strength: 0.62 }, 4: { colour: '#0f7b3f', strength: 0.72 } };
+const NOBODY = '#a67c45'; // the button that asks who is next
 
-let second = false; // the second player has the phone
+let holder = 1, sharing = 1; // who has the phone, among how many
 
 const isColour = (value) => /^#[0-9a-f]{6}$/i.test(value);
 
@@ -82,15 +87,18 @@ export function secondLight(first, own) {
   return { colour: isCold(before) ? '#c98a2e' : '#3f7fc0', strength: 0.72 };
 }
 
-const dice = () => (second ? { ...secondDice(look, other), pips: other.pips ?? look.pips, six: other.six ?? look.six } : { skin: look.skin, dice: look.dice });
+const filled = (own) => ({ ...own, pips: own.pips ?? look.pips, six: own.six ?? look.six });
+const diceOf = (n) => (n === 1 ? { skin: look.skin, dice: look.dice, pips: look.pips, six: look.six } : filled(n === 2 ? secondDice(look, other) : more[n]));
+const dice = () => diceOf(holder);
 
-export const currentTint = () => (second ? secondLight(look, dice()) : lightFrom(look));
+export const currentTint = () => LIGHTS[holder] ?? (holder === 2 ? secondLight(look, dice()) : lightFrom(look));
 
 // The light of whoever doesn't have the phone, for the button that is theirs. Bone keeps the fire of the scene.
-const theirs = () => (second ? lightFrom(look) : secondLight(look, secondDice(look, other)))?.colour ?? '#d9601f';
+const theirs = () => (sharing > 2 ? { colour: NOBODY } : holder === 2 ? lightFrom(look) : secondLight(look, secondDice(look, other)))?.colour ?? '#d9601f';
 
-export function setSecond(on) {
-  second = on;
+export function setHolder(n, among) {
+  holder = n;
+  sharing = among;
   apply();
 }
 
@@ -121,7 +129,7 @@ function apply() {
   style.setProperty('--turn', `${degrees}deg`);
   style.setProperty('--vivid', Math.round((0.1 + saturation * 1.2) * 100) / 100);
   const now = { ...currentLook() };
-  if (second) for (const part of ['screen', 'button']) now[part] = blend(now[part], tint?.colour ?? '#c98a2e', 0.4); // Plain Colours has no scene to tint
+  if (holder > 1) for (const part of ['screen', 'button']) now[part] = blend(now[part], tint?.colour ?? '#c98a2e', 0.4); // Plain Colours has no scene to tint
   for (const part of Object.keys(COLOURS)) {
     style.setProperty(`--${part}-colour`, now[part]);
     style.setProperty(`--${part}-ink`, ink(now[part]));
@@ -133,13 +141,15 @@ export function startLook() {
     const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
     if (DICE.some((d) => d.id === saved.skin)) look.skin = saved.skin;
     for (const part of Object.keys(COLOURS)) if (isColour(saved[part])) look[part] = saved[part];
-    const { second: theirs } = saved;
-    for (const [mine, from] of [[look, saved], [other, theirs]]) {
+    const { second, third, fourth } = saved;
+    for (const [mine, from] of [[look, saved], [other, second], [more[3], third], [more[4], fourth]]) {
       if (PIPS.some((p) => p.id === from?.pips)) mine.pips = from.pips;
       if (SIXES.some((s) => s.id === from?.six)) mine.six = from.six;
     }
-    if (DICE.some((d) => d.id === theirs?.skin)) other.skin = theirs.skin;
-    if (isColour(theirs?.dice)) other.dice = theirs.dice;
+    for (const [mine, from] of [[other, second], [more[3], third], [more[4], fourth]]) {
+      if (DICE.some((d) => d.id === from?.skin)) mine.skin = from.skin;
+      if (isColour(from?.dice)) mine.dice = from.dice;
+    }
   } catch { /* keep the first choices */ }
   apply();
 }
@@ -147,10 +157,10 @@ export function startLook() {
 // As seen by whoever has the phone.
 export const currentLook = () => ({ ...look, ...dice() });
 
-// The dice go to whoever has the phone; the background and the button are the same for both.
+// The dice go to whoever has the phone; the background and the button are the same for all.
 export function setLook({ skin, dice: colour, pips, six, ...shared }) {
   Object.assign(look, shared);
-  const own = second ? other : look;
+  const own = holder === 1 ? look : holder === 2 ? other : more[holder];
   if (skin) own.skin = skin;
   if (colour) own.dice = colour;
   if (pips) own.pips = pips;
@@ -158,24 +168,26 @@ export function setLook({ skin, dice: colour, pips, six, ...shared }) {
   save();
 }
 
-// Dice, symbols and colours as they were at first, for both players.
+// Dice, symbols and colours as they were at first, for every player.
 export function resetLook() {
   Object.assign(look, FIRST);
   Object.assign(other, FIRST_OTHER);
+  for (const n of [3, 4]) Object.assign(more[n], FIRST_MORE[n]);
   save();
 }
 
 function save() {
   apply();
-  try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other })); } catch { /* lasts until closing */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other, third: more[3], fourth: more[4] })); } catch { /* lasts until closing */ }
 }
 
 // Fetches the pictures of the dice in use ahead of time, or of all, for the list where they are picked: too many to keep always. Safari leaves a die clear when its picture arrives after it was drawn,
 // so `arrived(skin)` is where to draw it again.
+const inUse = () => Array.from({ length: Math.max(2, sharing) }, (_, i) => diceOf(i + 1));
 const kept = [];
 const fetched = new Set();
 export function fetchDice(arrived, all = false) {
-  const mine = [look.skin, secondDice(look, other).skin, 'deadly'];
+  const mine = [...inUse().map(({ skin }) => skin), 'deadly'];
   const wanted = (all ? DICE.map(({ id }) => id) : mine).filter(isModelled);
   const lights = all ? ['wide', 'plate', 'flesh', 'small'] : [...new Set(mine.map((id) => LIGHT[id] ?? 'wide'))];
   const pictures = [...wanted.map((id) => [id, `pieces/dice/${id}.webp`]), ...lights.map((size) => [null, `pieces/embers/${size}.webp`])];
@@ -192,11 +204,11 @@ export function fetchDice(arrived, all = false) {
 // The light of a six comes in the size of its picture: see dice.css.
 const LIGHT = { flesh: 'flesh', iron: 'plate', deadly: 'plate', brass: 'plate', lapis: 'plate', spikes: 'small', thorns: 'small', fangs: 'small' };
 
-// The same for the symbols: those in use, for both players and with the dice of a Bloodbath and of a DEADLY weapon; or
+// The same for the symbols: those in use, for every player and with the dice of a Bloodbath and of a DEADLY weapon; or
 // all of them, for the lists where they are picked.
 const carved = new Set();
 export function fetchSymbols(arrived, all = false) {
-  const mine = [look, { ...look, ...secondDice(look, other), pips: other.pips ?? look.pips, six: other.six ?? look.six }];
+  const mine = inUse();
   const wanted = mine.flatMap(({ skin, dice, pips, six }) => [inkOn(skin, isLight(dice)), 'gold', 'pale']
     .flatMap((ink) => [pips !== 'dots' && picture(pips, ink), six !== 'normal' && picture(six, ink)]));
   if (all) wanted.push(...[...PIPS, ...SIXES].filter(({ id }) => id !== 'dots' && id !== 'normal').flatMap(({ id }) => ['dark', 'gold', 'pale'].map((ink) => picture(id, ink))));

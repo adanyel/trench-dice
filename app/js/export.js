@@ -24,7 +24,7 @@ const written = (name) => {
 export function toCsv(games, comma = false) {
   const number = (n) => (comma ? String(n).replace('.', ',') : String(n));
   const rows = games.filter((g) => g.rolls.length).flatMap((game, i) => game.rolls.map((r) => [
-    i + 1, day(r.at), hour(r.at), game.rolls.some((x) => x.player === 2) ? sideOf(game.rolls, r.player ?? 1) : '', written(game.names?.[r.player ?? 1] ?? ''), isSingle(r) ? singleName(r) : KINDS[r.kind] ?? '',
+    i + 1, day(r.at), hour(r.at), game.rolls.some((x) => x.player > 1) ? sideOf(game.rolls, r.player ?? 1) : '', written(game.names?.[r.player ?? 1] ?? ''), isSingle(r) ? singleName(r) : KINDS[r.kind] ?? '',
     isBloodbath(r) ? 'yes' : 'no', r.deadly || r.base > NORMAL + 1 ? 'yes' : 'no',
     r.mod, r.injury ?? 0, r.dice.join(' '), r.kept.map((k) => r.dice[k]).join(' '), r.total,
     isSingle(r) ? '' : number(Math.round(chance(r) * 1000) / 10), fate(r) ? fateName(fate(r)).toLowerCase() : '']));

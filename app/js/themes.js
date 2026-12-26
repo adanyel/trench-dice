@@ -2,6 +2,7 @@
 
 import { createFire } from './fire.js';
 import { currentLook, currentTint } from './looks.js';
+import { matches } from './turn.js';
 import { place } from './place.js';
 import { fieldGun, gauge, noMansLand, stainedGlass } from './scenes.js';
 
@@ -43,7 +44,7 @@ export function fit() {
   if (!theme) return;
   const screen = box($('screen')), sky = box($('sky'));
   const m = { w: screen.w, h: screen.h, sky, halo: box($('halo')), total: box($('total')) };
-  const sideways = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+  const sideways = matches('(orientation: landscape) and (max-height: 500px)');
   m.sideways = sideways;
   m.horizon = sideways ? sky.h * 0.92 : box($('ground')).top;
   if (theme === ADVANCED) {

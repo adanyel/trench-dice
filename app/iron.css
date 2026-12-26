@@ -53,11 +53,11 @@
 }
 
 /* The second player: the bar takes their light too, so it is clear at a glance who has the phone */
-.flipped:root:not([data-theme="plain"]) main:not(.bloodbath, .deadly) .bar .tabs button[aria-pressed="true"] { background: linear-gradient(color-mix(in srgb, var(--glow) 55%, #14100e), color-mix(in srgb, var(--glow) 25%, #0c0908)); }
-.flipped[data-theme="advanced"] main:not(.bloodbath, .deadly) { background: radial-gradient(130% 75% at 50% 100%, color-mix(in srgb, var(--glow) 34%, transparent), transparent), linear-gradient(color-mix(in srgb, var(--glow) 16%, #0c0908), #060404); }
+.guest:root:not([data-theme="plain"]) main:not(.bloodbath, .deadly) .bar .tabs button[aria-pressed="true"] { background: linear-gradient(color-mix(in srgb, var(--glow) 55%, #14100e), color-mix(in srgb, var(--glow) 25%, #0c0908)); }
+.guest[data-theme="advanced"] main:not(.bloodbath, .deadly) { background: radial-gradient(130% 75% at 50% 100%, color-mix(in srgb, var(--glow) 34%, transparent), transparent), linear-gradient(color-mix(in srgb, var(--glow) 16%, #0c0908), #060404); }
 
 /* While the screen turns: the name of who gets it */
-.passing main::after { content: attr(data-name); position: absolute; z-index: 6; inset: 0; display: grid; place-items: center; font: 600 min(4.5rem, 18vw)/1 var(--title); color: #f6e7c8; text-shadow: 0 0 34px var(--glow), 0 3px 6px #000; background: linear-gradient(transparent 20%, rgb(5 3 3 / 0.88) 42% 58%, transparent 80%), rgb(5 3 3 / 0.35); pointer-events: none; animation: named 0.88s ease-in both; }
+.passing main::after { content: attr(data-name); position: absolute; z-index: 6; inset: 0; display: grid; place-items: center; font: 600 min(4.5rem, var(--wide) * 0.18)/1 var(--title); color: #f6e7c8; text-shadow: 0 0 34px var(--glow), 0 3px 6px #000; background: linear-gradient(transparent 20%, rgb(5 3 3 / 0.88) 42% 58%, transparent 80%), rgb(5 3 3 / 0.35); pointer-events: none; animation: named 0.88s ease-in both; }
 @keyframes named { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
 
 /* The way in for the other player: like the menu button, in the light of their own dice, so they know it is theirs */
