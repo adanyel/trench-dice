@@ -98,10 +98,11 @@
 .single .half { min-height: 1.4em; margin: 0; font-size: 1.25rem; color: #cbbca3; }
 .single .places { display: grid; grid-template-columns: repeat(2, var(--one)); gap: var(--apart); margin: 10px 0 0; font-size: 1.125rem; line-height: 1.2; color: #cbbca3; }
 .single .places[hidden] { display: none; }
-.single .hint { margin: 6px 0 0; font-size: 1rem; color: #a89981; }
+.single .hint { position: absolute; bottom: calc(var(--below) + 20px); margin: 0; padding: 6px 16px; border-radius: 8px; background: #070403; font-size: 1rem; color: #a89981; }
 main:has(.single:not([hidden])) .sky { z-index: 2; }
 @media (orientation: landscape) and (max-height: 500px) {
   .single { gap: 4px; }
   .single { --one: 92px; }
   .single .value { margin-top: 6px; font-size: 3.75rem; }
+  .single .hint { bottom: calc(var(--below) + 6px); }
 }

@@ -31,8 +31,10 @@ export function createAdvanced(onChange) {
       return { worth: true, left: stats.left - 2, right: stats.right + 2, top: beside ? dice.top + 14 : dice.bottom + 2, floor: stats.top - 26 };
     }
     $('backdrop').classList.remove('worth');
-    if (beside) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 26, floor: stats.top - 28, deep: screen.height };
-    const top = place($('mod')).bottom + 12;
+    const count = place($('mod'));
+    // On its side the controls are to the right: the chart has all the height over the figures, and stops there.
+    if (count.left >= stats.right) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 6, floor: stats.top - 28, deep: 0 };
+    const top = count.bottom + 12;
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
   // The number of dice belongs to the controls, but in the Dice view it stands over the dice, measured from the top.

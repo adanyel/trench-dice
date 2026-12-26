@@ -283,6 +283,8 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 }
 .stepper button:disabled { opacity: 0.4; }
 .stepper output { display: block; font-size: 2.25rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+/* With a result on screen, +0D would seem to be about the dice just thrown: nothing is set, so nothing is written until the next tap. */
+main:not(.rolling):has(.result:not(.idle)):has(#mod-zero[hidden]) #mod { opacity: 0; }
 .next { margin: 6px 0 10px; }
 .roll {
   position: relative;

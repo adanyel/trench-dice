@@ -50,7 +50,7 @@ The panel recalls the cost in Blood Markers, but the app does not count them. Th
 
 For charges, roll-offs, D3 rolls and the tables of the campaign. `D6` at the top, beside the menu, rolls one at once from any view.
 
-- The die lies large over the screen, with its value and, under it, what it is worth as a D3 (half, rounded up, page 12 of the rulebook), and that holding the button rolls a D66. A tap puts it away; `D6` again rolls again.
+- The die lies large over the screen, with its value and, under it, what it is worth as a D3 (half, rounded up, page 12 of the rulebook), and, at the bottom of the screen until two D66 have been rolled, that holding the button rolls one. A tap puts it away; `D6` again rolls again.
 - What was set for the next roll and the last result stay as they were.
 - It is saved in the log as `D6` or `D66`, but does not count as lucky or unlucky.
 - Holding `D6` down rolls a `D66`: two D6 side by side, `tens` and `units` (page 53), in the dice the player has chosen. The button stays a D6 for the next tap.

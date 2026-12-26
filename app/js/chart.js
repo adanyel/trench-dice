@@ -56,7 +56,7 @@ function paint({ left, right, top, floor, deep }, { kind, chances, plain, ceilin
   const step = (right - left) / count;
   const x = (total) => left + (total - first + 0.5) * step;
   const y = (p) => floor - (Math.min(p, ceiling) / ceiling) * (floor - top);
-  const bar = Math.min(step - 2, deep ? 40 : 24);
+  const bar = Math.min(step - 2, deep === undefined ? 24 : 40);
 
   let grid = '';
   const gap = ceiling > 0.45 ? 0.2 : ceiling > 0.2 ? 0.1 : 0.05;

@@ -47,7 +47,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 - The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
 - `Bloodbath` and `Deadly` share one frame. Two buttons apart, each with a lamp, were tried and dropped.
-- The counter is written like everything else, `+0D`, `−2D`: a bare 0 looked like a score. In the `Dice` view, after a roll, it reads `Next: +0D`, because the dice under it were thrown with another.
+- The counter is written like everything else, `+0D`, `−2D`: a bare 0 looked like a score. With a result on screen and nothing set for the next roll it is not written at all: `+0D` seemed to be about the dice just thrown, and `Next: +0D` was not understood.
 - `Deadly` is cold where the Bloodbath is hot: ash light, dice of black iron with a pale edge, `Roll` in steel. Never red, or the two would be confused.
 - The bar of the last total is in the colour of its result, and glows unless it is a failure. In the strip the other results fade.
 - Dice waiting to be thrown are blank and faded: pips would look like a result.

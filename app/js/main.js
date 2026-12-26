@@ -21,7 +21,7 @@ import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -362,6 +362,9 @@ async function throwDice(whirled) {
 
 let casting = 0; // counts the throws, so that an old one can't write over a new one
 let single = false; // in the air
+const LEARNT = 2; // after so many D66 there is no need to say how to roll one
+let sixties = 0;
+try { sixties = Number(localStorage.getItem(D66_KEY)) || 0; } catch { /* say it */ }
 
 async function throwSingle(die = 'D6') {
   if (rolling || single) return;
@@ -379,6 +382,10 @@ async function throwSingle(die = 'D6') {
   $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
   $('single-hint').hidden = true;
   $('single-places').hidden = die !== 'D66';
+  if (die === 'D66' && sixties < LEARNT) {
+    sixties++;
+    try { localStorage.setItem(D66_KEY, sixties); } catch { /* lasts until closing */ }
+  }
   const { skin } = currentLook(), shown = result.dice;
   dress(box, skin);
   const land = () => sound.land(skin, shown.length);
@@ -394,7 +401,7 @@ async function throwSingle(die = 'D6') {
   $('single-total').textContent = result.total;
   const note = die === 'D6' ? remark(result) : ''; // the two of a D66 have their names under them
   $('single-half').textContent = note;
-  $('single-hint').hidden = die !== 'D6';
+  $('single-hint').hidden = die !== 'D6' || sixties >= LEARNT;
   $('spoken').textContent = [`${die}: ${result.total}`, note].filter(Boolean).join('. ');
   showLuck();
 }
