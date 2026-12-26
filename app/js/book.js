@@ -134,6 +134,12 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
       el('p', { className: 'drift rule', textContent: 'Lucky: a success, Down or Out of Action that had a chance of 20% or lower; super lucky, 5% or lower. Unlucky: a better result had 80% or higher.' }));
   }
 
+  // The Simple view doesn't say whether a roll was an Action or an Injury, so there is nothing to count for whoever uses it.
+  function unsaid(players) {
+    const names = players.filter((p) => p.rolls.some((r) => !r.kind)).map((p) => p.name);
+    return names.length ? [el('p', { className: 'drift rule', textContent: `Not counted: normal injury rolls made in the Simple view, by ${names.join(', ')}.` })] : [];
+  }
+
   // From the answer to the details: how it went, what counted most, how it came to that, the single rolls.
   function summary(game) {
     const players = playersOf(game), many = players.length > 1, active = players.filter((p) => p.rolls.length);
@@ -141,7 +147,7 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
     const hurt = active.filter((p) => p.injuries);
     return [
       card('Successes', 'Rolls of 7 or more. White mark: expected with those dice.', ...successes(game, players, many)),
-      ...(hurt.length ? [card('Out of Action', 'Injury rolls of 9 or more.', ...hurt.map((p) => result(p, p.out, p.outExpected, p.injuries)))] : []),
+      ...(hurt.length ? [card('Out of Action', 'Injury rolls of 9 or more.', ...hurt.map((p) => result(p, p.out, p.outExpected, p.injuries)), ...unsaid(active))] : []),
       card('Luck during the game', 'Successes gained or lost against the expected ones.', course(game, players)),
       card('Roll by roll', 'Full: made. Empty: missed. Outlined: the longest run of misses.', ...active.map(strip)),
       remembered(game, active, many),

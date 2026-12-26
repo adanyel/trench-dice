@@ -9,7 +9,7 @@ import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { count, fate, fateName, luck } from './luck.js';
-import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
+import { BACKDROPS, currentBackdrop, THEMES, coverScene, currentTheme, fit, impact, refreshLook, resetTheme, setAdvanced, setBackdrop, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
 import { USUAL, askTable, askWho, isSeating } from './seats.js';
@@ -21,7 +21,7 @@ import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -46,7 +46,7 @@ let injury = 0;
 let keepAfterRoll = false;
 let rolling = false;
 let throwing = null; // the roll in the air, when it asks for dice of its own
-let advanced = false;
+let advanced = false, diceFirst = false; // the view of whoever has the phone: see wearView
 let sharing = 1; // how many players share the phone
 let seating = { ...USUAL }; // where they sit, for each number of them
 let player = 1; // who holds it now
@@ -57,7 +57,15 @@ try {
   const saved = JSON.parse(localStorage.getItem(SEATS_KEY)) ?? {};
   for (const n of Object.keys(USUAL)) if (isSeating(saved[n], Number(n))) seating[n] = saved[n];
 } catch { /* start from the usual ones */ }
-try { advanced = localStorage.getItem(MODE_KEY) === 'advanced'; } catch { /* start from the simple mode */ }
+// The view of each player; those who never chose have the first player's. MODE_KEY and VIEW_KEY are from when there was one for all.
+const VIEWS = ['simple', 'chart', 'dice'];
+const views = {};
+const viewOf = (n) => views[n] ?? views[1];
+try {
+  views[1] = localStorage.getItem(MODE_KEY) !== 'advanced' ? 'simple' : localStorage.getItem(VIEW_KEY) === 'dice' ? 'dice' : 'chart';
+  for (const [n, view] of Object.entries(JSON.parse(localStorage.getItem(VIEWS_KEY)) ?? {})) if (VIEWS.includes(view)) views[n] = view;
+} catch { /* start from the simple one */ }
+views[1] ??= 'simple';
 try { keepAfterRoll = localStorage.getItem(KEEP_KEY) === 'yes'; } catch { /* start from reset */ }
 
 /* Dice */
@@ -435,6 +443,7 @@ function passTo(next) {
   closeSingle();
   openPanel(null);
   showOdds(false);
+  wearView();
   ({ bloody, deadly, mod, injury, waiting } = left[player]?.simple ?? { bloody: false, deadly: false, mod: 0, injury: 0, waiting: false });
   expert.restore(left[player]?.advanced);
   turnTo(seating[sharing][player - 1]);
@@ -704,8 +713,6 @@ $('sound').onclick = () => {
   showSound(true);
   try { localStorage.setItem(SOUND_KEY, loud ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
-const showFire = () => $('fire').setAttribute('aria-checked', fireBurns());
-$('fire').onclick = () => { setFire(!fireBurns()); showFire(); };
 
 $('lively').onclick = () => {
   lively = !lively;
@@ -713,46 +720,41 @@ $('lively').onclick = () => {
   try { localStorage.setItem(EFFECTS_KEY, lively ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
 
-$('advanced').onclick = () => {
-  if (rolling) return;
-  advanced = !advanced;
-  try { localStorage.setItem(MODE_KEY, advanced ? 'advanced' : 'simple'); } catch { /* lasts until closing */ }
+// Whoever has the phone picks their view: the simple one, or the advanced mode with the chart first or the dice first.
+function wearView() {
+  const view = viewOf(player);
+  advanced = view !== 'simple';
+  diceFirst = view === 'dice';
+  document.documentElement.classList.toggle('dice-first', diceFirst);
+  for (const name of VIEWS) $(`view-${name}`).setAttribute('aria-pressed', name === view);
+  $('view-of').textContent = sharing > 1 ? 'Your view' : 'View';
+  setAdvanced(advanced);
+}
+function setView(view) {
+  if (rolling || view === viewOf(player)) return;
+  const before = advanced;
+  views[player] = view;
+  try { localStorage.setItem(VIEWS_KEY, JSON.stringify(views)); } catch { /* lasts until closing */ }
   openPanel(null);
   showOdds(false);
-  waiting = !advanced && (!!mod || bloody || deadly);
-  expert.clear();
-  $('advanced').setAttribute('aria-checked', advanced);
-  setAdvanced(advanced);
-  redraw();
-  showNext();
-};
-
-// What the advanced mode puts first: the chart, or the dice with the chart barely visible behind them.
-let diceFirst = false;
-try { diceFirst = localStorage.getItem(VIEW_KEY) === 'dice'; } catch { /* start from the chart */ }
-function showView() {
-  document.documentElement.classList.toggle('dice-first', diceFirst);
-  $('view-chart').setAttribute('aria-pressed', !diceFirst);
-  $('view-dice').setAttribute('aria-pressed', diceFirst);
-}
-function setView(dice) {
-  if (rolling) return;
-  diceFirst = dice;
-  try { localStorage.setItem(VIEW_KEY, dice ? 'dice' : 'chart'); } catch { /* lasts until closing */ }
-  openPanel(null);
-  showView();
-  expert.unpick();
-  if (expert.landed) $('made').textContent = told(shown);
-  else showPlan();
+  wearView();
+  if (advanced !== before) {
+    waiting = !advanced && (!!mod || bloody || deadly);
+    expert.clear();
+    redraw();
+  } else {
+    expert.unpick();
+    if (expert.landed) $('made').textContent = told(shown);
+    else showPlan();
+  }
   fit();
   showNext();
 }
-$('view-chart').onclick = () => setView(false);
-$('view-dice').onclick = () => setView(true);
+for (const name of VIEWS) $(`view-${name}`).onclick = () => setView(name);
 
 /* Themes */
 
-// One shelf at a time. In the advanced mode, which has no themes, the dice come first.
+// One shelf at a time.
 let shelf = null;
 function showShelf(name) {
   shelf = name;
@@ -794,6 +796,14 @@ function showThemes() {
       showNext();
       showThemes(); // the list stays open: closing it is up to the player
     };
+    return choice;
+  }));
+  $('backdrops').replaceChildren(...BACKDROPS.map(({ id, name }) => {
+    const choice = el('button', { type: 'button', className: 'choice' },
+      el('img', { className: 'preview', src: `previews/behind-${id}.jpg`, alt: '', width: 195, height: 390 }), el('span', { textContent: name }));
+    choice.setAttribute('aria-pressed', id === currentBackdrop().id);
+    choice.disabled = rolling;
+    choice.onclick = () => { setBackdrop(id); showThemes(); };
     return choice;
   }));
   $('theme-colours').replaceChildren(...(currentTheme().id === 'plain' ? [colourRow('screen'), colourRow('button')] : []));
@@ -954,7 +964,7 @@ $('luck').onclick = ({ isTrusted, detail }) => {
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
-$('open-themes').onclick = () => { openPanel(null); showThemes(); showShelf(shelf ?? (advanced ? 'dice' : 'theme')); openSheet('themes'); };
+$('open-themes').onclick = () => { openPanel(null); showThemes(); showShelf(shelf ?? 'theme'); openSheet('themes'); };
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
 $('reset-look').onclick = async () => {
@@ -963,7 +973,6 @@ $('reset-look').onclick = async () => {
   resetTheme();
   refreshLook();
   setLetters(LETTERS[0].id);
-  showFire();
   showThemes();
   redraw();
   showNext();
@@ -1000,10 +1009,7 @@ document.documentElement.classList.toggle('alone', navigator.standalone === true
 $('warning').hidden = log.saved;
 startLetters();
 startLook();
-startThemes(advanced);
-showFire();
-$('advanced').setAttribute('aria-checked', advanced);
-showView();
+startThemes(viewOf(1) !== 'simple');
 watchPage();
 passTo(1);
 fetchDice(arrivedDice);

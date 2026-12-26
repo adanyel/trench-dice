@@ -18,8 +18,14 @@ export const THEMES = [
   { id: 'plain', name: 'Plain Colours' }, // its colours are picked by the player: see looks.js
 ];
 
-// The advanced mode has a look of its own, which is not in the list: the chart stands over a dimmed fire, which can be put out.
-const ADVANCED = { id: 'advanced', colour: '#0e0a09', bare: true };
+// The advanced mode has a look of its own, which is not in the list: the chart stands over a dimmed scene, one of these.
+const ADVANCED = { id: 'advanced', colour: '#0e0a09' };
+export const BACKDROPS = [
+  { id: 'on', name: 'Fire', scene: { bare: true } }, // `on` and `off` are older than the other two
+  { id: 'fog', name: 'Poison Fog', scene: { night: true } },
+  { id: 'front', name: 'Front Line', scene: { photos: THEMES[0].photos } },
+  { id: 'off', name: 'None' },
+];
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,7 +38,7 @@ let mood = null; // 'blood', 'deadly' or null
 let came = null; // the tone of the result on screen in the advanced mode, or null
 let covered = false;
 let lively = true; // off: the fire is a still picture and nothing shakes
-let burning = true; // the fire behind the advanced mode, which can be put out
+let backdrop = BACKDROPS[0]; // behind the advanced mode
 
 const box = (node) => {
   const r = place(node);
@@ -49,8 +55,9 @@ export function fit() {
   m.horizon = sideways ? sky.h * 0.92 : box($('ground')).top;
   if (theme === ADVANCED) {
     // Only a backdrop: the flames rise from the bottom of the screen, behind everything, and the smoke is almost black.
-    fire?.shade(0.34);
-    fire?.layout(m.w, m.h, m.h, m.w / 2, m.w);
+    const { bare } = backdrop.scene ?? {};
+    fire?.shade(bare ? 0.34 : backdrop.scene?.night ? 0.42 : 0.28);
+    fire?.layout(m.w, m.h, m.h * (bare ? 1 : sideways ? 0.52 : 0.46), m.w / 2, m.w);
   } else if (theme.draw) $('scene').innerHTML = theme.draw(m);
   else if (sideways) fire?.layout(m.w, m.h, m.h * (theme.bare ? 0.97 : 0.52), box($('dice')).x, m.w * 0.62);
   else fire?.layout(m.w, m.h, m.halo.bottom + (box($('dice')).top - m.halo.bottom) * 0.72, sky.x, sky.w);
@@ -104,14 +111,14 @@ export function resetTheme() {
   chosen = THEMES[0];
   try { localStorage.setItem(KEY, chosen.id); } catch { /* lasts until closing */ }
   if (theme !== ADVANCED) wear(chosen);
-  setFire(true);
+  setBackdrop('on');
 }
 
-export const fireBurns = () => burning;
+export const currentBackdrop = () => backdrop;
 
-export function setFire(on) {
-  burning = on;
-  try { localStorage.setItem(FIRE_KEY, on ? 'on' : 'off'); } catch { /* the choice lasts until closing */ }
+export function setBackdrop(id) {
+  backdrop = BACKDROPS.find((b) => b.id === id) ?? BACKDROPS[0];
+  try { localStorage.setItem(FIRE_KEY, backdrop.id); } catch { /* the choice lasts until closing */ }
   if (theme === ADVANCED) dressScene();
 }
 
@@ -135,10 +142,11 @@ function dressScene() {
   document.documentElement.toggleAttribute('data-animated', !!theme.animated);
   $('scene').replaceChildren();
   $('gauge').innerHTML = theme.id === 'gun' ? gauge() : '';
-  if (theme.animated || (theme === ADVANCED && burning)) {
+  const scene = theme === ADVANCED ? backdrop.scene : theme.animated && theme;
+  if (scene) {
     const canvas = document.createElement('canvas');
     $('scene').append(canvas);
-    fire = createFire(canvas, theme); // without WebGL the plain backdrop in the styles remains
+    fire = createFire(canvas, scene); // without WebGL the plain backdrop in the styles remains
   }
   fit();
   setHeat(heat);
@@ -150,7 +158,7 @@ export function startThemes(advanced) {
   let saved = null;
   try {
     saved = localStorage.getItem(KEY);
-    burning = localStorage.getItem(FIRE_KEY) !== 'off';
+    backdrop = BACKDROPS.find((b) => b.id === localStorage.getItem(FIRE_KEY)) ?? BACKDROPS[0];
   } catch { /* use the first theme */ }
   chosen = THEMES.find((t) => t.id === saved) ?? THEMES[0];
   setAdvanced(advanced);

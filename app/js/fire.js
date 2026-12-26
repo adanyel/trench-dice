@@ -178,7 +178,9 @@ void main() {
 #ifndef PHOTO
   col = mix(vec3(dot(col, vec3(.35, .5, .15))), col, .8) * vec3(.84, .82, .88);
 #endif
+#ifndef NIGHT
   if (dim < 1.) col *= vec3(1., .66, .5); // burning low: redder, not only darker
+#endif
   // The light of the chosen dice, or the red of a Bloodbath.
   float grey = dot(col, vec3(.4, .45, .15));
   col = mix(col, tint * (grey + .025), tinge);

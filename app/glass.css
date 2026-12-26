@@ -38,7 +38,8 @@ main.bloodbath { --edge: rgb(255 110 80 / 0.4); }
 .settings { margin: 6px 0; padding: 4px 14px; border-radius: 18px; background: rgb(0 0 0 / 0.32); }
 .settings .switch { min-height: 44px; padding-block: 0; }
 .settings .view { min-height: 46px; padding: 0; white-space: nowrap; }
-@media (max-width: 359px), (orientation: landscape) and (max-width: 600px) { .settings #sides button { padding: 0 10px; } }
+.settings #views button { padding: 0 10px; } /* three words beside `Your view` */
+@media (max-width: 359px), (orientation: landscape) and (max-width: 600px) { .settings #sides button { padding: 0 10px; } .settings #views button { padding: 0 8px; font-size: 1.0625rem; } }
 #menu .volume { padding: 0; }
 /* What belongs to the game, then what belongs to the app */
 #menu .part > p { padding: 6px 0 0; font-size: 0.9375rem; line-height: 1.2; }
@@ -49,6 +50,8 @@ main.bloodbath { --edge: rgb(255 110 80 / 0.4); }
 #menu .lead .item svg { width: 21px; }
 .more { display: flex; }
 #menu .more .item { flex: 1 1 auto; justify-content: center; min-height: 48px; padding: 0 6px; font-size: 1.125rem; font-weight: 400; white-space: nowrap; }
+
+#menu .version { padding: 4px 0 2px; font-size: 0.8125rem; line-height: 1.1; text-align: center; }
 
 .switch::before { background: rgb(0 0 0 / 0.5); box-shadow: inset 0 0 0 1px rgb(226 178 108 / 0.28), inset 0 2px 5px #000; }
 .switch[aria-checked="true"]::before { background: linear-gradient(#d2502f, #8e1b14); box-shadow: inset 0 0 0 1px rgb(255 180 130 / 0.5), 0 0 12px rgb(255 80 30 / 0.45); }

@@ -12,13 +12,13 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Modifier | One counter, one step for each +1D or -1D |
 | Result | Every die, with the discarded ones faded, and the total in large type |
 | Interpretation | None in the simple mode: the app never says success, critical or injury. The advanced mode names the result |
-| Modes | Simple, the default, and `Advanced mode`, a switch in the menu. The choice is remembered and both share one log |
+| Views | `Simple`, the default, `Chart` and `Dice`, chosen with `View` in the menu; the last two are the advanced mode. Remembered for each player who shares the phone, and all share one log. A roll of the simple view doesn't say whether it was an action or an injury: the log says so under `Out of Action` |
 | After the roll | Chosen in the menu (`Keep dice after roll`): either back to 2 dice and modifier 0, or everything stays as it was. The default is back to 0 |
 | Log | Keeps every roll of the game |
 | Who rolls | From one to four people who share the phone, chosen with `Players` in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), then `Game` (`Players`, `Advanced mode` with its `Show first`, `Keep dice after roll`) and `App` (`Visual effects`, `Background music`, `Dice and voice sounds`), `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), then `Game` (`Players`, `View`, `Keep dice after roll`) and `App` (`Visual effects`, `Background music`, `Dice and voice sounds`), `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready). In small letters at the bottom, the installed version: its number, date and commit |
 | Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -87,12 +87,12 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - The result takes a colour before it is read: ash for a failure, gold for a success, gold melting into red for a critical success. The fire in the background follows until the next roll is touched.
 - In the `Chart` view every bar says what its total is worth: `17%`. A tap on a bar tells the rest over the chart: the exact percentage, how rare it is (`1 in 6`) and the odds of that total or more. `1 in 6` was over every bar too, in letters too small to read, and on the small phones it took three lines. A Bloodbath has more totals, so there the percentages are whole.
 - With a modifier the dotted outlines are the same dice without it, and an arrow beside each percentage says how many points out of 100 it adds or takes away: green if it helps the one who rolls, red if not.
-- `Show first` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
+- `View` in the menu chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
 - In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the controls. With `Bloodbath` and `Deadly` on the screen they start lower, and for a moment after a tap those two do nothing, so that a hurried thumb can't switch them on. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
 - With the phone upright, the number of dice in the `Dice` view stands over the dice, at the same height in an action and in an injury, before the roll and after it. The halves to tap start below it, so one tap on it always takes it back to 0. Over `Roll`, and then right under the dice, were tried and dropped: the first was far from what it counts, the second was covered by the result.
 - After a roll only the modifiers of that kind of roll go back to 0, unless `Keep dice after roll` is on.
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
-- The theme does not apply, the chosen dice do: they tint the background and `Roll`.
+- The themes do not apply, as three of them hold the total inside their drawing: behind the chart there is a dim `Fire`, `Poison Fog`, `Front Line` or nothing. The chosen dice tint it, and `Roll`.
 
 ## Reading a roll
 

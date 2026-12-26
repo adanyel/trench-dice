@@ -18,7 +18,7 @@ Everything is drawn in code or modelled in 3D for this project. No logo, illustr
 | **Field Gun** | Dial of a gun, with a needle from −8 to +8 | Enamelled counter | Fall into a red tray |
 | **Plain Colours** | None: solid background | Light or dark, depending on the background | Fall and bounce |
 
-The theme is chosen from the menu, under `Style`, with previews, and is remembered. The advanced mode has no themes, and the page says so.
+The theme is chosen from the menu, under `Style`, with previews, and is remembered. The advanced mode has four dim backdrops instead, and the page says why.
 
 `Style` has four shelves: Theme, Dice, Symbols and Letters. Two dice and a total, as they are worn now, stay at the top while choosing. Dice of one kind stand together in the list.
 

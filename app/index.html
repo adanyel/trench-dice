@@ -97,12 +97,10 @@
                 <button id="side-heretics" type="button" aria-pressed="false">Heretics</button>
               </div>
             </div>
-            <button class="switch" id="advanced" type="button" role="switch" aria-checked="false">
-              <span>Advanced mode</span>
-            </button>
-            <div class="view advanced-only" role="group" aria-label="Show first">
-              <span>Show first</span>
-              <div class="tabs">
+            <div class="view" role="group" aria-labelledby="view-of">
+              <span id="view-of">View</span>
+              <div class="tabs" id="views">
+                <button id="view-simple" type="button" aria-pressed="false">Simple</button>
                 <button id="view-chart" type="button" aria-pressed="true">Chart</button>
                 <button id="view-dice" type="button" aria-pressed="false">Dice</button>
               </div>
@@ -129,6 +127,7 @@
         <a class="item" id="coffee" target="_blank" rel="noopener noreferrer" hidden>Buy me a coffee</a>
         <button class="item" id="open-about" type="button">About</button>
         </div>
+        <p class="version">Version not published</p>
       </div>
       <div class="flanks" id="flanks">
         <button id="side-minus" type="button" aria-label="Remove one die, minus 1D"></button>
@@ -241,8 +240,8 @@
       <div data-shelf="theme">
         <div class="choices simple-only" id="choices"></div>
         <div class="colours simple-only" id="theme-colours"></div>
-        <button class="switch advanced-only" id="fire" type="button" role="switch" aria-checked="true">Fire<small>Low flames behind the chart and the dice</small></button>
-        <p class="aside advanced-only">The seven themes are for the simple mode. To use them, turn off Advanced mode in the menu.</p>
+        <div class="choices advanced-only" id="backdrops"></div>
+        <p class="aside advanced-only">Dim, so that the chart and the result stand out. The seven full themes are for the Simple view.</p>
       </div>
       <div data-shelf="dice">
         <h2 id="whose">Dice</h2>
@@ -277,7 +276,7 @@
         <p>For the rulebook, the warbands and the miniatures, go to <a href="https://www.trenchcrusade.com" target="_blank" rel="noopener noreferrer">trenchcrusade.com</a>.</p>
         <h2 class="past">The menu</h2>
         <p><strong>Style</strong> has the background, the dice, their symbols and the lettering.</p>
-        <p><strong>Advanced mode</strong> has Action and Injury, with the odds as background. <strong>Show first</strong> gives the most room to the chart or to the dice.</p>
+        <p><strong>View</strong>: <strong>Simple</strong> has only the dice and the total. <strong>Chart</strong> and <strong>Dice</strong> have Action and Injury, with the odds: one gives the most room to the chart, the other to the dice. With more players, everyone has a view of their own.</p>
         <p><strong>Players</strong>: up to 4 can share the phone. A button at the top turns the screen to who rolls next, on whichever side of the table they sit. Tap the number again to change names and sides. Leave the phone lying the same way.</p>
         <p><strong>Keep dice after roll</strong> leaves the number of dice as you set it. When off, the next roll starts from 2 dice.</p>
         <p><strong>Visual effects</strong> are moving fire, blood, smoke and sparks. <strong>Background music</strong> is wind, distant guns and a few notes. <strong>Dice and voice sounds</strong> are the sounds of a roll: each kind of dice has its own.</p>
