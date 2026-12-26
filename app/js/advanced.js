@@ -60,7 +60,8 @@ export function createAdvanced(onChange) {
   function drawChart() {
     const drawn = forecast((({ injury, ...roll }) => ({ ...roll, shift: injury }))(thrown ?? plan()));
     // Totals out of reach would only take room from the others.
-    const reached = ([t]) => t >= drawn.base + Math.min(0, drawn.shift);
+    const crowd = drawn.chances.length > 16, possible = new Set(drawn.chances.filter(([, p]) => p > 0).map(([t]) => t));
+    const reached = ([t]) => (crowd ? possible.has(t) : t >= drawn.base + Math.min(0, drawn.shift));
     chart.show({ ...drawn, chances: drawn.chances.filter(reached), plain: drawn.plain?.filter(reached) ?? null }, total);
     const gained = gains(drawn);
     const change = (name) => {

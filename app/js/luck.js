@@ -27,6 +27,9 @@ export function rarity(roll) {
   return `1 in ${Math.round(1 / p).toLocaleString('en')}`;
 }
 
+// What that rarity counts, as `8 or more`: the chart gives the odds of one total alone, so the words tell them apart.
+export const reach = ({ total }) => `${String(total).replace('-', '−')} or ${total >= GOAL ? 'more' : 'less'}`;
+
 // Both lists start from the least likely roll.
 export function luck(rolls) {
   const pick = (kind) => rolls.filter((r) => judge(r) === kind);

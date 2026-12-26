@@ -84,7 +84,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - Before the roll: blank dice, as many as will be thrown, and a line such as `5 dice, keep 4 highest`.
 - After the roll: the bar of the total lights up and the name of the result appears, such as `8 Down`. The chart stays on that roll until the next one is touched.
 - The result takes a colour before it is read: ash for a failure, gold for a success, gold melting into red for a critical success. The fire in the background follows until the next roll is touched.
-- In the `Chart` view every bar says what its total is worth, as a percentage and as rolls: `20%`, `1 in 5`; the rarest go on to `1 in 1.3k` and `1 in 60M`. The rolls are rounded to stay easy to picture, the percentage is the exact one. Where bars are too narrow (a Bloodbath, the smallest phones) only the percentage stays, or nothing: a tap on a bar tells both, and the odds of that total or more.
+- In the `Chart` view every bar says what its total is worth, as a percentage and as rolls: `20%`, `1 in 5`; the rarest go on to `1 in 1.3k` and `1 in 60M`. The rolls are rounded to stay easy to picture, the percentage is the exact one. A Bloodbath has more totals, so there the letters are smaller and the percentages whole. Where bars are too narrow (the smallest phones) only the percentage stays, or nothing: a tap on a bar tells both, and the odds of that total or more.
 - With a modifier the dotted outlines are the same dice without it, and an arrow beside each percentage says how many points out of 100 it adds or takes away: green if it helps the one who rolls, red if not.
 - `Show first` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
 - In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the controls. With `Bloodbath` and `Deadly` on the screen they start lower, and for a moment after a tap those two do nothing, so that a hurried thumb can't switch them on. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
@@ -97,7 +97,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 - Before the roll, the dice on screen are the ones about to be thrown, blank: each `+` or `−` adds one. Back at 0, the last roll returns.
 - Dice stay in the order they were rolled. The ones that don't count go dark and are struck through; nothing is moved or hidden.
-- An unlucky or lucky roll says how rare it was, in both modes: `Unlucky 1 in 259` is the chance of a total that low or lower, `Lucky 1 in 36` of one that high or higher, with the same dice and modifiers. Other rolls say nothing.
+- An unlucky or lucky roll says how rare it was, in both modes: `Unlucky, 3 or less: 1 in 259`, `Lucky, 9 or more: 1 in 36`, with the same dice and modifiers. Other rolls say nothing.
 - A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
 
 ## Symbols on the dice
@@ -174,7 +174,7 @@ Wind, a low drone, guns far away, now and then a few plucked notes and a bell. `
 The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
 - Each row has the time, the modifier, every die (discarded ones faded) and the total. The latest is at the top.
-- At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with how rare it was: `Unlucky, 1 in 259`.
+- At the top, the count of the game and up to three rolls of each kind, the least likely first: `5 with 4 dice, +2D`, `91% chance of 7+`. In the list below every unlucky or lucky roll is marked with how rare it was: `Unlucky, 3 or less: 1 in 259`.
 - With two players there is one summary for each, side by side, under `Faithful` and `Heretics`. Each roll names its side.
 - A single die says `D6`, `D3` or `D66` in place of the modifier; a D6 also says its value as a D3.
 - Rolls made in the advanced mode also say `Action` or `Injury`.

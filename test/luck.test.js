@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chance, count, judge, luck, rarity } from '../app/js/luck.js';
+import { chance, count, judge, luck, rarity, reach } from '../app/js/luck.js';
 
 const rolled = (mod, total, more) => ({ base: 2, mod, total, ...more });
 
@@ -44,4 +44,10 @@ test('how rare: a total this bad or worse, or this good or better', () => {
   assert.equal(rarity(rolled(-1, 12)), '1 in 216');
   assert.equal(rarity(rolled(0, 9, { injury: -3 })), '1 in 36');
   assert.equal(rarity(rolled(8, 2)), '1 in 60,466,176');
+});
+
+test('the words say which totals the rarity counts', () => {
+  assert.equal(reach(rolled(-1, 8)), '8 or more');
+  assert.equal(rarity(rolled(-1, 8)), '1 in 5'); // 42 in 216, while 8 alone is 19 in 216
+  assert.equal(reach(rolled(2, 3)), '3 or less');
 });

@@ -7,7 +7,7 @@ import { createEffects } from './effects.js';
 import { SIDES, createLog, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, setLook, setSecond, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
-import { chance, count, judge, luck, rarity } from './luck.js';
+import { chance, count, judge, luck, rarity, reach } from './luck.js';
 import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
@@ -119,7 +119,7 @@ function showResult(result) {
   $('fate').hidden = !verdict;
   $('fate').className = `fate ${verdict}`;
   if (verdict) {
-    $('fate').firstElementChild.textContent = LUCK[verdict];
+    $('fate').firstElementChild.textContent = `${LUCK[verdict]}, ${reach(result)}:`;
     $('fate').lastElementChild.textContent = rarity(result);
   }
   if (advanced) {
@@ -328,7 +328,7 @@ async function throwDice(whirled) {
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
   const keptText = dice.length > kept.length ? ` Kept ${kept.map((i) => dice[i]).join(', ')}.` : '';
   const verdict = advanced ? ` ${outcome(result.kind, total).name}.` : '';
-  const fate = judge(result) && ` ${LUCK[judge(result)]}, ${rarity(result)}.`;
+  const fate = judge(result) && ` ${LUCK[judge(result)]}, ${reach(result)}: ${rarity(result)}.`;
   $('spoken').textContent = `Total ${total}.${verdict}${fate} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
@@ -497,7 +497,7 @@ function rollList(rolls, name) {
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
       ...(remark(r) ? [el('small', { className: isBloodbath(r) ? 'bloodied' : '', textContent: remark(r) })] : []),
-      ...(judge(r) ? [el('small', { className: judge(r), textContent: `${LUCK[judge(r)]}, ${rarity(r)}` })] : [])),
+      ...(judge(r) ? [el('small', { className: judge(r), textContent: `${LUCK[judge(r)]}, ${reach(r)}: ${rarity(r)}` })] : [])),
     el('strong', { textContent: r.total }),
   )));
 }
