@@ -153,7 +153,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .panel .view button { min-height: 44px; padding: 0 16px; border-radius: 8px; font-size: 1.125rem; text-align: center; }
 .dice-first .shares, .dice-first .result:not(.idle) ~ .shares { --chart: 0px; }
 .dice-first #backdrop .grid { display: none; }
-.dice-first #backdrop text { opacity: 0.75; }
+.dice-first #backdrop text { fill: #d8c8ac; }
 .dice-first #backdrop path { opacity: 0.2; }
 .dice-first #backdrop .bell { opacity: 0.32; }
 .dice-first #backdrop .deep { opacity: 0.05 !important; }

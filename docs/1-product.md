@@ -111,7 +111,7 @@ Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls,
 
 Picking a theme or dice leaves the list open, to try others: `Close` goes back to the screen.
 
-`Reset look`, at the end of the same list, puts theme, fire, dice, symbols, colours and lettering back as they were at first, for every player, after a confirmation. The log and the other settings stay.
+`Reset all looks`, at the end of every shelf, puts theme, fire, dice, symbols, colours and lettering back as they were at first, for every player, after a confirmation. The log and the other settings stay.
 
 ## Two players
 
@@ -186,7 +186,7 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 - A game has two pages, `Summary` and `Rolls`.
 - **Everything is about one game.** Nothing is compared or added up across games: people share the phone and may forget to change the names. A line such as `Luckier than 19% of games` was drawn and dropped, because it read as a comparison with other games.
 - `Summary` goes from the answer to the details: successes, `Out of Action`, luck during the game, every roll as made or missed with the longest run of misses and how rare it was (`5 missed in a row, 1 in 79`), and the rolls against the odds with a way to see them all.
-- **Players are compared by share, not by number**: `33%`, `4 of 12 rolls`, `expected 56%`. One often rolls three times as much as another, and with more rolls a gap of 3 successes means less. The bars all go from 0 to 100%. Under 10 rolls the line adds `still few`.
+- **Players are compared by share, not by number**: `33%`, `4 of 12 rolls`, `expected 56%`. Under 10 rolls the large figure is the count, `1 of 2`, and the share is small, with `still few rolls`. One often rolls three times as much as another, and with more rolls a gap of 3 successes means less. The bars all go from 0 to 100%. Under 10 rolls the line adds `still few`.
 - What to expect is the mean of the chances each roll had, with its own dice and modifiers. The rarity of a run is the chance of missing all of those rolls, not of finding such a run somewhere in the game.
 - `Luck during the game` counts successes, not shares: at the start of a game a share jumps too much to be drawn.
 - `Out of Action` counts only rolls known to be injuries: those of the advanced mode, a Bloodbath or a DEADLY weapon.

@@ -39,7 +39,7 @@
           <button id="kind-hit" type="button" aria-pressed="true">Action</button>
           <button id="kind-injury" type="button" aria-pressed="false">Injury</button>
         </div>
-        <div class="tabs simple-only" role="group" aria-label="Injury roll">
+        <div class="tabs toggles simple-only" role="group" aria-label="Injury roll">
           <button id="bloodbath" type="button" aria-pressed="false">Bloodbath</button>
           <button id="deadly" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
@@ -51,7 +51,7 @@
         <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
-        <div class="tabs harm advanced-only" id="harm" role="group" aria-label="Injury roll" hidden>
+        <div class="tabs toggles harm advanced-only" id="harm" role="group" aria-label="Injury roll" hidden>
           <button id="frenzy" type="button" aria-pressed="false">Bloodbath</button>
           <button id="lethal" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
@@ -202,7 +202,7 @@
         <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
         <div class="dial">
           <div class="gauge" id="gauge" aria-hidden="true"></div>
-          <div class="count"><output id="mod" aria-label="Modifier">0</output><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+          <div class="count"><output id="mod" aria-label="Modifier">+0</output><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
         </div>
         <button id="plus" type="button" aria-label="Add one die, plus 1D">+</button>
       </div>
@@ -257,7 +257,7 @@
       <div data-shelf="letters">
         <div class="letters" id="letters"></div>
       </div>
-      <button class="plain save" id="reset-look" type="button">Reset look</button>
+      <button class="plain save" id="reset-look" type="button">Reset all looks</button>
     </div>
   </dialog>
 

@@ -108,6 +108,10 @@
 
 /* Older, narrower phones on their side: less room between the parts, and only the names under the percentages */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 740px) {
+  .stepper output { font-size: 1.875rem; }
+  .stepper output small { font-size: 1rem; }
+  .dial .zero { --away: 36px; }
+  .dial .zero svg { width: 13px; }
   :root { --desk: calc(236px + var(--edge-x) + 10px); }
   .result { grid-template-columns: 124px minmax(0, 1fr); }
   .total { font-size: 6rem; }

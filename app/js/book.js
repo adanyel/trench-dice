@@ -70,8 +70,8 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
     const bar = own('i', p.n), track = el('span', { className: 'track' }, bar, el('s'));
     bar.style.width = share(made / of);
     track.lastChild.style.left = share(expected / of);
-    return el('div', { className: 'result-of' }, title, el('b', { textContent: share(made / of) }), track,
-      el('small', { textContent: `${made} of ${plural(of, 'roll')}${of < FEW ? ', still few' : ''}` }), el('small', { textContent: `expected ${share(expected / of)}` }));
+    return el('div', { className: 'result-of' }, title, el('b', { textContent: of < FEW ? `${made} of ${of}` : share(made / of) }), track, // a large 0% after one roll would say too much
+      el('small', { textContent: of < FEW ? `${share(made / of)}, still few rolls` : `${made} of ${plural(of, 'roll')}` }), el('small', { textContent: `expected ${share(expected / of)}` }));
   }
 
   function successes(game, players, many) {

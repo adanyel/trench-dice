@@ -226,7 +226,7 @@ function showNext() {
 // The part shared by both modes: the counter, the button, the red of a Bloodbath and the cold light of a DEADLY weapon.
 function showControls(dice, own) {
   const bloodbath = own === 'blood';
-  $('mod').textContent = signed(dice);
+  $('mod').replaceChildren(dice ? flat(dice) : '+0', el('small', { textContent: ' dice' })); // as the rulebook writes it
   $('mod-zero').hidden = !dice;
   $('minus').disabled = $('side-minus').disabled = dice <= -MAX_MOD;
   $('plus').disabled = $('side-plus').disabled = dice >= MAX_MOD;

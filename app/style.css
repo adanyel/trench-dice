@@ -182,7 +182,7 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 .count output { display: block; }
 :root .count > button.zero { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; height: 44px; min-height: 0; padding: 0; background: none; border-radius: 8px; filter: none; }
 .zero svg { position: absolute; top: 50%; left: calc(50% + var(--away, 17px)); width: 12px; translate: 0 -50%; fill: none; stroke: #a89981; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.dial .zero { --away: 36px; }
+.dial .zero { --away: 42px; }
 .dial .zero svg { width: 16px; }
 
 /* Blood, smoke and sparks: see effects.js. */
@@ -282,7 +282,8 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
   padding-bottom: 7px; /* the signs sit low in this typeface */
 }
 .stepper button:disabled { opacity: 0.4; }
-.stepper output { display: block; font-size: 2.25rem; font-weight: 600; line-height: 1.1; }
+.stepper output { display: block; font-size: 2.25rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.stepper output small { font-size: 1.125rem; color: inherit; opacity: 0.8; }
 .next { margin: 6px 0 10px; }
 .roll {
   position: relative;
