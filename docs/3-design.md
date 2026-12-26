@@ -46,8 +46,8 @@ The player picks the background and the `Roll` button, from seven ready colours 
 - What matters most is brightest: dice, total, their counter and `Roll`. Injury modifier, armour, `Bloodbath`, `Deadly`, the menu and the less likely results are smaller or dimmer, and light up as soon as they count in the next roll.
 
 - The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
-- `Bloodbath` and `Deadly` are two buttons apart, each with a small lamp, because both can be on; `Action` and `Injury` share one frame, because only one can.
-- The counter says what it counts, in the words of the rulebook: `+0 dice`, `−2 dice`. A bare 0 looked like a score.
+- `Bloodbath` and `Deadly` share one frame. Two buttons apart, each with a lamp, were tried and dropped.
+- The counter is written like everything else, `+0D`, `−2D`: a bare 0 looked like a score. In the `Dice` view, after a roll, it reads `Next: +0D`, because the dice under it were thrown with another.
 - `Deadly` is cold where the Bloodbath is hot: ash light, dice of black iron with a pale edge, `Roll` in steel. Never red, or the two would be confused.
 - The bar of the last total is in the colour of its result, and glows unless it is a failure. In the strip the other results fade.
 - Dice waiting to be thrown are blank and faded: pips would look like a result.

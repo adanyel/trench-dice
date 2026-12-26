@@ -39,6 +39,10 @@ main[data-came="best"] :is(.total, .verdict) {
 .dice-first[data-theme="advanced"] main:has(#extras) .stepper { grid-template-columns: minmax(6.5rem, 150px) !important; min-height: 48px; }
 .dice-first[data-theme="advanced"] :is(#minus, #plus) { display: none; }
 
+/* After a roll the counter is already about the next one, over dice thrown with another. */
+.dice-first[data-theme="advanced"] main:not(.rolling):has(.result:not(.idle)) #mod::before { content: "Next: "; font-size: 1.125rem; font-weight: 400; color: #cbbca3; }
+.dice-first[data-theme="advanced"] main:not(.rolling):has(.result:not(.idle)) .dial .count > .zero { --away: 62px !important; }
+
 /* The number of dice stands over them, at the same height in an action and in an injury, before the roll and after it:
    under the line of Bloodbath and Deadly, above the halves to tap, so that one tap on it always takes it back to 0. */
 @media (orientation: portrait), (min-height: 501px) {

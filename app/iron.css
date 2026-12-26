@@ -11,27 +11,9 @@
 :root:not([data-theme="plain"]) .bar .tabs button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#7a1d14, #430e09); box-shadow: inset 0 1px 0 rgb(255 190 150 / 0.2); }
 :root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"] { color: #fff; background: linear-gradient(#6f7f7d, #333d3d); box-shadow: inset 0 1px 0 rgb(230 245 240 / 0.3); text-shadow: 0 1px 3px #000; }
 
-/* Bloodbath and Deadly are not one or the other, as Action and Injury are: two buttons, each with a lamp that lights up. */
-.bar .toggles { gap: 4px; }
-:root .bar .toggles::before { display: none; }
-:root .bar .toggles.tabs { padding: 0; }
-:root .bar .toggles.tabs button { position: relative; height: 48px; padding: 0 14px 5px; border-radius: 12px; }
-:root .bar .toggles.tabs.harm button { height: 42px; padding: 0 12px 5px; }
-:root:not([data-theme="plain"]) .bar .toggles.tabs button:is(#bloodbath, #deadly, #frenzy, #lethal) { background: none; box-shadow: none; }
-[data-theme="plain"] .bar .toggles.tabs { background: none; }
-[data-theme="plain"] .bar .toggles.tabs button[aria-pressed="false"] { background: color-mix(in srgb, currentColor 14%, transparent); }
-:root:not([data-theme="plain"]) .bar .toggles button::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 12px solid transparent; border-image: var(--plate) 24 fill / 12px; }
-:root:not([data-theme="plain"]) .bar .toggles button[aria-pressed="true"]::before { border-image: var(--enamel) 48 fill / 12px; }
-:root:not([data-theme="plain"]) .bar .toggles :is(#deadly, #lethal)[aria-pressed="true"]::before { filter: grayscale(1) brightness(1.5); }
-:root .bar .toggles.tabs button::after { content: ""; position: absolute; inset: auto calc(50% - 9px) 9px; height: 3px; border-radius: 2px; background: #0a0605; box-shadow: 0 0 0 1px rgb(226 178 108 / 0.28); }
-:root .bar .toggles.tabs button[aria-pressed="true"]::after { background: #ffd98a; box-shadow: 0 0 7px 1px #ffb347; }
-:root .bar .toggles.tabs :is(#deadly, #lethal)[aria-pressed="true"]::after { background: #f2fbf8; box-shadow: 0 0 7px 1px #cfe6e0; }
-@media (max-width: 389px) { :root .bar .toggles.tabs button { padding: 0 10px 5px; } }
-@media (max-width: 359px) { :root .bar .toggles { gap: 2px; } :root .bar .toggles.tabs button { padding: 0 7px 5px; } }
-
 /* The finger gets more than the eye sees */
-:is(.shelves, .view .tabs) button { position: relative; }
-:is(.shelves, .view .tabs) button::after { content: ""; position: absolute; inset: -5px 0; }
+:is(.shelves, .view .tabs, .odds .tabs) button { position: relative; }
+:is(.shelves, .view .tabs, .odds .tabs) button::after { content: ""; position: absolute; inset: -5px 0; }
 
 /* Buttons */
 :root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button) { position: relative; isolation: isolate; }

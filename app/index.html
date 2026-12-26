@@ -39,7 +39,7 @@
           <button id="kind-hit" type="button" aria-pressed="true">Action</button>
           <button id="kind-injury" type="button" aria-pressed="false">Injury</button>
         </div>
-        <div class="tabs toggles simple-only" role="group" aria-label="Injury roll">
+        <div class="tabs simple-only" role="group" aria-label="Injury roll">
           <button id="bloodbath" type="button" aria-pressed="false">Bloodbath</button>
           <button id="deadly" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
@@ -51,7 +51,7 @@
         <button class="plain burger" id="open-menu" type="button" aria-label="Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
-        <div class="tabs toggles harm advanced-only" id="harm" role="group" aria-label="Injury roll" hidden>
+        <div class="tabs harm advanced-only" id="harm" role="group" aria-label="Injury roll" hidden>
           <button id="frenzy" type="button" aria-pressed="false">Bloodbath</button>
           <button id="lethal" type="button" aria-pressed="false" aria-label="Deadly weapon">Deadly</button>
         </div>
@@ -202,7 +202,7 @@
         <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
         <div class="dial">
           <div class="gauge" id="gauge" aria-hidden="true"></div>
-          <div class="count"><output id="mod" aria-label="Modifier">+0</output><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+          <div class="count"><output id="mod" aria-label="Modifier">+0D</output><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
         </div>
         <button id="plus" type="button" aria-label="Add one die, plus 1D">+</button>
       </div>
@@ -270,10 +270,6 @@
         <h2>Trench Dice</h2>
         <p>An unofficial dice roller, made by a player for the table.</p>
         <p>This project is an independent production and is not affiliated with or sponsored by Factory Fortress Inc or Trench Crusade.</p>
-        <h2 class="past">Thank you</h2>
-        <p>To Mike Franchina, who created Trench Crusade, to Tuomas Pirinen and James Sherriff, who created the tabletop wargame with him, and to all the artists, writers and sculptors behind it.</p>
-        <p>The game, its rules, names and terms belong to Factory Fortress Inc. ©2026 Factory Fortress Inc. All rights reserved.</p>
-        <p>For the rulebook, the warbands and the miniatures, go to <a href="https://www.trenchcrusade.com" target="_blank" rel="noopener noreferrer">trenchcrusade.com</a>.</p>
         <h2 class="past">The menu</h2>
         <p><strong>Style</strong> has the background, the dice, their symbols and the lettering.</p>
         <p><strong>View</strong>: <strong>Simple</strong> has only the dice and the total. <strong>Chart</strong> and <strong>Dice</strong> have Action and Injury, with the odds: one gives the most room to the chart, the other to the dice. With more players, everyone has a view of their own.</p>
@@ -297,6 +293,10 @@
         <p>The app itself comes from GitHub Pages, which sees the download like any website. The log leaves this device only if you save it with Download CSV and pass it on.</p>
         <h2 class="past">Offline</h2>
         <p id="offline">After the first opening with a connection, a copy stays on this device and works without a network. It is not ready yet.</p>
+        <h2 class="past">Thank you</h2>
+        <p>To Mike Franchina, who created Trench Crusade, to Tuomas Pirinen and James Sherriff, who created the tabletop wargame with him, and to all the artists, writers and sculptors behind it.</p>
+        <p>The game, its rules, names and terms belong to Factory Fortress Inc. ©2026 Factory Fortress Inc. All rights reserved.</p>
+        <p>For the rulebook, the warbands and the miniatures, go to <a href="https://www.trenchcrusade.com" target="_blank" rel="noopener noreferrer">trenchcrusade.com</a>.</p>
         <h2 class="past">In this app</h2>
         <p>No official art, logo or page of the rulebook is used here.</p>
         <p>Typefaces: Grenze and Grenze Gotisch by <a href="https://github.com/Omnibus-Type" target="_blank" rel="noopener noreferrer">Omnibus-Type</a>, under the SIL Open Font License.</p>
