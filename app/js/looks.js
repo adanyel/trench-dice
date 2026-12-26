@@ -5,26 +5,27 @@ import { PIPS, SIXES, inkOn, picture } from './symbols.js';
 const KEY = 'trench-dice-look';
 
 // `tint` colours the whole scene, by `strength`, so it matches the dice.
+// Those of one kind stand together: drawn, bone, soft and wooden, precious, metal and stone.
 export const DICE = [
   { id: 'bone', name: 'Default' }, // flat, in cream; its id is older than its name
-  { id: 'bones', name: 'Bones' },
-  { id: 'flesh', name: 'Flesh', tint: '#a83226', strength: 0.45 },
-  { id: 'blood', name: 'Demon', tint: '#d0301a', strength: 0.4 },
-  { id: 'iron', name: 'Gunmetal', tint: '#7f95a8', strength: 0.5 },
-  { id: 'brass', name: 'Brass', tint: '#c98a2e', strength: 0.5 },
-  { id: 'obsidian', name: 'Obsidian', tint: '#6f7488', strength: 0.72 },
-  { id: 'marble', name: 'Marble', tint: '#cfc4b4', strength: 0.6 },
-  { id: 'plague', name: 'Plague', tint: '#8fae3a', strength: 0.5 },
-  { id: 'lapis', name: 'Lapis', tint: '#2f5fd0', strength: 0.72 },
-  { id: 'ember', name: 'Embers', tint: '#ff6a1a', strength: 0.4 },
-  { id: 'trench', name: 'Trench', tint: '#8f7f5e', strength: 0.4 },
-  { id: 'relic', name: 'Relic', tint: '#d9a45a', strength: 0.4 },
-  { id: 'sultan', name: 'Mosaic', tint: '#2f9fb0', strength: 0.6 },
-  { id: 'spikes', name: 'Spikes', tint: '#a34a34', strength: 0.5 },
-  { id: 'serpent', name: 'Serpent', tint: '#4f9a5a', strength: 0.5 },
-  { id: 'thorns', name: 'Thorns', tint: '#b8764a', strength: 0.4 },
-  { id: 'fangs', name: 'Fangs', tint: '#8a2a2e', strength: 0.5 },
   { id: 'plain', name: 'Plain', strength: 0.5 }, // tinted with the colour picked for it
+  { id: 'blood', name: 'Demon', tint: '#d0301a', strength: 0.4 },
+  { id: 'bones', name: 'Bones' },
+  { id: 'thorns', name: 'Thorns', tint: '#b8764a', strength: 0.4 },
+  { id: 'relic', name: 'Relic', tint: '#d9a45a', strength: 0.4 },
+  { id: 'plague', name: 'Plague', tint: '#8fae3a', strength: 0.5 },
+  { id: 'flesh', name: 'Flesh', tint: '#a83226', strength: 0.45 },
+  { id: 'trench', name: 'Trench', tint: '#8f7f5e', strength: 0.4 },
+  { id: 'brass', name: 'Brass', tint: '#c98a2e', strength: 0.5 },
+  { id: 'lapis', name: 'Lapis', tint: '#2f5fd0', strength: 0.72 },
+  { id: 'sultan', name: 'Mosaic', tint: '#2f9fb0', strength: 0.6 },
+  { id: 'serpent', name: 'Serpent', tint: '#4f9a5a', strength: 0.5 },
+  { id: 'marble', name: 'Marble', tint: '#cfc4b4', strength: 0.6 },
+  { id: 'iron', name: 'Gunmetal', tint: '#7f95a8', strength: 0.5 },
+  { id: 'spikes', name: 'Spikes', tint: '#a34a34', strength: 0.5 },
+  { id: 'fangs', name: 'Fangs', tint: '#8a2a2e', strength: 0.5 },
+  { id: 'obsidian', name: 'Obsidian', tint: '#6f7488', strength: 0.72 },
+  { id: 'ember', name: 'Embers', tint: '#ff6a1a', strength: 0.4 },
 ];
 
 export const COLOURS = {
@@ -121,7 +122,7 @@ function apply() {
   const { style } = document.documentElement;
   const tint = currentTint();
   style.setProperty('--tint', tint?.colour ?? 'transparent');
-  style.setProperty('--glow', tint?.colour ?? '#e8551a');
+  style.setProperty('--glow', tint?.colour ?? 'var(--ember, #e8551a)');
   style.setProperty('--tint-strength', tint?.strength ?? 0);
   style.setProperty('--theirs', theirs());
   // The enamel of the button is red, so turning it by the hue gives the wanted colour.

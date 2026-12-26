@@ -9,4 +9,5 @@ for skin in flesh bone iron brass obsidian marble plague lapis ember trench reli
 done
 for skin in marble ember; do "$py" "$here/faces.py" -- "$work/ic-$skin-die.png" $skin 1024 24 skull,5,3 cube; done
 "$py" "$here/pack.py" "$work" "$here/../../app"
+"$py" "$here/contrast.py" "$here/../../app" # once: only on pictures just packed
 "$py" "$here/pips.py" "$here/../../app/pieces/carved"

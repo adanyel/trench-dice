@@ -40,11 +40,13 @@
 }
 @keyframes pulse { from { opacity: 0.35; } to { opacity: 1; } }
 
-/* Front Line and Trench Fire: the animated scenes */
+/* Front Line, Poison Fog and Hellfire: the animated scenes */
 
 [data-animated] { --floor: #090604; --sheet: #110c0a; --pip: #170c08; }
 /* Also what remains if the phone can't draw the animated scene. */
 [data-animated] .scene { inset: -10px; background: linear-gradient(#120608, #4a1a10 38%, #a8521f 45%, #15100e 47%, #080504); }
+[data-theme="fire"] .scene { background: linear-gradient(#04080a, #22302a 40%, #5d6a45 46%, #161b14 60%, #050706); }
+[data-theme="fire"] { --ember: #a9b77a; } /* the fog in place of the fire */
 [data-animated] .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-animated] .result { justify-content: space-between; padding: 0 0 6px; }
 [data-animated] .halo { position: relative; isolation: isolate; }

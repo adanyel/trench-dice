@@ -746,11 +746,37 @@ $('view-dice').onclick = () => setView(true);
 
 /* Themes */
 
+// One shelf at a time. In the advanced mode, which has no themes, the dice come first.
+let shelf = null;
+function showShelf(name) {
+  shelf = name;
+  for (const part of $('themes').querySelectorAll('.pages > [data-shelf]')) part.hidden = part.dataset.shelf !== name;
+  for (const button of $('shelves').children) button.setAttribute('aria-pressed', button.dataset.shelf === name);
+}
+for (const button of $('shelves').children) {
+  button.onclick = () => {
+    showShelf(button.dataset.shelf);
+    $('themes').querySelector('.pages').scrollTop = 0;
+  };
+}
+
+// The dice and the lettering as they are now, always in sight while choosing.
+function sampleOf(value) {
+  const sample = el('div', { className: 'sample' });
+  dress(sample, currentLook().skin);
+  sample.innerHTML = face(value, { ...currentLook(), ...wornBy(sample) });
+  return sample;
+}
+function showWorn() {
+  $('worn').replaceChildren(sampleOf(5), sampleOf(6), el('b', { textContent: '11' }));
+  $('choices').querySelector('.plain-preview div')?.replaceChildren(sampleOf(5), sampleOf(6));
+}
+
 function showThemes() {
   $('choices').replaceChildren(...THEMES.map((theme) => {
     const choice = el('button', { type: 'button', className: 'choice' },
       theme.id === 'plain'
-        ? el('div', { className: 'preview plain-preview' }, el('i'), el('b'))
+        ? el('div', { className: 'preview plain-preview' }, el('b', { textContent: '11' }), el('div'), el('i'))
         : el('img', { className: 'preview', src: `previews/${theme.id}.jpg`, alt: '', width: 195, height: 390 }),
       el('span', { textContent: theme.name }));
     choice.setAttribute('aria-pressed', theme === currentTheme());
@@ -785,6 +811,7 @@ function showLetters() {
 }
 
 function showSkins() {
+  showWorn();
   showDice();
   $('dice-colours').replaceChildren(...(currentLook().skin === 'plain' ? [colourRow('dice')] : []));
   showSymbols();
@@ -826,6 +853,7 @@ function showSymbols() {
       setLook({ [part]: id });
       fetchSymbols(redrawDice);
       redraw();
+      showWorn();
       showDice();
       showSymbols();
     };
@@ -859,6 +887,7 @@ function colourRow(part) {
     mark();
     if (part !== 'dice') return;
     showDice();
+    showWorn();
     showSymbols(); // light symbols on a dark colour and the other way round
     fetchSymbols(redrawDice);
     if (!rolling) redraw();
@@ -917,7 +946,7 @@ $('luck').onclick = ({ isTrusted, detail }) => {
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
-$('open-themes').onclick = () => { openPanel(null); showThemes(); openSheet('themes'); fetchSymbols(redrawDice, true); fetchDice(arrivedDice, true); };
+$('open-themes').onclick = () => { openPanel(null); showThemes(); showShelf(shelf ?? (advanced ? 'dice' : 'theme')); openSheet('themes'); fetchSymbols(redrawDice, true); fetchDice(arrivedDice, true); };
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
 $('reset-look').onclick = async () => {

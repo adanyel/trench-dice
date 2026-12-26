@@ -115,3 +115,5 @@ Ruled out on 22 December 2026: undoing the last roll, labels on rolls. The log o
 | The animated scenes use too much battery | Those with a drawn or plain background have a still background; the frame rate can be lowered |
 | An old version stays in memory | A different name for the copy at each publication, checked in phase 4 |
 | Game material published by mistake | `.gitignore` and a check before each push |
+
+On 26 December 2026, after a critique of dice and themes: clearer dots on Trench, Relic, Serpent, Thorns, Flesh and Obsidian, Trench Fire turned into Poison Fog, `Style` on four shelves with the dice always in sight. Still to be tried on a real iPhone.

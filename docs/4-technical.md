@@ -110,7 +110,7 @@ The phone doesn't move, so the browser knows nothing of the turn. For the player
 
 ## Animated scene
 
-`fire.js` prepares the trench and the ruins once (painted in Trench Fire, 3D images in Front Line, none in Hellfire and in the advanced mode), then a shader adds sky, fire and light to every frame.
+`fire.js` prepares the trench and the ruins once (painted in Poison Fog, 3D images in Front Line, none in Hellfire and in the advanced mode), then a shader adds sky, fire and light to every frame.
 
 - About 30 frames per second while something happens and 20 while the fire only burns, to save battery. After 30 seconds without a touch everything decorative stops on the picture of the moment; the next touch starts it again. The screen always stays on.
 - If the phone slows down, the scene lowers its own resolution.
@@ -144,6 +144,10 @@ mkdir -p /tmp/pieces && /Applications/Blender.app/Contents/MacOS/Blender -b --fa
 ```bash
 zsh assets/pack-pieces.sh /tmp/pieces app/pieces
 ```
+
+### Going back
+
+Every push to `main` is a version that can be restored. Two were noted on 26 December 2026, before the dots, Poison Fog and the shelves of `Style`: `b05f50f`, and `2c22fc3`, the same with fewer lines on the screen. `git revert --no-edit 2c22fc3..HEAD` and a push bring the second one back without erasing what came later.
 
 ### Rendering dice and icon again
 

@@ -96,6 +96,15 @@ void main() {
   float lining = smoothstep(.36, .45, smoke) * (1. - smoothstep(.45, .55, smoke));
   col += vec3(.75, .2, .04) * lining * pow(1. - up, 1.1) * .6 * glow;
 
+#ifdef NIGHT
+  // The sky again, in the cold: a moon behind torn clouds.
+  vec2 moon = q - vec2(-.13, horizon * .5);
+  float reach = length(moon), veil = smoothstep(.34, .66, smoke);
+  col = mix(vec3(.13, .2, .17), vec3(.012, .022, .032), smoothstep(0., .9, up));
+  col += vec3(.2, .27, .24) * veil * (.18 + .6 * exp(-reach * 7.));
+  col += vec3(.8, .92, .82) * smoothstep(.052, .048, reach) * (.8 + .35 * noise(moon * 55.)) * (1. - .75 * veil);
+  col += vec3(.3, .42, .36) * exp(-reach * 11.) * (.75 + .25 * heat);
+#endif
 #ifdef PHOTO
   col = mix(vec3(dot(col, vec3(.35, .5, .15))), col, .74) * vec3(.74, .72, .78);
 #endif
@@ -104,9 +113,13 @@ void main() {
   float beat = time / 2.7, shot = floor(beat);
   float flash = exp(-fract(beat) * 11.) * step(.45, hash(vec2(shot, 4.)));
   vec2 gun = vec2((hash(vec2(shot, 9.)) - .5) * wide, horizon - .05);
+#ifdef NIGHT
+  flash *= .4;
+#endif
   col += vec3(1., .62, .32) * flash * exp(-length((q - gun) * vec2(1., 1.5)) * 8.) * 1.1;
   col += vec3(1.2, .55, .18) * blast * exp(-length(q - vec2(0., horizon)) * 4.2);
 
+#ifndef NIGHT
 #ifdef BARE
   float edge = (fbm(vec2(q.x * 5., 2.)) - .5) * .05; // no trench to hide where the fire starts, so it is not a straight line
 #else
@@ -114,6 +127,7 @@ void main() {
 #endif
   // Fire behind the ruins, the ruins, then fire in front of them.
   col += fireColour(flame(q, horizon + .015 + edge, .15 + .06 * heat + .15 * blast, 11., 3.)) * .75;
+#endif
 #ifdef BARE
   float r = 0.;
 #elif defined(PHOTO)
@@ -122,7 +136,9 @@ void main() {
   float r = texture2D(ruins, p).a;
 #endif
   col = mix(col, vec3(.05, .014, .012) + col * .13 * (1. - up), r);
+#ifndef NIGHT
   col += fireColour(flame(q, horizon + .03 + edge, .085 + .06 * heat + .13 * blast, 17., 40.));
+#endif
 
 #ifdef BARE
   float solid = 0.;
@@ -136,14 +152,28 @@ void main() {
   float far = length((q - vec2(0., horizon)) * vec2(1.25, 1.));
   vec3 light = vec3(1.5, .6, .24) * glow * (exp(-far * 7.) * 2.1 + .2 * exp(-far * 2.2));
   light += vec3(.13, .085, .09);
+#ifdef NIGHT
+  light = vec3(.17, .23, .22) + vec3(.35, .45, .3) * exp(-far * 5.) + vec3(1., .6, .3) * blast * exp(-far * 5.);
+#endif
   wood = pow(wood, vec3(1.35)) * 1.25; // deepen the gaps between planks
   col = mix(col, wood * light * 1.5, t.a);
   float solid = t.a;
 #endif
 
+#ifdef NIGHT
+  // Gas that rolls towards the player: thick in the distance and along the ground, thin where the dice are.
+  vec2 g = vec2(q.x * 2.6 / (.35 + abs(p.y - horizon) * 1.6), log(.05 + abs(p.y - horizon)) * 1.7) + vec2(time * .035, -time * .05);
+  float roll = fbm(g + fbm(g * 1.4 + time * .03) * 1.3);
+  float low = p.y - horizon;
+  float bank = low < 0. ? exp(low * 9.) : .55 + .45 * exp(-low * 5.);
+  float gas = clamp(bank * smoothstep(.22, .72, roll + .22 * exp(-abs(low) * 9.)) * (1. + .3 * heat), 0., .93);
+  vec3 sick = mix(vec3(.1, .125, .075), vec3(.36, .42, .22), roll) * (.45 + .75 * exp(-abs(low) * 5.) + .25 * heat);
+  col = mix(col, sick + vec3(1., .5, .2) * blast * exp(-length(q - vec2(0., horizon)) * 5.), gas);
+#else
   float haze = exp(-abs(p.y - horizon) * 13.) * .22 * glow;
   col += vec3(.9, .3, .07) * haze * (1. - .55 * solid);
   col += vec3(1.5, .62, .16) * embers(q) * (.55 + .5 * blast);
+#endif
 
 #ifndef PHOTO
   col = mix(vec3(dot(col, vec3(.35, .5, .15))), col, .8) * vec3(.84, .82, .88);
@@ -392,8 +422,8 @@ function paintRuins(ctx, w, hy, cx) {
 /* Running it */
 
 // `photos` holds the addresses of the two pictures rendered by assets/trench.py; without it the trench is painted.
-// `bare`: only the sky and the fire.
-export function createFire(canvas, { photos, bare }) {
+// `bare`: only the sky and the fire. `night`: moon and gas in place of the fire.
+export function createFire(canvas, { photos, bare, night }) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) return null;
 
@@ -407,7 +437,7 @@ export function createFire(canvas, { photos, bare }) {
   const program = gl.createProgram();
   try {
     gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, (photos || bare ? '#define PHOTO\n' : '') + (bare ? '#define BARE\n' : '') + FRAGMENT));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, (photos || bare ? '#define PHOTO\n' : '') + (bare ? '#define BARE\n' : '') + (night ? '#define NIGHT\n' : '') + FRAGMENT));
   } catch (error) {
     console.warn('Animated scene unavailable:', error);
     return null;

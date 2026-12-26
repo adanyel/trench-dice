@@ -229,22 +229,35 @@
   <dialog autofocus class="log" id="themes" aria-label="Themes, dice and lettering">
     <header>
       <button class="plain" id="close-themes" type="button">Close</button>
+      <div class="worn" id="worn" aria-hidden="true"></div>
     </header>
+    <div class="tabs shelves" id="shelves" role="group" aria-label="Style">
+      <button type="button" data-shelf="theme">Theme</button>
+      <button type="button" data-shelf="dice">Dice</button>
+      <button type="button" data-shelf="symbols">Symbols</button>
+      <button type="button" data-shelf="letters">Letters</button>
+    </div>
     <div class="pages">
-      <h2 class="simple-only">Theme</h2>
-      <div class="choices simple-only" id="choices"></div>
-      <div class="colours simple-only" id="theme-colours"></div>
-      <h2 class="advanced-only">Background</h2>
-      <button class="switch advanced-only" id="fire" type="button" role="switch" aria-checked="true">Fire<small>Low flames behind the chart and the dice</small></button>
-      <h2 class="past" id="whose">Dice</h2>
-      <div class="skins" id="skins"></div>
-      <div class="colours" id="dice-colours"></div>
-      <h2 class="past">Symbols</h2>
-      <div class="skins" id="pips"></div>
-      <h2 class="past">The six</h2>
-      <div class="skins" id="sixes"></div>
-      <h2 class="past">Lettering</h2>
-      <div class="letters" id="letters"></div>
+      <div data-shelf="theme">
+        <div class="choices simple-only" id="choices"></div>
+        <div class="colours simple-only" id="theme-colours"></div>
+        <button class="switch advanced-only" id="fire" type="button" role="switch" aria-checked="true">Fire<small>Low flames behind the chart and the dice</small></button>
+        <p class="aside advanced-only">The seven themes are for the simple mode. To use them, turn off Advanced mode in the menu.</p>
+      </div>
+      <div data-shelf="dice">
+        <h2 id="whose">Dice</h2>
+        <div class="skins" id="skins"></div>
+        <div class="colours" id="dice-colours"></div>
+      </div>
+      <div data-shelf="symbols">
+        <h2>Symbols</h2>
+        <div class="skins" id="pips"></div>
+        <h2 class="past">The six</h2>
+        <div class="skins" id="sixes"></div>
+      </div>
+      <div data-shelf="letters">
+        <div class="letters" id="letters"></div>
+      </div>
       <button class="plain save" id="reset-look" type="button">Reset look</button>
     </div>
   </dialog>

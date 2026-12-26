@@ -10,7 +10,7 @@ const KEY = 'trench-dice-theme', FIRE_KEY = 'trench-dice-fire';
 
 export const THEMES = [
   { id: 'front', name: 'Front Line', colour: '#0d0808', animated: true, photos: ['photo/light.jpg', 'photo/shape.jpg'] },
-  { id: 'fire', name: 'Trench Fire', colour: '#1a0807', animated: true },
+  { id: 'fire', name: 'Poison Fog', colour: '#0a100f', animated: true, night: true }, // its id is older than its scene
   { id: 'hell', name: 'Hellfire', colour: '#1a0807', animated: true, bare: true },
   { id: 'land', name: "No Man's Land", colour: '#120809', draw: noMansLand },
   { id: 'glass', name: 'Stained Glass', colour: '#141218', draw: stainedGlass },

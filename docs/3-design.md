@@ -11,19 +11,23 @@ Everything is drawn in code or modelled in 3D for this project. No logo, illustr
 | Theme | Scene | Total | Dice |
 |---|---|---|---|
 | **Front Line** (default) | Photorealistic 3D trench, wet mud, lantern, burning cathedral | Bone, with an ember glow | Fall and bounce |
-| **Trench Fire** | The same idea, painted | Bone, with an ember glow | Fall and bounce |
+| **Poison Fog** | The trench at night: cold moon, gas rolling between the walls | Bone, with an ember glow | Fall and bounce |
 | **Hellfire** | Only smoke and a wall of flames, with no trench and no ruins | Bone, with an ember glow | Fall and bounce |
 | **No Man's Land** | Smoky sunset, crosses, barbed wire | Inside the dead sun | Fall on the edge of the trench |
 | **Stained Glass** | Gothic window | At the centre of the rose window | Panes that go dark when discarded |
 | **Field Gun** | Dial of a gun, with a needle from −8 to +8 | Enamelled counter | Fall into a red tray |
 | **Plain Colours** | None: solid background | Light or dark, depending on the background | Fall and bounce |
 
-The theme is chosen from the menu, under `Style`, with previews, and is remembered.
+The theme is chosen from the menu, under `Style`, with previews, and is remembered. The advanced mode has no themes, and the page says so.
 
-### Front Line and Trench Fire
+`Style` has four shelves: Theme, Dice, Symbols and Letters. Two dice and a total, as they are worn now, stay at the top while choosing. Dice of one kind stand together in the list.
+
+The dots must stand out from the face by at least 3 to 1 in brightness, on every kind of dice: with eight dice each is only about 49 px wide.
+
+### Front Line and Poison Fog
 
 - Sky, smoke, flames, embers and the light on the planks are worked out in real time.
-- The modifier is visible: +1D feeds the fire, −1D smothers it.
+- The modifier is visible: +1D feeds the fire, or thickens the gas, −1D smothers it.
 - When the dice hit the ground there is an explosion on the horizon and the screen shakes for a third of a second. In the advanced mode the shake is half as strong and moves only the dice and the fire: the chart and the figures stay still.
 - Now and then distant artillery flashes light up.
 

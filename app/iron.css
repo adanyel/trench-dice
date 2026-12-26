@@ -12,13 +12,13 @@
 :root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"] { color: #fff; background: linear-gradient(#6f7f7d, #333d3d); box-shadow: inset 0 1px 0 rgb(230 245 240 / 0.3); text-shadow: 0 1px 3px #000; }
 
 /* Buttons */
-:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button) { position: relative; isolation: isolate; }
-:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button)::before {
+:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button) { position: relative; isolation: isolate; }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button)::before {
   content: ""; position: absolute; z-index: -1; inset: 0; border: 12px solid transparent; border-image: var(--plate) 24 fill / 12px;
 }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs) { padding: 5px 6px; border: 0; border-radius: 0; background: none; box-shadow: none; }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs) button { min-height: 36px; border-radius: 6px; }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs) button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#7a1d14, #430e09); }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves) { padding: 5px 6px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves) button { min-height: 36px; border-radius: 6px; }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves) button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#7a1d14, #430e09); }
 :root:not([data-theme="plain"]) :is(.odds header .plain, .log header .plain, .save, .confirm button, .letters button) { border: 0; border-radius: 14px; background: none; box-shadow: none; }
 :root:not([data-theme="plain"]) .save { margin-left: 0; padding: 0 18px; text-decoration: none; }
 :root:not([data-theme="plain"]) .confirm :is(#yes, .go) { background: none; }
