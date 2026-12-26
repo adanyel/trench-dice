@@ -184,8 +184,10 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
 - A game has two pages, `Summary` and `Rolls`.
 - **Everything is about one game.** Nothing is compared or added up across games: people share the phone and may forget to change the names. A line such as `Luckier than 19% of games` was drawn and dropped, because it read as a comparison with other games.
-- `Summary`, for each player: successes above or below the expected ones as one number (`−1.9`) with the count of unlucky and lucky rolls, the same number as it grew during the game, successes and `Out of Action` against the expected ones, every roll as made or missed with the longest run of misses and how rare it was (`5 missed in a row, 1 in 79`), and up to two lucky and two unlucky rolls to remember.
-- Expected successes are the sum of the chances each roll had, with its own dice and modifiers. The rarity of a run is the chance of missing all of those rolls, not of finding such a run somewhere in the game.
+- `Summary` goes from the answer to the details: successes, `Out of Action`, luck during the game, every roll as made or missed with the longest run of misses and how rare it was (`5 missed in a row, 1 in 79`), and the rolls against the odds with a way to see them all.
+- **Players are compared by share, not by number**: `33%`, `4 of 12 rolls`, `expected 56%`. One often rolls three times as much as another, and with more rolls a gap of 3 successes means less. The bars all go from 0 to 100%. Under 10 rolls the line adds `still few`.
+- What to expect is the mean of the chances each roll had, with its own dice and modifiers. The rarity of a run is the chance of missing all of those rolls, not of finding such a run somewhere in the game.
+- `Luck during the game` counts successes, not shares: at the start of a game a share jumps too much to be drawn.
 - `Out of Action` counts only rolls known to be injuries: those of the advanced mode, a Bloodbath or a DEADLY weapon.
 - `Rolls`: the time, every die (discarded ones faded), what the roll was, the total and its result, the latest at the top. Unlucky and lucky ones say the chance they had. It can be narrowed to one player or to the rolls against the odds.
 - A single die says `D6`, `D3` or `D66`; a D6 also says its value as a D3.

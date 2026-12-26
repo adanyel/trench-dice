@@ -30,9 +30,11 @@ const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-dig
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const REMEMBERED = 2; // of each kind; the list of rolls marks them all
-const LEAST = 2; // successes: a smaller gap than this doesn't fill a bar
+const LEAST = 0.1; // a smaller gap than this, as a share of the rolls, doesn't fill a bar
+const FEW = 10; // rolls: with fewer a percentage says little
 
 const gap = (n) => { const text = Math.abs(n).toFixed(1); return text === '0.0' ? text : `${n > 0 ? '+' : '−'}${text}`; };
+const share = (x) => `${Math.round(x * 100)}%`;
 const short = (name) => (name.length > 9 ? `${name.slice(0, 8)}…` : name);
 const button = (className, label, onclick, ...children) => {
   const node = el('button', { type: 'button', className, onclick }, ...children);
@@ -63,13 +65,21 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
 
   /* The summary */
 
-  function headline(game, p, many) {
-    const title = el('span', { className: 'called', textContent: p.name });
-    return own('div', p.n, { className: 'player' },
-      many ? button('naming', `Change the names, ${p.name}`, () => change(game), title, icon(PEN)) : title,
-      ...(p.rolls.length
-        ? [el('b', { textContent: gap(p.drift) }), el('small', { textContent: 'successes against the odds' }), el('p', { textContent: count(luck(p.rolls)) })]
-        : [el('small', { textContent: 'No rolls yet' })]));
+  // As a share of their own rolls: whoever rolls more often has more successes and more misses, not more luck.
+  function result(p, made, expected, of, title = label(p)) {
+    const bar = own('i', p.n), track = el('span', { className: 'track' }, bar, el('s'));
+    bar.style.width = share(made / of);
+    track.lastChild.style.left = share(expected / of);
+    return el('div', { className: 'result-of' }, title, el('b', { textContent: share(made / of) }), track,
+      el('small', { textContent: `${made} of ${plural(of, 'roll')}${of < FEW ? ', still few' : ''}` }), el('small', { textContent: `expected ${share(expected / of)}` }));
+  }
+
+  function successes(game, players, many) {
+    return players.map((p) => {
+      const title = many ? button('naming', `Change the names, ${p.name}`, () => change(game), label(p), icon(PEN)) : label(p);
+      return p.rolls.length ? result(p, p.made, p.expected, p.rolls.length, title)
+        : el('div', { className: 'result-of' }, title, el('small', { textContent: 'No rolls yet' }));
+    });
   }
 
   // Each player's successes above or below the expected ones, roll after roll, in the order they were made.
@@ -104,36 +114,37 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
     return svg;
   }
 
-  function against(players, made, expected) {
-    const most = Math.max(...players.flatMap((p) => [p[made], p[expected]])) * 1.05 || 1;
-    return players.map((p) => {
-      const bar = own('i', p.n, { className: 'bar-of' }), track = el('span', { className: 'track' }, bar, el('s'));
-      bar.style.width = `${(p[made] / most) * 100}%`;
-      track.lastChild.style.left = `${(p[expected] / most) * 100}%`;
-      return el('div', { className: 'measure' }, label(p), track,
-        el('span', { className: 'amount' }, el('b', { textContent: p[made] }), el('small', { textContent: ` / ${p[expected].toFixed(1)}` })));
-    });
+  const strip = (p) => {
+    const { from, count: missed, p: rarity } = p.streak;
+    return el('div', { className: 'strip' }, label(p),
+      ...(missed > 1 ? [el('small', {}, `${missed} missed in a row, `, el('b', { textContent: oneIn(rarity) }))] : []),
+      own('span', p.n, { className: 'ticks', role: 'img', ariaLabel: `${p.made} of ${p.rolls.length} made` },
+        ...p.rolls.map((r, i) => el('i', { className: `${isMade(r) ? 'made-it' : ''}${missed > 1 && i >= from && i < from + missed ? ' worst' : ''}` }))));
+  };
+
+  function remembered(game, active, many) {
+    const found = luck(game.rolls), odd = [...found.lucky.slice(0, REMEMBERED), ...found.unlucky.slice(0, REMEMBERED)];
+    const all = found.lucky.length + found.unlucky.length;
+    return card('Against the odds', '',
+      ...active.map((p) => el('div', { className: 'tally' }, label(p), el('span', { textContent: count(luck(p.rolls)) }))),
+      ...odd.map((r) => el('div', { className: 'odd' }, el('b', { textContent: minus(r.total) }),
+        el('span', {}, fateName(fate(r)), el('small', { textContent: `${many ? `${nameIn(game, r.player ?? 1)}, ` : ''}${describe(r)}` })),
+        el('small', { textContent: `${percent(fate(r).p)} chance of ${fate(r).goal}+` }))),
+      ...(all > odd.length ? [button('more', '', () => { tab = 'rolls'; filter = 'odd'; show(); pages().scrollTop = 0; }, `See all ${all}`)] : []),
+      el('p', { className: 'drift rule', textContent: 'Lucky: a success, Down or Out of Action that had a chance of 20% or lower; super lucky, 5% or lower. Unlucky: a better result had 80% or higher.' }));
   }
 
-  const strip = (p) => el('div', { className: 'strip' }, label(p), own('span', p.n, { className: 'ticks', role: 'img', ariaLabel: `${p.made} of ${p.rolls.length} made` },
-    ...p.rolls.map((r, i) => el('i', { className: `${isMade(r) ? 'made-it' : ''}${p.streak.count > 1 && i >= p.streak.from && i < p.streak.from + p.streak.count ? ' worst' : ''}` }))));
-
+  // From the answer to the details: how it went, what counted most, how it came to that, the single rolls.
   function summary(game) {
     const players = playersOf(game), many = players.length > 1, active = players.filter((p) => p.rolls.length);
-    const heads = el('div', { className: 'players' }, ...players.map((p) => headline(game, p, many)));
-    if (!active.length) return [heads];
-    const streaks = active.filter((p) => p.streak.count > 1);
-    const odd = ['lucky', 'unlucky'].flatMap((kind) => luck(game.rolls)[kind].slice(0, REMEMBERED));
-    return [heads,
-      card('Luck during the game', 'Successes above or below what the odds promised.', course(game, players)),
-      card('Successes', '7 or more. The white mark is the expected number.', ...against(active, 'made', 'expected')),
-      ...(active.some((p) => p.injuries) ? [card('Out of Action', 'Injuries of 9 or more. White mark: expected.', ...against(active, 'out', 'outExpected'))] : []),
-      card('Roll by roll', `Full: made. Empty: missed.${streaks.length ? ' Outlined: the longest run of misses.' : ''}`, ...active.map(strip),
-        ...streaks.map((p) => el('p', { className: 'run' }, `${many ? `${p.name}: ` : ''}${p.streak.count} missed in a row, `, el('b', { textContent: oneIn(p.streak.p) })))),
-      ...(odd.length ? [card('Rolls to remember', '', ...odd.map((r) => el('div', { className: 'odd' }, el('b', { textContent: minus(r.total) }),
-        el('span', {}, fateName(fate(r)), el('small', { textContent: `${many ? `${nameIn(game, r.player ?? 1)}, ` : ''}${describe(r)}` })),
-        el('small', { textContent: `${percent(fate(r).p)} chance of ${fate(r).goal}+` }))))] : []),
-      el('p', { className: 'drift rule', textContent: 'Lucky: a success, Down or Out of Action that had a chance of 20% or lower; super lucky, 5% or lower. Unlucky: a better result had 80% or higher.' }),
+    if (!active.length) return [card('Players', '', ...successes(game, players, many))];
+    const hurt = active.filter((p) => p.injuries);
+    return [
+      card('Successes', 'Rolls of 7 or more. White mark: expected with those dice.', ...successes(game, players, many)),
+      ...(hurt.length ? [card('Out of Action', 'Injury rolls of 9 or more.', ...hurt.map((p) => result(p, p.out, p.outExpected, p.injuries)))] : []),
+      card('Luck during the game', 'Successes gained or lost against the expected ones.', course(game, players)),
+      card('Roll by roll', 'Full: made. Empty: missed. Outlined: the longest run of misses.', ...active.map(strip)),
+      remembered(game, active, many),
     ];
   }
 
@@ -196,12 +207,14 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
     ];
   }
 
+  const above = (p) => (p.rolls.length ? p.drift / p.rolls.length : 0);
+
   // One line for each earlier game. The bars compare its own players with each other, never with another game.
   function entry(game) {
-    const players = playersOf(game), many = players.length > 1, most = Math.max(LEAST, ...players.map((p) => Math.abs(p.drift)));
-    const bars = el('span', { className: 'balance', role: 'img', ariaLabel: players.map((p) => `${p.name} ${gap(p.drift)}`).join(', ') }, ...players.map((p) => {
-      const bar = own('i', p.n, { className: p.drift < 0 ? 'under' : '' });
-      bar.style.width = `${(Math.abs(p.drift) / most) * 50}%`;
+    const players = playersOf(game), many = players.length > 1, most = Math.max(LEAST, ...players.map((p) => Math.abs(above(p))));
+    const bars = el('span', { className: 'balance', role: 'img', ariaLabel: players.map((p) => `${p.name} ${gap(above(p) * 100)} points`).join(', ') }, ...players.map((p) => {
+      const bar = own('i', p.n, { className: above(p) < 0 ? 'under' : '' });
+      bar.style.width = `${(Math.abs(above(p)) / most) * 50}%`;
       return bar;
     }));
     return button('game', '', () => { left = pages().scrollTop; opened = game.id; tab = 'summary'; filter = 'all'; show(); pages().scrollTop = 0; },
@@ -226,7 +239,7 @@ export function createBook({ log, ask, rename, startOver, playing, name }) {
     ]));
     $('previous').replaceChildren(...(past || !log.previous.length ? [] : [
       el('h2', { className: 'past', textContent: 'Previous games' }),
-      ...(log.previous.some((g) => playersOf(g).length > 1) ? [el('p', { className: 'drift', textContent: 'The bars say who was luckier in that game: right of the line, more successes than the odds promised.' })] : []),
+      ...(log.previous.some((g) => playersOf(g).length > 1) ? [el('p', { className: 'drift', textContent: 'Who was luckier in each game: to the right of the line, more successes than expected.' })] : []),
       ...log.previous.map(entry)]));
     $('save-csv').hidden = !!past || (!log.current.rolls.length && !log.previous.length);
   }

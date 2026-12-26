@@ -139,11 +139,13 @@ Two still dice and the line `Set your dice, then roll`. No total.
 │ This game               ⌫ │
 │ 26 Dec, 20:12 · 48 rolls  │
 │ [ Summary ][   Rolls    ] │
-│ ┌ Anna ✎ ───┐┌ Luca ✎ ──┐ │
-│ │ −4.6      ││ +0.1     │ │
-│ └───────────┘└──────────┘ │
+│ Successes                 │
+│ ■ Anna ✎              33% │
+│ ▬▬▬▬▬▬▬▬      |           │
+│ 4 of 12 rolls expected 56%│
+│ ■ Luca ✎              53% │
+│ ▬▬▬▬▬▬▬▬▬▬▬▬▬ |           │
 │ Luck during the game   ∿  │
-│ Successes  ▬▬▬▬▬|  10/14.6│
 │ Previous games            │
 │ 14 Dec, 20:30     ▬|▬   › │
 └───────────────────────────┘
@@ -151,7 +153,7 @@ Two still dice and the line `Set your dice, then roll`. No total.
 
 - Dark background from the chosen theme, light text (`log.css`).
 - Player 1 is amber (`#cf8a3c`), 2 blue (`#5b8fd0`), 3 rose (`#db4b87`), 4 green (`#0f7b3f`), in every chart, whatever their dice: they stay apart for the colour-blind too, and a name always stands beside the colour. Text is never in the colour of a player.
-- The expected number is a white mark across the bar.
+- What to expect is a white mark across the bar.
 
 ## Wording
 

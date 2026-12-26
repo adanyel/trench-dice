@@ -20,16 +20,6 @@
 .halves [aria-pressed="true"] { color: #fff1d8; background: linear-gradient(#94190f, #5a0c08); }
 
 /* Summary */
-.players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
-.players:has(.player:nth-child(3)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.players:has(.player:nth-child(3)) .player b { font-size: 2rem; }
-.player { padding: 6px 12px 12px; border: 1px solid var(--line); border-top: 4px solid var(--own); border-radius: 16px; background: var(--well); }
-.called { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.1875rem; font-weight: 600; line-height: 44px; }
-.naming { display: flex; align-items: center; gap: 7px; max-width: 100%; min-height: 44px; padding: 0; text-align: left; }
-.naming svg { flex: none; width: 17px; color: var(--quiet); }
-.player b { display: block; font-size: 2.5rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
-.player small { display: block; }
-.player p { margin-top: 6px; font-size: 1rem; line-height: 1.2; color: var(--ink); }
 .card { margin-top: 12px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--well); }
 .card h3 { margin: 0; font-size: 1.125rem; }
 .card .drift { font-size: 0.9375rem; line-height: 1.25; }
@@ -42,21 +32,29 @@
 .course .line { stroke: var(--own); stroke-width: 2; }
 .course circle { fill: var(--own); stroke: #120c0a; stroke-width: 2; }
 
-.measure, .strip { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 9px; }
-.strip { grid-template-columns: 84px minmax(0, 1fr); align-items: start; }
-.whose { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
-.whose::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; background: var(--own); }
-.track { position: relative; height: 18px; background: linear-gradient(rgb(230 217 191 / 0.22), rgb(230 217 191 / 0.22)) center / 100% 1px no-repeat; }
+.whose { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.whose::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; background: var(--own); }
+/* Name and share made, the bar, then how many rolls and what to expect. One scale for all: 0 to 100%. */
+.result-of { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; margin-top: 12px; }
+.result-of > .whose, .naming .whose { font-size: 1.125rem; font-weight: 600; }
+.result-of > b { text-align: right; font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: lining-nums; }
+.result-of small:last-child:not(:nth-child(2)) { text-align: right; }
+.result-of .track { grid-column: 1 / -1; margin: 5px 0 7px; }
+.naming { display: flex; align-items: center; gap: 7px; max-width: 100%; min-height: 44px; margin: -6px 0; padding: 0; text-align: left; }
+.naming svg { flex: none; width: 17px; color: var(--quiet); }
+.track { position: relative; height: 16px; border-radius: 0 4px 4px 0; background: rgb(230 217 191 / 0.09); }
 .track i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--own); }
-.track s { position: absolute; top: -4px; width: 2px; height: 26px; margin-left: -1px; background: #fff3d6; box-shadow: 0 0 0 2px #120c0a; }
-.amount { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums lining-nums; }
-.amount b { font-weight: 600; }
-.ticks { display: flex; flex-wrap: wrap; gap: 3px 2px; padding-top: 2px; }
+.track s { position: absolute; top: -4px; width: 2px; height: 24px; margin-left: -1px; background: #fff3d6; box-shadow: 0 0 0 2px #120c0a; }
+.strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; margin-top: 12px; }
+.strip small b { font-weight: 600; color: var(--ink); }
+.ticks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px 2px; padding-top: 2px; }
 .ticks i { width: 9px; height: 18px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--own) 55%, #3a322c); }
 .ticks .made-it { background: var(--own); box-shadow: none; }
 .ticks .worst { box-shadow: inset 0 0 0 2px #fff3d6; }
-.run { margin-top: 8px; line-height: 1.25; }
-.run b { font-weight: 600; }
+.tally { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.tally + .odd { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.more { display: block; min-height: 44px; margin-top: 4px; padding: 0 12px 0 0; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.card .rule { margin-top: 10px; text-wrap: pretty; }
 .odd { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; margin-top: 9px; }
 .odd > b { font-size: 1.5rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
 .odd span small { display: block; }
