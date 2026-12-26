@@ -47,6 +47,14 @@ export function shares({ kind, chances }) {
   })).filter(({ p }) => p > 1e-12).reverse();
 }
 
+// How many points out of 100 the modifiers add to each result or take away, by name; empty without modifiers.
+export function gains({ kind, chances, plain }) {
+  if (!plain) return {};
+  const worth = (list, { from, name }) => (kind === 'hit' ? (name === 'Failure' ? 1 - atLeast(list, 7) : atLeast(list, from))
+    : list.reduce((sum, [t, p]) => (outcome(kind, t).name === name ? sum + p : sum), 0));
+  return Object.fromEntries(RESULTS[kind].map((result) => [result.name, Math.round((worth(chances, result) - worth(plain, result)) * 100)]));
+}
+
 // The names of the likeliest results, as counted under the chart, where a success includes the critical ones.
 export function likeliest({ kind, chances }) {
   const parts = shares({ kind, chances });

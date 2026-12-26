@@ -43,6 +43,21 @@ main[data-came="best"] :is(.total, .verdict) {
 .dice-first[data-theme="advanced"] main:has(#extras) .stepper { grid-template-columns: minmax(6.5rem, 150px) !important; min-height: 48px; }
 .dice-first[data-theme="advanced"] :is(#minus, #plus) { display: none; }
 
+/* An injury roll has numbers of its own beside Roll: the one of the dice goes right under them, with a − and a + of its own.
+   The whole row is a control: the two halves of the screen behind it don't feel a tap there. Once thrown, the total takes
+   its place, so that no "0" for the next roll stands beside the dice of this one. */
+@media (orientation: portrait), (min-height: 501px) {
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .ground { padding-top: 58px; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .stepper {
+    position: absolute; z-index: 3; top: calc(var(--dice-end) - var(--ground-top) + 4px); left: 50%; translate: -50% 0;
+    width: 244px; min-height: 52px; padding: 0; grid-template-columns: 48px 1fr 48px !important; align-items: center; pointer-events: auto;
+  }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) :is(#minus, #plus) { display: block; width: 48px; height: 48px; min-height: 0; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])):has(.result:not(.idle)) .stepper { display: none; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .idle .halo { padding-top: 34px; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])):has(.idle) .sign { display: none; }
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   .dice-first[data-theme="advanced"] .flanks { right: calc(var(--desk) - 6px); }
   .dice-first[data-theme="advanced"] .result { position: relative; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_MOD, average, keep, odds, percent, roll, rollDice } from '../app/js/dice.js';
+import { MAX_MOD, average, keep, odds, percent, roll, rollDice, oneIn } from '../app/js/dice.js';
 
 const total = (dice, mod, base = 2) => keep(dice, base, mod).reduce((s, i) => s + dice[i], 0);
 
@@ -118,4 +118,18 @@ test('dice stay in the order they fell', () => {
 
 test('percentages never round up to certain', () => {
   assert.deepEqual([0, 0.0004, 0.9996, 1].map(percent), ['0%', '<0.1%', '>99.9%', '100%']);
+});
+
+test('odds as rolls: 1 in 5, 1 in 36, 1 in 1.3k', () => {
+  const said = [[1 / 36, '1 in 36'], [0.2, '1 in 5'], [1 / 6, '1 in 6'], [0.5, '1 in 2'], [0.66, '2 in 3'], [0.6, '3 in 5'], [0.9, '9 in 10'],
+    [0.93, '9 in 10'], [0.99, '99 in 100'], [1 / 324, '1 in 320'], [1 / 1296, '1 in 1.3k'], [1 / 6 ** 10, '1 in 60M'], [0, 'never'], [1, 'always']];
+  for (const [p, text] of said) assert.equal(oneIn(p), text);
+});
+
+test('odds as rolls stay close to the odds', () => {
+  for (const base of [2, 3, 4]) for (let mod = -MAX_MOD; mod <= MAX_MOD; mod++) for (const [, p] of odds(base, mod)) {
+    const [, times, of, unit] = oneIn(p).match(/^(\d+) in ([\d.]+)([kM]?)$/);
+    const back = times / (of * ({ k: 1e3, M: 1e6 }[unit] ?? 1));
+    assert.ok(Math.abs(back - p) < 0.03 && Math.abs(back / p - 1) < 0.15, `${p} is not ${oneIn(p)}`);
+  }
 });

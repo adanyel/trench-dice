@@ -4,12 +4,13 @@
 import { createChart } from './chart.js';
 import { INJURY, MAX_MOD, percent } from './dice.js';
 import { place } from './place.js';
-import { forecast, likeliest, netInjury, outcome, shares, summary } from './rules.js';
+import { forecast, gains, likeliest, netInjury, outcome, shares, summary } from './rules.js';
 import { flat, minus, ownDice } from './words.js';
 
 const MOST_ARMOUR = -INJURY.min;
 const $ = (id) => document.getElementById(id);
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+const diceFirst = () => document.documentElement.classList.contains('dice-first');
 const fresh = () => ({ mod: 0, injury: 0, armour: 0, bloodbath: false, deadly: false });
 
 // `onChange()` runs after every tap that changes the next roll.
@@ -24,12 +25,24 @@ export function createAdvanced(onChange) {
     const screen = place($('screen')), stats = place($('shares'));
     if (!stats.width) return null;
     const dice = place($('result'));
-    if (dice.right <= stats.left) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 26, floor: stats.top - 28, deep: screen.height }; // on its side, the dice are to the left
-    const top = document.documentElement.classList.contains('dice-first') ? dice.top + 34 : dice.bottom + 8;
+    const beside = dice.right <= stats.left; // on its side, the dice are to the left
+    if (!diceFirst()) {
+      $('backdrop').classList.add('worth');
+      return { worth: true, left: stats.left - 2, right: stats.right + 2, top: beside ? dice.top + 14 : dice.bottom + 2, floor: stats.top - 26 };
+    }
+    $('backdrop').classList.remove('worth');
+    if (beside) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 26, floor: stats.top - 28, deep: screen.height };
+    const top = dice.top + 34;
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
-  const watch = new ResizeObserver(chart.draw);
-  for (const id of ['screen', 'shares', 'result', 'chances']) watch.observe($(id));
+  // Where the dice end: in the Dice view the number of an injury roll stands right under them.
+  const follow = () => {
+    const { style } = $('screen');
+    style.setProperty('--dice-end', `${place($('dice')).bottom}px`);
+    style.setProperty('--ground-top', `${place($('ground')).top}px`);
+  };
+  const watch = new ResizeObserver(() => { chart.draw(); follow(); });
+  for (const id of ['screen', 'shares', 'result', 'chances', 'dice']) watch.observe($(id));
 
   // What Roll will throw.
   const plan = () => {
@@ -46,7 +59,16 @@ export function createAdvanced(onChange) {
 
   function drawChart() {
     const drawn = forecast((({ injury, ...roll }) => ({ ...roll, shift: injury }))(thrown ?? plan()));
-    chart.show(drawn, total);
+    // Totals out of reach would only take room from the others.
+    const reached = ([t]) => t >= drawn.base + Math.min(0, drawn.shift);
+    chart.show({ ...drawn, chances: drawn.chances.filter(reached), plain: drawn.plain?.filter(reached) ?? null }, total);
+    const gained = gains(drawn);
+    const change = (name) => {
+      const points = gained[name];
+      if (!points) return '';
+      const good = name === 'Down' ? '' : ['Failure', 'Minor Hit', 'No Effect'].includes(name) === points < 0 ? ' better' : ' worse';
+      return `<b class="change${good}">${points > 0 ? '▲' : '▼'}${Math.abs(points)}</b>`;
+    };
     const rows = summary(drawn);
     // What came up stands out; before the roll, what is likeliest. A critical success stands out only once rolled.
     const names = total === null ? likeliest(drawn) : [outcome(drawn.kind, total).name];
@@ -58,7 +80,7 @@ export function createAdvanced(onChange) {
     const figures = drawn.kind === 'injury' ? [...rows].reverse()
       : [...(worst.name === 'Failure' ? [['2–6', 'Failure', percent(worst.p), 'miss']] : []), ...rows];
     $('chances').innerHTML = figures.map(([range, name, p, tone]) =>
-      `<div class="${tone}${total === null && name === 'Critical success' ? '' : lit(name)}"><dt>${name}<b>${range}</b></dt><dd>${p}</dd></div>`).join('');
+      `<div class="${tone}${total === null && name === 'Critical success' ? '' : lit(name)}"><dt>${name}<b>${range}</b></dt><dd>${p}${change(name)}</dd></div>`).join('');
     $('backdrop').setAttribute('aria-label', `Odds of each total. ${rows.map(([range, name, p]) => `${name}, ${range}: ${p}`).join('. ')}`);
     $('every-chance').innerHTML = `<tr><th>Total</th><th>Odds</th></tr>${drawn.chances.map(([t, p]) => `<tr><td>${minus(t)}</td><td>${percent(p)}</td></tr>`).join('')}`;
   }
@@ -79,6 +101,7 @@ export function createAdvanced(onChange) {
     $('frenzy').setAttribute('aria-pressed', bloodbath);
     $('lethal').setAttribute('aria-pressed', deadly);
     drawChart();
+    follow();
   }
 
   const turn = (to) => {

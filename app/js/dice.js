@@ -76,3 +76,21 @@ export function percent(p) {
   if (n > 99.9 && n < 100) return '>99.9%';
   return `${(n < 10 || n > 99) && n % 1 ? n.toFixed(1) : Math.round(n)}%`;
 }
+
+// The same odds as rolls: "1 in 5", "2 in 3", "1 in 1.3k". Rounded, so it goes beside the percentage and never alone.
+export function oneIn(p) {
+  if (p <= 1e-12) return 'never';
+  if (p >= 1 - 1e-12) return 'always';
+  if (p > 0.95) return `${Math.round(1 / (1 - p)) - 1} in ${Math.round(1 / (1 - p))}`;
+  if (p > 0.28) {
+    for (const of of [2, 3, 4, 5, 10, 6, 7, 8, 9]) { // the easiest to picture first
+      const times = Math.round(p * of);
+      if (times < of && Math.abs(times / of - p) < 0.0249) return `${times} in ${of}`;
+    }
+    return '9 in 10';
+  }
+  const n = 1 / p, short = (x) => (x < 10 ? Math.round(x * 10) / 10 : Math.round(x));
+  if (n >= 999500) return `1 in ${short(n / 1e6)}M`;
+  if (n >= 995) return `1 in ${short(n / 1e3)}k`;
+  return `1 in ${n < 100 ? Math.round(n) : Math.round(n / 10) * 10}`;
+}

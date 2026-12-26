@@ -1,7 +1,7 @@
 // The bell of the odds: one bar for every total, with the curve drawn over them.
 
 import { atLeast, outcome } from './rules.js';
-import { percent } from './dice.js';
+import { oneIn, percent } from './dice.js';
 import { minus } from './words.js';
 
 const GLIDE_MS = 240;
@@ -21,6 +21,35 @@ function curve(points) {
     const [px, py] = points[i - 1], third = (x - px) / 3;
     return `C${f(px + third)} ${f(py + slope[i - 1] * third)} ${f(x - third)} ${f(y - slope[i] * third)} ${f(x)} ${f(y)}`;
   }).join('');
+}
+
+// The chart of the advanced mode: what each total is worth is written over its bar, as a percentage and as rolls,
+// and with a modifier the outlines show the same dice without it.
+function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked, rolled) {
+  const step = (right - left) / chances.length, bar = step - 3;
+  const roomy = step >= 30 || (step >= 25 && floor - top > 130); // for "1 in 6", and for "1 in" over "36"
+  const size = Math.min(13, step * 0.46), over = roomy ? 32 : 18;
+  const highest = Math.max(...chances.map(([, p]) => p), ...(plain ?? []).map(([, p]) => p));
+  const y = (p) => floor - (p / highest) * (floor - top - over);
+  const crowd = chances.length > 16 || step < 17;
+  const body = (x, tall) => {
+    const r = Math.min(3, tall, bar / 2);
+    return `M${f(x - bar / 2)} ${f(floor)}v${f(r - tall)}q0 ${f(-r)} ${f(r)} ${f(-r)}h${f(bar - 2 * r)}q${f(r)} 0 ${f(r)} ${f(r)}v${f(tall - r)}z`;
+  };
+  return '<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.24"/><stop offset="0.35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity="0.5"/></linearGradient></defs>'
+    + `<path class="ground-line" d="M${f(left)} ${f(floor + 0.5)}H${f(right)}"/>`
+    + chances.map(([t, p], i) => {
+      const x = left + (i + 0.5) * step, { tone } = outcome(kind, t), usual = plain?.[i][1] ?? 0;
+      const mark = `${t === picked ? ' picked' : ''}${t === rolled ? ' rolled' : ''}`;
+      const worth = p < 1e-12 ? '' : roomy || mark ? percent(p) : p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`;
+      const said = oneIn(p), lines = said.length * 4.1 > step - 2 ? said.split(/(?<=in) /) : [said];
+      const next = !mark && !roomy && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
+      return (p > 0 ? `<path class="${tone}${mark}" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="shine" d="${body(x, Math.max(1, floor - y(p)))}"/>` : '')
+        + (usual ? `<path class="usual" d="${body(x, floor - y(usual))}"/>` : '')
+        + (worth && !next && (roomy || mark || !crowd) ? `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - (roomy ? 6 + 11 * lines.length : 5))}" text-anchor="middle" style="font-size:${f(worth.length > 4 ? size * 0.85 : size)}px">${worth.replace('<', '&lt;')}</text>` : '')
+        + (worth && roomy ? lines.map((line, n) => `<text class="rolls-in${mark}" x="${f(x)}" y="${f(y(p) - 5 - 11 * (lines.length - 1 - n))}" text-anchor="middle">${line}</text>`).join('') : '')
+        + (mark || !crowd || i % 2 === 0 ? `<text class="total-label${mark}" x="${f(x)}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
+    }).join('');
 }
 
 function paint({ left, right, top, floor, deep }, { kind, chances, plain, ceiling }, picked, rolled) {
@@ -53,7 +82,7 @@ function paint({ left, right, top, floor, deep }, { kind, chances, plain, ceilin
 }
 
 // `frame()` gives the edges of the chart inside the svg, or null while it has no size.
-// With `deep`, the bars go on faintly below the totals, down to that height.
+// With `deep`, the bars go on faintly below the totals, down to that height. With `worth`, each bar says its odds.
 export function createChart(svg, frame) {
   let now = null; // what is drawn, halfway through a glide too
   let goal = null;
@@ -62,7 +91,7 @@ export function createChart(svg, frame) {
 
   const draw = () => {
     const edges = now && frame();
-    if (edges) svg.innerHTML = paint(edges, now, picked, rolled);
+    if (edges) svg.innerHTML = (edges.worth ? paintBars : paint)(edges, now, picked, rolled);
   };
 
   function show(next, landed = null) {
@@ -112,7 +141,7 @@ export function createChart(svg, frame) {
     // The odds of the picked bar in words, or an empty text.
     reading() {
       const hit = goal?.chances.find(([t]) => t === picked);
-      return hit ? `Exactly ${minus(picked)}: ${percent(hit[1])}. ${minus(picked)} or more: ${percent(atLeast(goal.chances, picked))}.` : '';
+      return hit ? `Exactly ${minus(picked)}: ${percent(hit[1])}, ${oneIn(hit[1])}. ${minus(picked)} or more: ${percent(atLeast(goal.chances, picked))}.` : '';
     },
   };
 }

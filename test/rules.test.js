@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { atLeast, forecast, likeliest, netInjury, outcome, shares, summary } from '../app/js/rules.js';
+import { atLeast, forecast, gains, likeliest, netInjury, outcome, shares, summary } from '../app/js/rules.js';
 import { describe, isBloodbath, ownDice, remark } from '../app/js/words.js';
 
 test('results change exactly at the thresholds of the rulebook', () => {
@@ -74,4 +74,10 @@ test('every result has a colour of its own, on the page and in the fire', async 
     assert.match(read('outcome.css'), new RegExp(`\\[data-came="${tone}"\\] \\{ --came:`));
     assert.match(read('js/themes.js'), new RegExp(`\\n  ${tone}: \\[\\[`));
   }
+});
+
+test('the modifiers are worth the difference from the same dice without them', () => {
+  assert.deepEqual(gains(forecast({ kind: 'hit', base: 2, mod: 2, shift: 0 })), { 'Critical success': 10, Success: 33, Failure: -33 });
+  assert.deepEqual(gains(forecast({ kind: 'injury', base: 2, mod: 0, shift: -1 })), { 'Out of Action': -11, Down: -6, 'Minor Hit': 14, 'No Effect': 3 });
+  assert.deepEqual(gains(forecast({ kind: 'hit', base: 2, mod: 0, shift: 0 })), {});
 });

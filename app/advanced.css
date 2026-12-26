@@ -26,11 +26,22 @@
 #backdrop text { font-size: 13px; }
 #backdrop .bell { stroke: #f3e3c3; opacity: 0.85; }
 #backdrop .picked { stroke: var(--bone); stroke-width: 2; }
-#backdrop path.picked { fill: inherit; }
 #backdrop text.picked { stroke: none; }
 #backdrop path.rolled { fill: var(--came); filter: drop-shadow(0 0 9px var(--shine)); }
 #backdrop .deep.rolled { opacity: 0.2; }
 #backdrop text.rolled { fill: var(--came); font-size: 17px; font-weight: 600; }
+
+/* The Chart view: every bar says what it is worth. */
+#backdrop.worth path { opacity: 0.95; }
+#backdrop .shine { fill: url(#shade); }
+#backdrop.worth .ground-line { fill: none; stroke: rgb(230 217 191 / 0.28); }
+#backdrop.worth .usual { fill: none; stroke: #fff3d6; stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.42; }
+#backdrop.worth text { font-weight: 600; fill: #cbbca3; }
+#backdrop.worth :is(.worth, .rolls-in) { fill: #fff0cf; stroke: #0c0706; stroke-width: 3px; paint-order: stroke; }
+#backdrop.worth .rolls-in { font-size: 11px; font-weight: 400; fill: #d9cbb0; }
+main:has(.result:not(.idle)) #backdrop.worth :is(.worth, .rolls-in):not(.rolled, .picked) { opacity: 0.55; }
+main:has(.result:not(.idle)) #backdrop.worth .usual { opacity: 0.2; }
+#backdrop.worth text.rolled { fill: var(--came); }
 
 /* The dice come first: they and the total take all the height the chart leaves. */
 [data-theme="advanced"] .result { flex: 1; justify-content: space-evenly; pointer-events: none; }
@@ -99,6 +110,12 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .chances dd { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1; white-space: nowrap; }
 .chances dd::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: 0.12em; }
+/* What the modifiers change, in points out of 100. */
+.chances .change { margin-left: 5px; font-size: 0.8125rem; color: #cbbca3; }
+.chances .better { color: #a9c983; }
+.chances .worse { color: #ec8b6c; }
+.dice-first .change, .chances:has(div:nth-child(4)) .change { display: none; }
+@media (max-width: 359px), (orientation: landscape) and (max-width: 700px) { .chances .change { display: none; } }
 .chances dt { font-size: 0.9375rem; color: #cbbca3; }
 .chances dt b { display: block; font-weight: 400; color: var(--ash); }
 .chances .lit dt { font-weight: 600; color: #fff6e2; }
@@ -159,8 +176,9 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dice-first[data-theme="advanced"] #dice:not([data-size="large"]) { --tall-die: calc((var(--room) * 0.6 - var(--between)) / 2); } /* two rows */
   .dice-first[data-theme="advanced"] #dice[data-size="medium"] { --wide-die: min(27cqw, 124px); --between: 16px; --across: 3; }
   .dice-first[data-theme="advanced"] #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: 124px; --across: 2; }
-  /* With the injury controls on screen, four in a row come out larger than two by two. */
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --tall-die: calc(var(--room) * 0.54); --wide-die: min(calc(25cqw - 12px), 124px); --between: 12px; --across: 4; }
+  /* An injury roll: its number is under the dice, which take the room it leaves. Three stand two and one. */
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --wide-die: min(42cqw, 172px); --between: 20px; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"]:has(.die:nth-child(3)), .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: min(39cqw, 160px); --tall-die: calc((var(--room) * 0.62 - 14px) / 2); --between: 14px; --across: 2; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"] { --wide-die: 20cqw; --between: 12px; --across: 4; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:not(:has(.die:nth-child(7))) { --wide-die: 27cqw; --across: 3; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:has(.die:nth-child(9)) { --wide-die: 16cqw; --across: 5; }
