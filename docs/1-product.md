@@ -18,7 +18,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Who rolls | From one to four people who share the phone, chosen with `Players` in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), `Advanced mode` with its `Show first`, `Players`, `Keep dice after roll`, `Visual effects`, `Background music`, `Dice and voice sounds`, `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
+| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), then `Game` (`Players`, `Advanced mode` with its `Show first`, `Keep dice after roll`) and `App` (`Visual effects`, `Background music`, `Dice and voice sounds`), `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready) |
 | Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
@@ -82,10 +82,10 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - `Bloodbath` and `Deadly` appear with `Injury`, on a line under it as in the simple mode, or beside it with the phone on its side. They are separate switches, both off at the start: either one adds 3 dice together, both add 4 (pages 22 and 25). A Bloodbath turns the screen red. `Deadly` alone turns it cold and grey, with dice of black iron, and `Roll` becomes `Deadly`. With both on the Bloodbath wins.
 - Among the percentages the likeliest result is larger and bright, the others dimmed. After the roll it is the result that came up.
 - In an action the critical success reads `of which critical`: it is part of the successes, so the three figures don't add up to 100%.
-- Before the roll: blank dice, as many as will be thrown, and a line such as `5 dice, keep 4 highest`.
+- Before the roll: blank dice, as many as will be thrown, and a line such as `5 dice, keep 4 highest`. With 2 dice and nothing added there is no line, before or after the roll: they are plain to see.
 - After the roll: the bar of the total lights up and the name of the result appears, such as `8 Down`. The chart stays on that roll until the next one is touched.
 - The result takes a colour before it is read: ash for a failure, gold for a success, gold melting into red for a critical success. The fire in the background follows until the next roll is touched.
-- In the `Chart` view every bar says what its total is worth, as a percentage and as rolls: `20%`, `1 in 5`; the rarest go on to `1 in 1.3k` and `1 in 60M`. The rolls are rounded to stay easy to picture, the percentage is the exact one. A Bloodbath has more totals, so there the letters are smaller and the percentages whole. Where bars are too narrow (the smallest phones) only the percentage stays, or nothing: a tap on a bar tells both, and the odds of that total or more.
+- In the `Chart` view every bar says what its total is worth: `17%`. A tap on a bar tells the rest over the chart: the exact percentage, how rare it is (`1 in 6`) and the odds of that total or more. `1 in 6` was over every bar too, in letters too small to read, and on the small phones it took three lines. A Bloodbath has more totals, so there the percentages are whole.
 - With a modifier the dotted outlines are the same dice without it, and an arrow beside each percentage says how many points out of 100 it adds or takes away: green if it helps the one who rolls, red if not.
 - `Show first` in the menu, remembered, chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
 - In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the controls. With `Bloodbath` and `Deadly` on the screen they start lower, and for a moment after a tap those two do nothing, so that a hurried thumb can't switch them on. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
@@ -143,7 +143,7 @@ The question after a game is which likely rolls failed, so luck is counted in ro
 - The limits were 2 chances in 3 and 1 in 3 at first, too common to be called luck.
 - Every other roll went as it could be expected, and does not count.
 
-The count, such as `3 unlucky, 1 lucky`, is always in very small letters in the bottom left corner and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped. Two taps open the log: one, so close to `Roll`, opened it by mistake.
+The count, such as `3 unlucky, 1 lucky`, is always in very small letters in the bottom left corner and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped. Until the first lucky or unlucky roll it isn't there, or is only the name of the player. Two taps open the log: one, so close to `Roll`, opened it by mistake.
 
 The app cannot know which rolls mattered most: it only knows which ones went against the odds. The chances are in [Dice](2-dice.md#luck).
 

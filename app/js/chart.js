@@ -24,14 +24,12 @@ function curve(points) {
   }).join('');
 }
 
-// The chart of the advanced mode: what each total is worth is written over its bar, as a percentage and as rolls,
+// The chart of the advanced mode: what each total is worth is written over its bar,
 // and with a modifier the outlines show the same dice without it.
 function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked, rolled) {
   const step = (right - left) / chances.length, bar = step - 3;
-  const roomy = step >= 30 || (step >= 15.5 && floor - top > 90); // for "1 in 6", and for "1 in" over "36"
   const tight = step < 26.5; // a Bloodbath has many totals: whole percentages, smaller letters
-  const size = Math.min(13, Math.max(8.5, step * 0.46)), small = Math.min(11, Math.max(8, step * 0.44));
-  const line = tight ? small : 11, over = !roomy ? 18 : step < 30 ? 12 + 2 * line + size : 32;
+  const size = Math.min(14, Math.max(8.5, step * 0.46)), over = size + 8;
   const highest = Math.max(...chances.map(([, p]) => p), ...(plain ?? []).map(([, p]) => p));
   const y = (p) => floor - (p / highest) * (floor - top - over);
   const crowd = chances.length > 16 || step < 17;
@@ -44,13 +42,11 @@ function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked
     + chances.map(([t, p], i) => {
       const x = left + (i + 0.5) * step, { tone } = outcome(kind, t), usual = plain?.[i][1] ?? 0;
       const mark = `${t === picked ? ' picked' : ''}${t === rolled ? ' rolled' : ''}`;
-      const worth = p < 1e-12 ? '' : roomy && !tight ? percent(p) : p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`;
-      const said = oneIn(p), lines = said.length * 4.1 > step - 2 || tight ? said.split(/(?<=in) /) : [said];
-      const next = !mark && !roomy && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
+      const worth = p < 1e-12 ? '' : !tight ? percent(p) : p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`;
+      const next = !mark && step < 17 && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
       return (p > 0 ? `<path class="${tone}${mark}" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="shine" d="${body(x, Math.max(1, floor - y(p)))}"/>` : '')
         + (usual ? `<path class="usual" d="${body(x, floor - y(usual))}"/>` : '')
-        + (worth && !next && (roomy || mark || !crowd) ? `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - (roomy ? 6 + line * lines.length : 5))}" text-anchor="middle" style="font-size:${f(worth.length > 4 ? size * 0.85 : size)}px">${worth.replace('<', '&lt;')}</text>` : '')
-        + (worth && roomy ? lines.map((words, n) => `<text class="rolls-in${mark}" x="${f(x)}" y="${f(y(p) - 5 - line * (lines.length - 1 - n))}" text-anchor="middle" style="font-size:${f(small)}px">${words}</text>`).join('') : '')
+        + (worth && !next && (mark || step >= 15.5) ? `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - 6)}" text-anchor="middle" style="font-size:${f(worth.length > 4 ? size * 0.85 : size)}px">${worth.replace('<', '&lt;')}</text>` : '')
         + (mark || !crowd || i % 2 === 0 ? `<text class="total-label${mark}" x="${f(x)}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
     }).join('');
 }

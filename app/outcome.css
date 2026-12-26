@@ -57,6 +57,7 @@ main[data-came="best"] :is(.total, .verdict) {
   .dice-first[data-theme="advanced"] .sign { top: calc(50% - 38px); }
   .sign.less { left: max(6px, var(--edge-x) - 32px); }
   .sign.more { right: 4px; }
+  .dice-first[data-theme="advanced"] main:has(.result:not(.idle)) .sign.less { opacity: 0.3; } /* the result is beside it */
   .dice-first[data-theme="advanced"] .verdict { align-self: center; }
   .dice-first [data-came="best"] .halo::before { inset: 0 calc(100% - 170px) 0 -20px; }
 }

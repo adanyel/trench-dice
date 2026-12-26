@@ -99,7 +99,7 @@ They all ship with the project along with their licences. Reading the digits fro
 │▁▂▁▁▃▂▁▁▁▂▁▁▃▁▂▁▁▂▁▁▁▃▂▁▁▁▁│  horizon
 │                           │
 │    [ − ]     0     [ + ]  │  next roll
-│        Roll 2 dice        │
+│                           │
 │      ┌─────────────┐      │
 │      │    Roll     │      │
 │      └─────────────┘      │

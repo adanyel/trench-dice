@@ -106,6 +106,11 @@ function bleedButton(bloodbath) {
   effects.bleed(bloodbath && { left, width, bottom: top + height - (currentTheme().id === 'plain' ? 1 : 9) }, [ground.offsetWidth, ground.offsetHeight]);
 }
 
+// Two dice with nothing added are plain to see: words only when there is more to say.
+const BLANK = '\u00a0'; // an empty line, so nothing moves when the words come
+const isPlain = ({ base, mod, injury = 0 }) => base === NORMAL && !mod && !injury;
+const told = (result) => (isPlain(result) ? '' : describe(result));
+
 // The colour of a result, on everything that tells it: see outcome.css.
 function tinge(tone) {
   if (tone) $('screen').dataset.came = tone;
@@ -121,7 +126,7 @@ function showResult(result) {
   tinge(null);
   [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(i)));
   $('total').textContent = total;
-  $('made').textContent = describe(result);
+  $('made').textContent = told(result);
   const odd = fate(result);
   $('fate').hidden = !odd;
   $('fate').className = `fate ${odd?.verdict ?? ''}`;
@@ -158,7 +163,7 @@ function showPlan() {
   draw(Array(count).fill(6), expert.dice);
   $('total').textContent = '';
   $('verdict').textContent = '';
-  $('made').textContent = `${count} dice`
+  $('made').textContent = isPlain(expert.plan()) ? BLANK : `${count} dice`
     + (dice ? `, keep ${used} ${dice > 0 ? 'highest' : 'lowest'}` : '')
     + (shift ? `, then ${flat(shift)}` : '');
   $('result').classList.add('idle');
@@ -196,7 +201,7 @@ function showNext() {
   $('bloodbath').setAttribute('aria-pressed', isBloodbath(lit));
   $('deadly').setAttribute('aria-pressed', !!lit.deadly);
   $('cost').hidden = !bloody;
-  $('next').textContent = `Roll ${count} dice`
+  $('next').textContent = isPlain(plan()) ? BLANK : `Roll ${count} dice`
     + (mod === 0 ? '' : `, keep ${base} ${mod > 0 ? 'highest' : 'lowest'}`)
     + (injury === 0 ? '' : `, then ${flat(injury)}`);
   $('injury').textContent = flat(injury);
@@ -404,8 +409,8 @@ const lastRoll = () => ownRolls().at(-1) ?? null;
 function showLuck() {
   const rolls = ownRolls();
   const [first, second] = $('luck').children;
-  const found = rolls.length ? count(luck(rolls)) : 'No rolls yet';
-  $('luck').hidden = sharing === 1 && !rolls.length;
+  const { lucky, unlucky } = luck(rolls), found = lucky.length + unlucky.length ? count({ lucky, unlucky }) : ''; // nothing to say until there is one
+  $('luck').hidden = sharing === 1 && !found;
   first.textContent = sharing > 1 ? playerName(player) : found;
   second.textContent = sharing > 1 ? found : `in ${plural(rolls.length, 'roll')}`;
 }
@@ -588,7 +593,7 @@ $('sky').addEventListener('pointerdown', (event) => {
   $('made').textContent = expert.pick(event) || '';
   if (!$('made').textContent) {
     if (idle) showPlan();
-    else $('made').textContent = describe(shown);
+    else $('made').textContent = told(shown);
   }
 });
 
@@ -731,7 +736,7 @@ function setView(dice) {
   openPanel(null);
   showView();
   expert.unpick();
-  if (expert.landed) $('made').textContent = describe(shown);
+  if (expert.landed) $('made').textContent = told(shown);
   else showPlan();
   fit();
   showNext();

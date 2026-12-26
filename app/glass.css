@@ -40,6 +40,9 @@ main.bloodbath { --edge: rgb(255 110 80 / 0.4); }
 .settings .view { min-height: 46px; padding: 0; white-space: nowrap; }
 @media (max-width: 359px), (orientation: landscape) and (max-width: 600px) { .settings #sides button { padding: 0 10px; } }
 #menu .volume { padding: 0; }
+/* What belongs to the game, then what belongs to the app */
+#menu .part > p { padding: 6px 0 0; font-size: 0.9375rem; line-height: 1.2; }
+.part + .part { margin-top: 4px; border-top: 1px solid rgb(226 178 108 / 0.2); }
 /* The pages to open, side by side */
 .lead { display: flex; gap: 5px; }
 #menu .lead .item { flex: 1 1 0; justify-content: center; gap: 8px; min-height: 50px; padding: 0 2px; font-size: 1.1875rem; }

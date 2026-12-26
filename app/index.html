@@ -79,45 +79,51 @@
         <button class="item" id="open-themes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg>Style</button>
         </div>
         <div class="settings">
-        <button class="switch" id="advanced" type="button" role="switch" aria-checked="false">
-          <span>Advanced mode</span>
-        </button>
-        <div class="view advanced-only" role="group" aria-label="Show first">
-          <span>Show first</span>
-          <div class="tabs">
-            <button id="view-chart" type="button" aria-pressed="true">Chart</button>
-            <button id="view-dice" type="button" aria-pressed="false">Dice</button>
+          <div class="part" role="group" aria-labelledby="part-game">
+            <p id="part-game">Game</p>
+            <div class="view" role="group" aria-label="Players sharing this phone">
+              <span>Players</span>
+              <div class="tabs" id="players">
+                <button type="button">1</button>
+                <button type="button">2</button>
+                <button type="button">3</button>
+                <button type="button">4</button>
+              </div>
+            </div>
+            <div class="view" id="sides" role="group" aria-label="Your side" hidden>
+              <span>Your side</span>
+              <div class="tabs">
+                <button id="side-faithful" type="button" aria-pressed="true">Faithful</button>
+                <button id="side-heretics" type="button" aria-pressed="false">Heretics</button>
+              </div>
+            </div>
+            <button class="switch" id="advanced" type="button" role="switch" aria-checked="false">
+              <span>Advanced mode</span>
+            </button>
+            <div class="view advanced-only" role="group" aria-label="Show first">
+              <span>Show first</span>
+              <div class="tabs">
+                <button id="view-chart" type="button" aria-pressed="true">Chart</button>
+                <button id="view-dice" type="button" aria-pressed="false">Dice</button>
+              </div>
+            </div>
+            <button class="switch" id="keep" type="button" role="switch" aria-checked="false">
+              <span>Keep dice after roll</span>
+            </button>
           </div>
-        </div>
-        <div class="view" role="group" aria-label="Players sharing this phone">
-          <span>Players</span>
-          <div class="tabs" id="players">
-            <button type="button">1</button>
-            <button type="button">2</button>
-            <button type="button">3</button>
-            <button type="button">4</button>
+          <div class="part" role="group" aria-labelledby="part-app">
+            <p id="part-app">App</p>
+            <button class="switch" id="lively" type="button" role="switch" aria-checked="true">
+              <span>Visual effects</span>
+            </button>
+            <button class="switch" id="sound" type="button" role="switch" aria-checked="false">
+              <span>Background music</span>
+            </button>
+            <label class="volume" id="volume-row" hidden>Music volume<input id="volume" type="range" min="5" max="100" step="5" aria-label="Music volume"></label>
+            <button class="switch" id="clatter" type="button" role="switch" aria-checked="false">
+              <span>Dice and voice sounds</span>
+            </button>
           </div>
-        </div>
-        <div class="view" id="sides" role="group" aria-label="Your side" hidden>
-          <span>Your side</span>
-          <div class="tabs">
-            <button id="side-faithful" type="button" aria-pressed="true">Faithful</button>
-            <button id="side-heretics" type="button" aria-pressed="false">Heretics</button>
-          </div>
-        </div>
-        <button class="switch" id="keep" type="button" role="switch" aria-checked="false">
-          <span>Keep dice after roll</span>
-        </button>
-        <button class="switch" id="lively" type="button" role="switch" aria-checked="true">
-          <span>Visual effects</span>
-        </button>
-        <button class="switch" id="sound" type="button" role="switch" aria-checked="false">
-          <span>Background music</span>
-        </button>
-        <label class="volume" id="volume-row" hidden>Music volume<input id="volume" type="range" min="5" max="100" step="5" aria-label="Music volume"></label>
-        <button class="switch" id="clatter" type="button" role="switch" aria-checked="false">
-          <span>Dice and voice sounds</span>
-        </button>
         </div>
         <div class="more">
         <a class="item" id="coffee" target="_blank" rel="noopener noreferrer" hidden>Buy me a coffee</a>
@@ -267,7 +273,7 @@
         <p><strong>Lucky</strong>: a success, 7 or more, that had a chance of 20% or lower, as with 4 dice, −2D (17%). <strong>Super lucky</strong>: 5% or lower.</p>
         <p><strong>Unlucky</strong>: a failure when you had a chance of 80% or higher, as with 3 dice, +1D (81%).</p>
         <p>An <strong>injury</strong> looks at Down, 7 or more, and at Out of Action, 9 or more, each on its own. With 2 dice, Out of Action against armour −1 is lucky (17%), against armour −3 super lucky (2.8%). It is unlucky when a better result had a chance of 80% or higher.</p>
-        <p>Other rolls say nothing. In the chart, the figure on a bar is another thing: the chance of <strong>exactly</strong> that total.</p>
+        <p>Other rolls say nothing. In the chart, the figure on a bar is another thing: the chance of <strong>exactly</strong> that total. Tap a bar for the chance of that total or more.</p>
         <h2 class="past">Are the dice fair?</h2>
         <p>Yes. Every die is drawn by the random number generator of your device, the kind made for encryption keys, whose results can't be predicted.</p>
         <p>It gives a number from 0 to 255. The app keeps the first 252, which split evenly into six groups of 42, one for each face. The last four would make some faces more likely, so they are thrown away and drawn again. Each face has exactly 1 chance in 6.</p>
