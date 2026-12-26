@@ -483,7 +483,8 @@ function summary(rolls, name) {
       el('p', { className: 'drift', textContent: `in ${plural(own.length, 'roll')}` }),
       ...named('Unlucky', found.unlucky), ...named('Lucky', found.lucky)];
   };
-  const rule = el('p', { className: 'drift rule', textContent: 'Unlucky: under 7 when 7 or more had at least 2 chances in 3. Lucky: 7 or more when it had at most 1 in 3.' });
+  const rule = el('div', {}, ...['Lucky: you made 7 or more when it had at most 1 chance in 3. Unlucky: you missed it when it had at least 2 in 3.',
+    '“Lucky, 8 or more: 1 in 5” counts 8 and every better total. “Unlucky, 5 or less” counts 5 and every worse one.'].map((textContent) => el('p', { className: 'drift rule', textContent })));
   if (!rolls.some((r) => r.player === 2)) return [...report(rolls), rule];
   return [el('div', { className: 'sides' }, ...[1, 2].map((n) =>
     el('section', {}, el('p', { className: 'who', textContent: name(n) }), ...report(rollsOf(rolls, n))))), rule];
