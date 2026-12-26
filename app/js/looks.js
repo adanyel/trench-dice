@@ -182,37 +182,42 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other, third: more[3], fourth: more[4] })); } catch { /* lasts until closing */ }
 }
 
-// Fetches the pictures of the dice in use ahead of time, or of all, for the list where they are picked: too many to keep always. Safari leaves a die clear when its picture arrives after it was drawn,
-// so `arrived(skin)` is where to draw it again.
+// Fetches the pictures of the dice in use ahead of time. Safari leaves a die clear when its picture arrives after it was drawn,
+// so `arrived(skin)` is where to draw it again. Each takes megabytes once open: only those in use are held.
 const inUse = () => Array.from({ length: Math.max(2, sharing) }, (_, i) => diceOf(i + 1));
-const kept = [];
-const fetched = new Set();
-export function fetchDice(arrived, all = false) {
-  const mine = [...inUse().map(({ skin }) => skin), 'deadly'];
-  const wanted = (all ? DICE.map(({ id }) => id) : mine).filter(isModelled);
-  const lights = all ? ['wide', 'plate', 'flesh', 'small'] : [...new Set(mine.map((id) => LIGHT[id] ?? 'wide'))];
-  const pictures = [...wanted.map((id) => [id, `pieces/dice/${id}.webp`]), ...lights.map((size) => [null, `pieces/embers/${size}.webp`])];
-  for (const [id, src] of pictures) {
-    if (fetched.has(src)) continue;
-    fetched.add(src);
+const held = new Map();
+export function fetchDice(arrived) {
+  const mine = [...new Set([...inUse().map(({ skin }) => skin), 'deadly'])];
+  const lights = [...new Set(mine.map((id) => LIGHT[id] ?? 'wide'))];
+  const wanted = new Map([...mine.filter(isModelled).map((id) => [`pieces/dice/${id}.webp`, id]), ...lights.map((size) => [`pieces/embers/${size}.webp`, null])]);
+  for (const src of held.keys()) if (!wanted.has(src)) held.delete(src);
+  for (const [src, id] of wanted) {
+    if (held.has(src)) continue;
     const image = new Image();
     image.src = src;
-    kept.push(image); // or the browser may forget it before it is needed
+    held.set(src, image); // or the browser may forget it before it is needed
     image.decode().then(() => arrived(id), () => {});
   }
 }
+
+// The list of dice has one small picture for all of them (assets/dice/samples.py), with a row for each.
+export const sampleRow = (skin) => DICE.filter(({ id }) => isModelled(id)).findIndex(({ id }) => id === skin);
 
 // The light of a six comes in the size of its picture: see dice.css.
 const LIGHT = { flesh: 'flesh', iron: 'plate', deadly: 'plate', brass: 'plate', lapis: 'plate', spikes: 'small', thorns: 'small', fangs: 'small' };
 
 // The same for the symbols: those in use, for every player and with the dice of a Bloodbath and of a DEADLY weapon; or
-// all of them, for the lists where they are picked.
+// all of them, for the lists where they are picked, in the ink of the dice being worn.
+const kept = [];
 const carved = new Set();
 export function fetchSymbols(arrived, all = false) {
   const mine = inUse();
   const wanted = mine.flatMap(({ skin, dice, pips, six }) => [inkOn(skin, isLight(dice)), 'gold', 'pale']
     .flatMap((ink) => [pips !== 'dots' && picture(pips, ink), six !== 'normal' && picture(six, ink)]));
-  if (all) wanted.push(...[...PIPS, ...SIXES].filter(({ id }) => id !== 'dots' && id !== 'normal').flatMap(({ id }) => ['dark', 'gold', 'pale'].map((ink) => picture(id, ink))));
+  if (all) {
+    const { skin, dice: colour } = currentLook(), ink = inkOn(skin, isLight(colour));
+    wanted.push(...[...PIPS, ...SIXES].filter(({ id }) => id !== 'dots' && id !== 'normal').map(({ id }) => picture(id, ink)));
+  }
   for (const src of new Set(wanted.filter(Boolean))) {
     if (carved.has(src)) continue;
     carved.add(src);

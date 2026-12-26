@@ -127,6 +127,7 @@ const FILES = [
   'pieces/dice/obsidian.webp',
   'pieces/dice/plague.webp',
   'pieces/dice/relic.webp',
+  'pieces/dice/samples.webp',
   'pieces/dice/serpent.webp',
   'pieces/dice/spikes.webp',
   'pieces/dice/sultan.webp',

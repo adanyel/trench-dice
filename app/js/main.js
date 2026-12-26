@@ -6,7 +6,7 @@ import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
 import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
-import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, setHolder, setLook, startLook, wornBy } from './looks.js';
+import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
 import { count, fate, fateName, luck } from './luck.js';
 import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
@@ -76,9 +76,14 @@ function draw(values, own) {
 
 // Safari may leave a die clear when a picture on it arrives late.
 const arrivedDice = (skin) => { if (skin === $('dice').dataset.skin || $('themes').open) redrawDice(); };
+// Dozens may arrive one after the other: they are drawn together.
+let arriving = 0;
 function redrawDice() {
-  if (!rolling) $('dice').replaceChildren(...$('dice').children);
-  if ($('themes').open) for (const sample of $('themes').querySelectorAll('.sample')) sample.replaceChildren(...sample.children);
+  arriving ||= setTimeout(() => {
+    arriving = 0;
+    if (!rolling) $('dice').replaceChildren(...$('dice').children);
+    if ($('themes').open) for (const sample of $('themes').querySelectorAll('.sample')) if (sample.offsetParent) sample.replaceChildren(...sample.children);
+  }, 150);
 }
 
 /* What they give off */
@@ -328,6 +333,7 @@ async function throwDice(whirled) {
     $('screen').classList.remove('rolling');
     rolling = false;
   }
+  if ($('themes').open) showThemes(); // opened during the throw, when nothing could be picked
   landed = performance.now();
   throwing = null;
   showNext();
@@ -752,6 +758,7 @@ function showShelf(name) {
   shelf = name;
   for (const part of $('themes').querySelectorAll('.pages > [data-shelf]')) part.hidden = part.dataset.shelf !== name;
   for (const button of $('shelves').children) button.setAttribute('aria-pressed', button.dataset.shelf === name);
+  if (name === 'symbols') fetchSymbols(redrawDice, true);
 }
 for (const button of $('shelves').children) {
   button.onclick = () => {
@@ -823,6 +830,7 @@ function showDice() {
   $('skins').replaceChildren(...DICE.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
     dress(sample, id);
+    sample.style.setProperty('--at', sampleRow(id));
     sample.innerHTML = face(5, { ...currentLook(), ...wornBy(sample) });
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === skin);
@@ -946,7 +954,7 @@ $('luck').onclick = ({ isTrusted, detail }) => {
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
-$('open-themes').onclick = () => { openPanel(null); showThemes(); showShelf(shelf ?? (advanced ? 'dice' : 'theme')); openSheet('themes'); fetchSymbols(redrawDice, true); fetchDice(arrivedDice, true); };
+$('open-themes').onclick = () => { openPanel(null); showThemes(); showShelf(shelf ?? (advanced ? 'dice' : 'theme')); openSheet('themes'); };
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
 $('reset-look').onclick = async () => {

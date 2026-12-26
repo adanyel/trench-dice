@@ -111,6 +111,8 @@
 :is(#pips, #sixes) { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); align-items: start; } /* longer names */
 .skin { font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
 .sample { --die: 52px; position: relative; width: 52px; height: 52px; margin: 0 auto 8px; border-radius: 15%; }
+/* One small picture for the whole list: the five, column 4 of the large ones, comes first, then the blank face, column 1. */
+#skins .model { background: url(pieces/dice/samples.webp) calc((4 - var(--column)) * 100% / 3) calc(var(--at) * 100% / 15) / 200% 1600%; }
 .skin[aria-pressed="true"] .sample { outline: 3px solid var(--bone); outline-offset: 4px; }
 
 .pages > .colours { margin-top: 20px; }

@@ -157,6 +157,8 @@ It takes Python with `bpy`, `numpy`, `scipy` and `pillow`, and about ten minutes
 PYTHON=python3 bash assets/dice/make.sh /tmp/dice
 ```
 
+`samples.webp`, the small picture behind the list of dice, has its rows in the order of `DICE`: after changing that order run `python3 assets/dice/samples.py app`.
+
 A new kind of dice needs its material in `faces.py`, its name in `make.sh` and `pack.py`, a line in `dice.css`, an entry in `looks.js`, its ink in `symbols.js` and its file in the list in `sw.js`.
 
 ## Offline
