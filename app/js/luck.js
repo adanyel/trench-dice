@@ -9,26 +9,15 @@ const GOAL = 7;
 export const chance = ({ base, mod, injury }) =>
   odds(base, mod).reduce((sum, [total, p]) => (total + (injury ?? 0) >= GOAL ? sum + p : sum), 0);
 
-// 'unlucky': missed with at least 2 chances in 3. 'lucky': made it with at most 1 in 3. Otherwise nothing.
+const LIKELY = 0.8;
+
+// 'unlucky': missed with at least 80 chances in 100. 'lucky': made it with at most 20. Otherwise nothing.
 export function judge(roll) {
   if (isSingle(roll)) return '';
   const p = chance(roll);
-  if (roll.total < GOAL) return p >= 2 / 3 ? 'unlucky' : '';
-  return p <= 1 / 3 ? 'lucky' : '';
+  if (roll.total < GOAL) return p >= LIKELY ? 'unlucky' : '';
+  return p <= 1 - LIKELY ? 'lucky' : '';
 }
-
-// How rare a lucky or unlucky roll was: the chance of a total this good, or this bad, as `1 in 259`.
-export function rarity(roll) {
-  const good = roll.total >= GOAL;
-  const p = odds(roll.base, roll.mod).reduce((sum, [t, q]) => {
-    const total = t + (roll.injury ?? 0);
-    return (good ? total >= roll.total : total <= roll.total) ? sum + q : sum;
-  }, 0);
-  return `1 in ${Math.round(1 / p).toLocaleString('en')}`;
-}
-
-// What that rarity counts, as `8 or more`: the chart gives the odds of one total alone, so the words tell them apart.
-export const reach = ({ total }) => `${String(total).replace('-', '−')} or ${total >= GOAL ? 'more' : 'less'}`;
 
 // Both lists start from the least likely roll.
 export function luck(rolls) {

@@ -80,12 +80,12 @@ For each roll `luck.js` works out the chance of a total of 7 or more with its ow
 | Mod | Chance of 7+ (2D) | Missed | Made |
 |---|---|---|---|
 | -2D | 17% | - | Lucky |
-| -1D | 32% | - | Lucky |
+| -1D | 32% | - | - |
 | 0 | 58% | - | - |
 | +1D | 81% | Unlucky | - |
 | +2D | 91% | Unlucky | - |
 
-In a Bloodbath 7 or more comes up 91% of the time with 3 dice, so a miss is always unlucky unless there are penalties.
+In a Bloodbath 7 or more comes up 91% of the time with 3 dice, so a miss is always unlucky unless there are penalties: with an injury modifier of -2 it is 74%, and no longer counts.
 
 ## Required tests
 

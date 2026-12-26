@@ -7,7 +7,7 @@ import { createEffects } from './effects.js';
 import { SIDES, createLog, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, setLook, setSecond, startLook, wornBy } from './looks.js';
 import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
-import { chance, count, judge, luck, rarity, reach } from './luck.js';
+import { chance, count, judge, luck } from './luck.js';
 import { THEMES, coverScene, currentTheme, fireBurns, fit, impact, refreshLook, resetTheme, setAdvanced, setFire, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
 import { place } from './place.js';
@@ -119,8 +119,8 @@ function showResult(result) {
   $('fate').hidden = !verdict;
   $('fate').className = `fate ${verdict}`;
   if (verdict) {
-    $('fate').firstElementChild.textContent = `${LUCK[verdict]}, ${reach(result)}:`;
-    $('fate').lastElementChild.textContent = rarity(result);
+    $('fate').firstElementChild.textContent = `${LUCK[verdict]}, chance of 7+:`;
+    $('fate').lastElementChild.textContent = percent(chance(result));
   }
   if (advanced) {
     const { name, tone } = outcome(result.kind, total);
@@ -328,7 +328,7 @@ async function throwDice(whirled) {
   const injuryText = result.injury ? ` Injury modifier ${flat(result.injury)}.` : '';
   const keptText = dice.length > kept.length ? ` Kept ${kept.map((i) => dice[i]).join(', ')}.` : '';
   const verdict = advanced ? ` ${outcome(result.kind, total).name}.` : '';
-  const fate = judge(result) && ` ${LUCK[judge(result)]}, ${reach(result)}: ${rarity(result)}.`;
+  const fate = judge(result) && ` ${LUCK[judge(result)]}, chance of 7 or more: ${percent(chance(result))}.`;
   $('spoken').textContent = `Total ${total}.${verdict}${fate} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
@@ -483,8 +483,7 @@ function summary(rolls, name) {
       el('p', { className: 'drift', textContent: `in ${plural(own.length, 'roll')}` }),
       ...named('Unlucky', found.unlucky), ...named('Lucky', found.lucky)];
   };
-  const rule = el('div', {}, ...['Lucky: you made 7 or more when it had at most 1 chance in 3. Unlucky: you missed it when it had at least 2 in 3.',
-    '“Lucky, 8 or more: 1 in 5” counts 8 and every better total. “Unlucky, 5 or less” counts 5 and every worse one.'].map((textContent) => el('p', { className: 'drift rule', textContent })));
+  const rule = el('p', { className: 'drift rule', textContent: 'Unlucky: under 7 when 7 or more had a chance of 80% or higher. Lucky: 7 or more when it had 20% or lower.' });
   if (!rolls.some((r) => r.player === 2)) return [...report(rolls), rule];
   return [el('div', { className: 'sides' }, ...[1, 2].map((n) =>
     el('section', {}, el('p', { className: 'who', textContent: name(n) }), ...report(rollsOf(rolls, n))))), rule];
@@ -498,7 +497,7 @@ function rollList(rolls, name) {
     el('span', { className: 'values' },
       ...r.dice.map((d, i) => el(r.kept.includes(i) ? 'span' : 's', { textContent: d })),
       ...(remark(r) ? [el('small', { className: isBloodbath(r) ? 'bloodied' : '', textContent: remark(r) })] : []),
-      ...(judge(r) ? [el('small', { className: judge(r), textContent: `${LUCK[judge(r)]}, ${reach(r)}: ${rarity(r)}` })] : [])),
+      ...(judge(r) ? [el('small', { className: judge(r), textContent: `${LUCK[judge(r)]}, ${percent(chance(r))} chance of 7+` })] : [])),
     el('strong', { textContent: r.total }),
   )));
 }
