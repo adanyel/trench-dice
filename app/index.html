@@ -140,7 +140,6 @@
           </div>
         </div>
         <div class="tray"><div class="dice" id="dice"></div></div>
-        <p class="thrown" id="thrown"></p>
       </div>
       <canvas class="effects" id="over-dice" aria-hidden="true"></canvas>
       <div class="shares advanced-only" id="shares" aria-hidden="true"></div>
@@ -200,7 +199,7 @@
         <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
         <div class="dial">
           <div class="gauge" id="gauge" aria-hidden="true"></div>
-          <div class="count"><output id="mod" aria-label="Modifier">+0D</output><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+          <div class="count"><output id="mod" aria-label="Modifier">+0D</output><b class="thrown" id="thrown" aria-hidden="true"></b><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
         </div>
         <button id="plus" type="button" aria-label="Add one die, plus 1D">+</button>
       </div>

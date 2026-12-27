@@ -18,7 +18,7 @@ main[data-came="best"] :is(.total, .verdict) {
 }
 [data-came="best"] .halo::before { content: ""; position: absolute; z-index: -1; inset: -40px -50px; background: radial-gradient(closest-side, rgb(255 60 15 / 0.42), transparent); pointer-events: none; }
 
-.result > .thrown { display: none; order: 2; flex: none; margin: 0; font-size: 1.875rem; font-weight: 600; line-height: 1.1; color: #f0dfbb; text-shadow: 0 2px 3px #000; text-align: center; }
+.thrown { display: none !important; }
 
 /* The Dice view: a tap on the left half takes a die away, on the right half adds one. Two signs cut beside the words say so. */
 .flanks, .sign { display: none; }
@@ -41,19 +41,17 @@ main[data-came="best"] :is(.total, .verdict) {
 .dice-first[data-theme="advanced"] main:has(#extras) .stepper { grid-template-columns: minmax(6.5rem, 150px) !important; min-height: 48px; }
 .dice-first[data-theme="advanced"] :is(#minus, #plus) { display: none; }
 
-/* The number of dice stands over them, at the same height in an action and in an injury, before the roll and after it:
-   under the line of Bloodbath and Deadly, above the halves to tap, so that one tap on it always takes it back to 0. */
+/* The number of dice stands in one place, under the result and over the chart's totals, while it is set and after the roll.
+   Around it nothing can be tapped by mistake: one tap on it takes it back to 0, beside it are the halves. */
 @media (orientation: portrait), (min-height: 501px) {
-  .dice-first[data-theme="advanced"] { --count: calc(var(--above) + 100px); }
   .dice-first[data-theme="advanced"] main .stepper {
-    position: absolute; z-index: 3; top: calc(var(--count) - var(--ground-top)); left: 50%; translate: -50% 0;
+    position: absolute; z-index: 3; top: calc(var(--figures) - 74px - clamp(4px, var(--high) * 0.03, 30px)); left: 50%; translate: -50% 0;
     width: 150px; min-height: 48px; padding: 0; grid-template-columns: 1fr !important;
   }
-  .dice-first[data-theme="advanced"] main .flanks { top: calc(var(--count) + 52px) !important; }
-  /* After a roll it is the number those dice were thrown with, below the glow of the result. The next one is written over the dice again at the first tap. */
-  .dice-first[data-theme="advanced"] main:has(.result:not(.idle)):not(.rolling) .stepper { visibility: hidden; }
-  .dice-first[data-theme="advanced"] main:not(.rolling) .result:not(.idle) > .thrown { display: block; }
-  .dice-first[data-theme="advanced"] main .result:not(.idle) { padding-bottom: 28px; } /* clear of the totals under the bars */
+  .dice-first[data-theme="advanced"] main .flanks { top: calc(var(--above) + 104px) !important; } /* well below Bloodbath and Deadly */
+  /* After a roll it is the number those dice were thrown with, until the first tap for the next one. */
+  .dice-first[data-theme="advanced"] main:has(.result:not(.idle)):not(.rolling) .dial .count > :is(#mod, .zero) { display: none; }
+  .dice-first[data-theme="advanced"] main:has(.result:not(.idle)):not(.rolling) .thrown { display: block !important; font-size: 2.25rem; font-weight: 600; line-height: 1.1; }
   .dice-first[data-theme="advanced"] .made .by { display: none; }
 }
 

@@ -34,11 +34,11 @@ export function createAdvanced(onChange) {
     const count = place($('mod'));
     // On its side the controls are to the right: the chart has all the height over the figures, and stops there.
     if (count.left >= stats.right) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 6, floor: stats.top - 28, deep: 0 };
-    const top = count.bottom + 12;
+    const top = place($('flanks')).top + 60;
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
-  // The number of dice belongs to the controls, but in the Dice view it stands over the dice, measured from the top.
-  const follow = () => $('screen').style.setProperty('--ground-top', `${place($('ground')).top}px`);
+  // The number of dice belongs to the controls, but in the Dice view it stands under the result, measured from the figures.
+  const follow = () => $('screen').style.setProperty('--figures', `${place($('shares')).top - place($('ground')).top}px`);
   const watch = new ResizeObserver(() => { follow(); chart.draw(); });
   for (const id of ['screen', 'shares', 'result', 'chances', 'ground']) watch.observe($(id));
 

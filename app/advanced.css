@@ -162,15 +162,15 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dice-first #backdrop text.rolled { opacity: 1; }
 .dice-first[data-theme="advanced"] .die { perspective: 1400px; } /* so large, the dice would swell and touch */
 .dice-first[data-theme="advanced"] .idle .dice .die { filter: brightness(0.8) drop-shadow(0 10px 14px #000); }
-/* Their number stands over them: see outcome.css. */
+/* Their number stands under the result: see outcome.css. */
 @media (orientation: portrait), (min-height: 501px) {
-  .dice-first[data-theme="advanced"] .result { padding-top: 88px; }
-  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { padding-top: 46px; }
+  .dice-first[data-theme="advanced"] .result { padding-top: 50px; padding-bottom: 84px; }
+  .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { padding-top: 16px; }
 }
 /* On shorter screens the dice keep the size they have in the other view: there is no room for more. */
 @media (min-height: 601px) {
   /* What the bar and the percentages leave free: a bit less than two thirds for the dice, the rest for the total. */
-  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 326px); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
+  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 330px); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(var(--wide-die), var(--tall-die)); gap: var(--between); max-width: calc(var(--across) * (var(--die) + var(--between))); }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
   .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(41cqw, 170px); --between: 20px; --across: 2; }
