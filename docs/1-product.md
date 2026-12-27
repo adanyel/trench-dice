@@ -108,7 +108,7 @@ Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls,
 
 ## Lettering
 
-`Lettering`, under the dice in the menu, picks the letters of the whole app: Trench (the first), Gothic, Soldier, Old Bible, Dispatch, Cathedral, Psalter, Rebel, Barbed Wire, Gore, Stencil and Mud. Under them `Text size` goes back to the main screen, where − and + in place of `Roll` change it from 50% to 130% and show it at once, until `Done`. It counts for the whole app, the list of letterings included. Both are remembered, and shared by all players.
+`Lettering`, under the dice in the menu, picks the letters of the whole app: Rebel (the first), Trench, Gothic, Soldier, Old Bible, Dispatch, Cathedral, Psalter, Barbed Wire, Gore, Stencil and Mud. Under them `Text size` goes back to the main screen, where − and + in place of `Roll` change it from 50% to 140% and show it at once, until `Done`. It counts for the whole app, the list of letterings included. Both are remembered, and shared by all players.
 
 Picking a theme or dice leaves the list open, to try others: `Close` goes back to the screen.
 

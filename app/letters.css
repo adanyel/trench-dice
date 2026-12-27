@@ -78,8 +78,9 @@ button > .cut { position: absolute; inset: 0; margin: auto; min-width: 12px; min
 /* Two pairs of the same signs would be mistaken for each other, and a tap that misses must not add a die. */
 main:has(.sizer:not([hidden])) :is(#minus, #plus, .flanks) { visibility: hidden; }
 .sizer { position: relative; z-index: 4; display: grid; grid-template-columns: 48px 66px 48px auto; align-items: center; justify-content: center; margin: 0 auto; color: #f0dcb4; }
-.sizer button { position: relative; height: 48px; padding: 0; background: url(pieces/knob.webp) center / 44px 44px no-repeat; font-size: 26px; color: #dccba9; }
+.sizer button { position: relative; height: 48px; padding: 0; border-radius: 50%; background: url(pieces/knob.webp) center / 44px 44px no-repeat; font-size: 26px; color: #dccba9; }
 .sizer button:disabled { opacity: 0.4; }
 .sizer button:active { filter: brightness(0.7); }
 .sizer output { font-size: 19px; font-weight: 600; }
-.sizer .done { margin-left: 10px; padding: 0 18px; border-radius: 10px; background: linear-gradient(#7a1d14, #430e09); font-size: 19px; font-weight: 600; color: #f3e3c3; }
+.sizer .done { margin-left: 10px; padding: 0 18px; border-radius: 10px; background: #7a1d14; font-size: 19px; font-weight: 600; color: #f6e8cb; }
+:root:not([data-theme="plain"]) .sizer .done { border: 12px solid transparent; border-image: url(pieces/roll.webp) 48 fill / 12px; padding: 0 10px; background: none; text-shadow: 0 1px 2px #000; }

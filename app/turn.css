@@ -23,7 +23,7 @@
 #names .many, #names .where { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin: 12px 0 0; padding: 3px; border-radius: 13px; background: #080504; }
 #names :is(.many, .where) button { display: grid; place-items: center; min-height: 44px; border-radius: 10px; font-weight: 600; color: var(--quiet); background: none; box-shadow: none; }
 #names :is(.many, .where) button::before { content: none !important; }
-#names :is(.many, .where) [aria-pressed="true"] { color: #fff1d8; background: linear-gradient(#94190f, #5a0c08) !important; }
+#names :is(.many, .where) [aria-pressed="true"] { color: #fff1d8; background: linear-gradient(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.15)), url(pieces/roll.webp) 42% 50% / 330px !important; text-shadow: 0 1px 2px #000, 0 0 5px rgb(0 0 0 / 0.7); }
 #names .where { margin: 0; }
 #names .where svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #names .heads { display: flex; justify-content: space-between; margin-top: 12px; font-size: 0.9375rem; color: var(--quiet); }

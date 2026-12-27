@@ -120,6 +120,7 @@ const FILES = [
   'pieces/roll.webp',
   'pieces/blood.webp',
   'pieces/plate.webp',
+  'pieces/frame.webp',
   'pieces/steel.webp',
   'pieces/dice/bones.webp',
   'pieces/dice/brass.webp',

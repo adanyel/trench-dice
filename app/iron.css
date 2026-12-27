@@ -8,21 +8,29 @@
 :root:not([data-theme="plain"]) .bar .tabs { height: 48px; padding: 5px 6px; }
 :root:not([data-theme="plain"]) .bar .tabs button { position: relative; min-height: 38px; padding: 0 13px; border-radius: 6px; color: #cdbda1; }
 :root:not([data-theme="plain"]) .bar .tabs button::after { content: ""; position: absolute; inset: -5px 0; } /* the finger gets the whole height */
-:root:not([data-theme="plain"]) .bar .tabs button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#7a1d14, #430e09); box-shadow: inset 0 1px 0 rgb(255 190 150 / 0.2); }
-:root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"] { color: #fff; background: linear-gradient(#6f7f7d, #333d3d); box-shadow: inset 0 1px 0 rgb(230 245 240 / 0.3); text-shadow: 0 1px 3px #000; }
+:root:not([data-theme="plain"]) .bar .tabs button[aria-pressed="true"] { color: #f6e8cb; background: none; box-shadow: none; text-shadow: 0 1px 2px #000, 0 0 5px rgb(0 0 0 / 0.7); }
+:root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
 
 /* The finger gets more than the eye sees */
-:is(.shelves, .view .tabs, .odds .tabs) button { position: relative; }
-:is(.shelves, .view .tabs, .odds .tabs) button::after { content: ""; position: absolute; inset: -5px 0; }
+:is(.shelves, .halves, .view .tabs, .odds .tabs) button { position: relative; }
+:is(.shelves, .halves, .view .tabs, .odds .tabs) button::after { content: ""; position: absolute; inset: -5px 0; }
 
 /* Buttons */
-:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size) { position: relative; isolation: isolate; }
-:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size)::before {
+:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .halves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size) { position: relative; isolation: isolate; }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .halves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size)::before {
   content: ""; position: absolute; z-index: -1; inset: 0; border: 12px solid transparent; border-image: var(--plate) 24 fill / 12px;
 }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves) { padding: 5px 6px; border: 0; border-radius: 0; background: none; box-shadow: none; }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves) button { min-height: 36px; border-radius: 6px; }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves) button[aria-pressed="true"] { color: #f3e3c3; background: linear-gradient(#7a1d14, #430e09); }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .halves) { padding: 5px 6px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .halves) button { min-height: 36px; border-radius: 6px; }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .halves) button[aria-pressed="true"] { color: #f6e8cb; background: none; text-shadow: 0 1px 2px #000, 0 0 5px rgb(0 0 0 / 0.7); }
+
+/* What is picked wears the enamel of Roll, which goes under the frame: the frame is drawn again over it */
+:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .halves)::after { content: ""; position: absolute; z-index: 1; inset: 0; border: 12px solid transparent; border-image: url(pieces/frame.webp) 24 / 12px; pointer-events: none; }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .halves) button { isolation: isolate; }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .halves) button[aria-pressed="true"]::before { content: ""; position: absolute; z-index: -1; inset: -2px -3px; border-radius: 9px; background: url(pieces/roll.webp) 42% 50% / 330px; filter: hue-rotate(var(--turn)) brightness(0.95) saturate(calc(1.3 * var(--vivid))); }
+:root:not([data-theme="plain"]) .bar .tabs button + button[aria-pressed="true"]::before { background-position: 78% 50%; }
+:root:not([data-theme="plain"]) .bar .tabs :is(#bloodbath, #rampage)[aria-pressed="true"]::before { filter: saturate(1.3); }
+:root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"]::before { background-image: url(pieces/steel.webp); filter: brightness(0.8); }
 :root:not([data-theme="plain"]) :is(.odds header .plain, .log header .plain, .save, .confirm button, .letters button, .size) { border: 0; border-radius: 14px; background: none; box-shadow: none; }
 :root:not([data-theme="plain"]) .save { margin-left: 0; padding: 0 18px; text-decoration: none; }
 :root:not([data-theme="plain"]) .confirm :is(#yes, .go) { background: none; }
@@ -57,7 +65,7 @@
 }
 
 /* The second player: the bar takes their light too, so it is clear at a glance who has the phone */
-.guest:root:not([data-theme="plain"]) main:not(.bloodbath, .deadly) .bar .tabs button[aria-pressed="true"] { background: linear-gradient(color-mix(in srgb, var(--glow) 55%, #14100e), color-mix(in srgb, var(--glow) 25%, #0c0908)); }
+.guest:root:not([data-theme="plain"]) main:not(.bloodbath, .deadly) .bar .tabs button[aria-pressed="true"]::before { background-image: linear-gradient(var(--glow), var(--glow)), url(pieces/roll.webp); background-blend-mode: color; filter: brightness(0.85); }
 .guest[data-theme="advanced"] main:not(.bloodbath, .deadly) { background: radial-gradient(130% 75% at 50% 100%, color-mix(in srgb, var(--glow) 34%, transparent), transparent), linear-gradient(color-mix(in srgb, var(--glow) 16%, #0c0908), #060404); }
 
 /* While the screen turns: the name of who gets it */
@@ -87,6 +95,7 @@
 .bar .burger[aria-expanded="true"] { opacity: 1; }
 :root:not([data-theme="plain"]) .bar .harm { height: 42px; padding: 4px 5px; }
 :root:not([data-theme="plain"]) .bar .harm button { min-height: 34px; padding: 0 11px; font-size: 1rem; }
+:root:not([data-theme="plain"]) .bar .harm button[aria-pressed="true"]::before { inset: -1px; border-radius: 10px; }
 @media (prefers-contrast: more) { .ground .luck, .bar :is(.burger, .tabs) { opacity: 1 !important; } }
 
 /* A single D6, or the two of a D66, over everything but the bar: a tap puts it away */
