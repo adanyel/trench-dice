@@ -122,7 +122,13 @@ function bleedButton(bloodbath) {
 // Two dice with nothing added are plain to see: words only when there is more to say.
 const BLANK = '\u00a0'; // an empty line, so nothing moves when the words come
 const isPlain = ({ base, mod, injury = 0 }) => base === NORMAL && !mod && !injury;
-const told = (result) => (isPlain(result) ? '' : describe(result));
+// What was thrown, under what came of it. The Dice view writes the +1D by itself, larger, below the glow.
+function tell(result) {
+  const by = result.mod ? `, ${signed(result.mod)}` : '';
+  const [before, after = ''] = isPlain(result) ? [''] : by ? describe(result).split(by) : [describe(result)];
+  $('made').replaceChildren(before, ...(by ? [el('span', { className: 'by', textContent: by })] : []), after);
+  $('thrown').textContent = result.mod ? signed(result.mod) : '+0D';
+}
 
 // The colour of a result, on everything that tells it: see outcome.css.
 function tinge(tone) {
@@ -139,7 +145,7 @@ function showResult(result) {
   tinge(null);
   [...$('dice').children].forEach((die, i) => die.classList.toggle('out', !kept.includes(i)));
   $('total').textContent = total;
-  $('made').textContent = told(result);
+  tell(result);
   const odd = fate(result);
   $('fate').hidden = !odd;
   $('fate').className = `fate ${odd?.verdict ?? ''}`;
@@ -616,7 +622,7 @@ $('sky').addEventListener('pointerdown', (event) => {
   $('made').textContent = expert.pick(event) || '';
   if (!$('made').textContent) {
     if (idle) showPlan();
-    else $('made').textContent = told(shown);
+    else tell(shown);
   }
 });
 
@@ -744,7 +750,7 @@ function setView(view) {
     redraw();
   } else {
     expert.unpick();
-    if (expert.landed) $('made').textContent = told(shown);
+    if (expert.landed) tell(shown);
     else showPlan();
   }
   fit();

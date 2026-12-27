@@ -170,7 +170,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 /* On shorter screens the dice keep the size they have in the other view: there is no room for more. */
 @media (min-height: 601px) {
   /* What the bar and the percentages leave free: a bit less than two thirds for the dice, the rest for the total. */
-  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 282px); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
+  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 326px); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(var(--wide-die), var(--tall-die)); gap: var(--between); max-width: calc(var(--across) * (var(--die) + var(--between))); }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
   .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(41cqw, 170px); --between: 20px; --across: 2; }
