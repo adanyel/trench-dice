@@ -205,6 +205,12 @@
       </div>
       <p class="next" id="next"></p>
       <button class="roll" id="roll" type="button"><span>Roll</span></button>
+      <div class="sizer" id="sizer" role="group" aria-label="Text size" hidden>
+        <button id="type-less" type="button" aria-label="Smaller text"><i class="cut less"></i></button>
+        <output id="type">100%</output>
+        <button id="type-more" type="button" aria-label="Larger text"><i class="cut more"></i></button>
+        <button class="done" id="close-size" type="button">Done</button>
+      </div>
       <button class="luck" id="luck" type="button" hidden><b></b> <span></span></button>
       <canvas class="effects" id="over-roll" aria-hidden="true"></canvas>
     </section>
@@ -253,11 +259,7 @@
       </div>
       <div data-shelf="letters">
         <div class="letters" id="letters"></div>
-        <div class="size" role="group" aria-label="Text size"><span>Text size</span>
-          <button id="type-less" type="button" aria-label="Smaller text"><i class="cut less"></i></button>
-          <output id="type">100%</output>
-          <button id="type-more" type="button" aria-label="Larger text"><i class="cut more"></i></button>
-        </div>
+        <button class="size" id="open-size" type="button"><span>Text size</span><b id="size-now">100%</b></button>
       </div>
       <button class="plain save" id="reset-look" type="button">Reset all looks</button>
     </div>

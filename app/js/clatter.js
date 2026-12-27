@@ -5,7 +5,7 @@
 // low, high, parts, fade, tilt: the rough tones that die out. body: [Hz, seconds, loudness] of the ones that are recognised.
 // falls: [seconds, force] of every contact; bounces: [seconds, loudness, speed] of the whole die. rattle: small hard things.
 const HARD = [[0, 1], [0.021, 0.65], [0.06, 0.37], [0.11, 0.17]], ONCE = [[0, 1]];
-const BACK = [[0.29, 0.28, 1]];
+const BACK = [[0.24, 0.24, 1]];
 const VOICES = {
   bone: { low: 210, high: 2400, parts: 14, fade: 0.05, tilt: 1, dirt: 0.4, dust: 0.05, thump: 0.6, seconds: 0.42, body: [[330, 0.05, 0.9], [515, 0.035, 0.5]] },
   // An ammunition box: hollow wood.
@@ -17,11 +17,11 @@ const VOICES = {
   // A reliquary: a muffled bell inside.
   relic: { low: 200, high: 1200, parts: 6, fade: 0.04, tilt: 1.3, dirt: 0.2, dust: 0.03, thump: 0.6, seconds: 1.7, body: [[196, 0.5, 0.8], [233, 0.55, 0.7], [392, 0.4, 0.55], [588, 0.22, 0.25]], falls: ONCE, bounces: [] },
   // Mud, then gravel running down.
-  trench: { low: 90, high: 700, parts: 6, fade: 0.04, tilt: 1.5, dirt: 1.5, dust: 0.2, thump: 1.2, seconds: 0.95, body: [[118, 0.07, 0.8]], falls: ONCE, gravel: 26, bounces: [] },
+  trench: { low: 90, high: 500, parts: 6, fade: 0.04, tilt: 1.5, dirt: 1.1, dust: 0.2, thump: 1.7, seconds: 0.95, body: [[118, 0.07, 0.8]], falls: ONCE, gravel: 26, bounces: [] },
   // The teeth of a trap: two snaps.
   fangs: { low: 260, high: 2000, parts: 10, fade: 0.03, tilt: 1, dirt: 0.25, dust: 0.03, thump: 0.7, seconds: 0.6, body: [[372, 0.045, 1.1], [558, 0.03, 0.7]], falls: [[0, 0.8], [0.1, 1.15]], growl: 0.35, bounces: [] },
   // An empty shell case that rolls on.
-  brass: { low: 200, high: 1900, parts: 10, fade: 0.16, tilt: 1, dirt: 0.15, dust: 0.03, thump: 0.4, seconds: 1.4, body: [[311, 0.34, 1], [494, 0.26, 0.8], [787, 0.16, 0.45]], falls: ONCE, bounces: [[0.2, 0.5, 1.03], [0.33, 0.34, 1.06], [0.41, 0.24, 1.08], [0.465, 0.17, 1.09]] },
+  brass: { low: 200, high: 1900, parts: 10, fade: 0.16, tilt: 1, dirt: 0.15, dust: 0.03, thump: 0.4, seconds: 1.4, body: [[311, 0.34, 1], [494, 0.26, 0.8], [787, 0.16, 0.45]], falls: ONCE, bounces: [[0.17, 0.4, 1.03], [0.27, 0.22, 1.06]] },
   // The plate of a tank.
   iron: { low: 110, high: 1600, parts: 16, fade: 0.3, tilt: 1, dirt: 0.4, dust: 0.05, thump: 1, seconds: 1.5, body: [[139, 0.4, 1], [203, 0.4, 0.9], [331, 0.3, 0.6], [467, 0.2, 0.35]] },
   // Barbed wire and chain.
@@ -33,7 +33,7 @@ const VOICES = {
   // Tiles that come off the wall.
   sultan: { low: 240, high: 1900, parts: 8, fade: 0.03, tilt: 1, dirt: 0.5, dust: 0.08, thump: 0.6, seconds: 0.8, body: [[290, 0.04, 0.7]], rattle: { many: 9, from: 640, to: 1300, fade: 0.032, loud: 0.8, until: 0.42 }, bounces: [] },
   // Scales, and a long breath.
-  serpent: { low: 130, high: 1100, parts: 8, fade: 0.05, tilt: 1.3, dirt: 0.5, dust: 0.08, thump: 0.8, seconds: 1.1, body: [[165, 0.07, 0.9]], falls: [[0, 1], [0.05, 0.5]], hiss: 0.75, bounces: [] },
+  serpent: { low: 130, high: 1100, parts: 8, fade: 0.05, tilt: 1.3, dirt: 0.15, dust: 0.03, thump: 0.45, seconds: 1.1, body: [[165, 0.07, 0.9]], falls: [[0, 1], [0.05, 0.5]], hiss: 1.5, bounces: [] },
   // A tombstone dragged into place.
   marble: { low: 85, high: 900, parts: 14, fade: 0.09, tilt: 1.2, dirt: 0.8, dust: 0.14, thump: 1.3, seconds: 1.1, body: [[104, 0.12, 1.1], [187, 0.09, 0.8]], falls: ONCE, grind: 0.9, bounces: [] },
   // Volcanic glass, by the block: it cracks.
@@ -53,8 +53,11 @@ const voiceOf = (skin) => (VOICES[skin] ? skin : 'bone');
 export const VOICED = Object.keys(VOICES);
 
 // One knock as samples between -1 and 1. `chance` gives numbers from 0 to 1.
+// A fall is over in less than a second: heard at every roll, a longer one tires.
+const LONGEST = 0.62, FALLING = 0.22; // seconds, and when it starts to give way
+
 export function knock(skin, rate, chance = Math.random) {
-  const m = VOICES[voiceOf(skin)], data = new Float32Array(Math.ceil(rate * m.seconds));
+  const m = VOICES[voiceOf(skin)], data = new Float32Array(Math.ceil(rate * Math.min(LONGEST, m.seconds)));
   const between = (a, b) => a + (b - a) * chance();
   const ring = (hertz, fade, loud, from) => {
     const turn = (2 * Math.PI * hertz) / rate, less = Math.exp(-1 / rate / fade);
@@ -92,16 +95,16 @@ export function knock(skin, rate, chance = Math.random) {
     data[i] += 0.97 * m.thump * Math.sin(phase) * Math.exp(-t / 0.135) * Math.min(1, t * 900);
   }
   for (let n = m.crackle ?? 0; n > 0; n--) grit(Math.floor(data.length * 0.9 * chance() ** 1.7), between(0.0006, 0.004), 0.25 + 1.3 * chance() ** 4, 0.27);
-  for (let n = m.gravel ?? 0; n > 0; n--) grit(Math.floor(rate * between(0.09, 0.75)), between(0.004, 0.016), between(0.15, 0.9), 0.13);
+  for (let n = m.gravel ?? 0; n > 0; n--) grit(Math.floor(rate * between(0.06, 0.4)), between(0.004, 0.016), between(0.15, 0.9), 0.13);
   if (m.rattle) {
-    const { many, from, to, fade, loud, until } = m.rattle;
+    const { many, from, to, fade, loud } = m.rattle, until = Math.min(0.36, m.rattle.until);
     for (let n = 0; n < many; n++) { // thick at first, then thinner and weaker
       const when = 0.02 + until * chance() ** 1.5;
       ring(between(from, to), fade * between(0.7, 1.3), loud * between(0.4, 1) * (1 - (0.75 * when) / (until + 0.02)), Math.floor(when * rate));
     }
   }
   for (let n = m.bubbles ?? 0; n > 0; n--) { // each rises as it bursts
-    const from = Math.floor(rate * between(0.06, 0.72)), pitch = between(130, 300), loud = between(0.4, 1), long = between(0.03, 0.07);
+    const from = Math.floor(rate * between(0.05, 0.42)), pitch = between(130, 300), loud = between(0.4, 1), long = between(0.03, 0.07);
     for (let i = from, phase = 0; i < data.length && i < from + long * rate; i++) {
       const t = (i - from) / rate / long;
       phase += (2 * Math.PI * pitch * (1 + 1.3 * t * t)) / rate;
@@ -117,7 +120,7 @@ export function knock(skin, rate, chance = Math.random) {
       data[i] += loud * b * swell(i / rate);
     }
   };
-  if (m.hiss) drawn(3 * m.hiss, 0.16, (t) => Math.min(1, t / 0.12) * Math.exp(-Math.max(0, t - 0.12) / 0.3));
+  if (m.hiss) drawn(3 * m.hiss, 0.16, (t) => Math.min(1, t / 0.2) ** 2 * Math.exp(-Math.max(0, t - 0.2) / 0.3));
   if (m.grind) { const bite = between(21, 27); drawn(7 * m.grind, 0.05, (t) => Math.min(1, t / 0.05) * Math.exp(-t / 0.4) * (0.3 + 0.7 * Math.abs(Math.sin(Math.PI * bite * t)))); }
   if (m.growl) {
     const throat = between(62, 70);
@@ -140,6 +143,8 @@ export function knock(skin, rate, chance = Math.random) {
     for (let n = 7; n > 0; n--) grit(Math.floor(rate * between(0, 0.09)), between(0.001, 0.003), between(0.5, 1.4), 0.35);
   }
 
+  for (let i = Math.floor(FALLING * rate); i < data.length; i++) data[i] *= Math.exp(-(i / rate - FALLING) / 0.13);
+
   const most = () => data.reduce((top, x) => Math.max(top, Math.abs(x)), 0);
   const loudest = most(), tail = rate * 0.05;
   for (let i = 0; i < data.length; i++) data[i] = Math.tanh((DRIVE * data[i]) / loudest);
@@ -149,7 +154,7 @@ export function knock(skin, rate, chance = Math.random) {
 }
 
 const rnd = (low, high) => low + Math.random() * (high - low);
-const KINDS = 3; // different knocks of each kind of dice, further varied by speed
+const KINDS = 5; // different knocks of each kind of dice, further varied by speed
 const MOST = 5; // knocks at once: more is only a din
 const SPREAD = 0.028; // seconds between one die and the next: see throw.js
 const IN_HAND = 700; // Hz: above this a hand lets little through
@@ -163,10 +168,9 @@ const fill = (rate, seconds, each) => {
   }
   return data;
 };
-// The trench around: a short, dark echo. And a gun far away, that goes off as they land.
+// The trench around: a short, dark echo.
 const AROUND = {
-  echo: (rate) => fill(rate, 2.2, { dull: (t) => 0.5 * Math.exp(-1.6 * t) + 0.06, sound: (dull, t) => (t < 0.02 ? 0 : dull * Math.exp(-t / 0.42)) }),
-  gun: (rate) => fill(rate, 2, { dull: () => 0.03, sound: (dull, t) => Math.tanh(9 * dull * Math.min(1, t * 30) * Math.exp(-t / 0.45)) * Math.min(1, (2 - t) * 8) }),
+  echo: (rate) => fill(rate, 0.7, { dull: (t) => 0.5 * Math.exp(-1.6 * t) + 0.06, sound: (dull, t) => (t < 0.02 ? 0 : dull * Math.exp(-t / 0.13)) }),
 };
 // The samples of a knock, by the dice, or of what is around it.
 export const shape = (what, rate) => (AROUND[what] ? AROUND[what](rate) : knock(what, rate));
@@ -210,7 +214,7 @@ export function createClatter(ctx, end) {
       else { asked.push(what); worker.postMessage({ what, rate }); }
     }
   };
-  queueMicrotask(() => { ask('echo', 2); ask('gun', 1); }); // after the dice, which may be thrown at once
+  queueMicrotask(() => { ask('echo', 2); }); // after the dice, which may be thrown at once
   // One of the knocks made so far, or nothing if none is ready: better silent than late.
   const some = (kind) => {
     ask(kind, KINDS);
@@ -232,14 +236,13 @@ export function createClatter(ctx, end) {
   };
   const hit = (kind, at, loud, speed, distant, through) => play(some(kind), at, loud, speed, rnd(-0.4, 0.4), distant ?? 1, through);
 
-  // `count` dice touch the planks now, one after the other, and fall back in their own way. Meat stays where it falls.
+  // `count` dice touch the planks now, one after the other, and some of them fall back, never the same ones. Meat stays where it falls.
   function land(kind, count) {
     const heard = Math.min(count, MOST), gap = (SPREAD * (count - 1)) / Math.max(1, heard - 1), now = ctx.currentTime;
     for (let i = 0; i < heard; i++) {
       hit(kind, now + i * gap + rnd(0, 0.012), rnd(0.75, 1) / Math.sqrt(heard), rnd(0.93, 1.07));
-      if (i < 3) for (const [after, loud, speed] of VOICES[kind].bounces ?? BACK) hit(kind, now + after + i * gap * 1.3 + rnd(0, 0.03), loud * rnd(0.8, 1.15) * (heard > 1 ? 0.8 : 1), speed * rnd(0.95, 1.05));
+      if (i < 3 && Math.random() < 0.6) for (const [after, loud, speed] of VOICES[kind].bounces ?? BACK) hit(kind, now + after + i * gap * 1.3 + rnd(0, 0.03), loud * rnd(0.8, 1.15) * (heard > 1 ? 0.8 : 1), speed * rnd(0.95, 1.05));
     }
-    play(made.gun?.[0], now + 0.02, 0.3);
   }
 
   return {

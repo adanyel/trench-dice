@@ -185,20 +185,20 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:not(:has(.die:nth-child(7))) { --wide-die: 27cqw; --across: 3; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:has(.die:nth-child(9)) { --wide-die: 16cqw; --across: 5; }
   .dice-first[data-theme="advanced"] #dice[data-size="tiny"] { --wide-die: 13cqw; --between: 10px; --across: 6; }
-  .dice-first[data-theme="advanced"] .total { font-size: clamp(2.75rem, calc(var(--room) * 0.34), 9rem); }
+  .dice-first[data-theme="advanced"] .total { font-size: clamp(2.75rem, calc(var(--room) * 0.34 * var(--type)), 9rem); }
   /* Before a roll the place of the total is kept, so that the dice do not move when it comes. */
-  .dice-first[data-theme="advanced"] .result.idle .halo { min-height: clamp(2.75rem, calc(var(--room) * 0.34), 9rem); align-content: center; }
+  .dice-first[data-theme="advanced"] .result.idle .halo { min-height: clamp(2.75rem, calc(var(--room) * 0.34 * var(--type)), 9rem); align-content: center; }
   /* The line of a lucky roll takes its room from the total, so that the dice never reach their number. */
   .dice-first[data-theme="advanced"] .result:not(.idle):has(.fate:not([hidden])) { gap: calc(var(--room) * 0.03); }
-  .dice-first[data-theme="advanced"] .result:has(.fate:not([hidden])) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.24), 6rem); }
+  .dice-first[data-theme="advanced"] .result:has(.fate:not([hidden])) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.24 * var(--type)), 6rem); }
   /* An injury roll with five dice or more: they take all the height that the total and the number under it leave free. */
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)) { --tall-die: calc((100cqh - var(--above) - 403px - (var(--type) - 1) * 300px) / 2) !important; gap: 10px !important; }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)) #dice[data-size] { --tall-die: inherit !important; }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)) #dice:not([data-size="tiny"]) { --wide-die: 30.5cqw !important; --between: 10px !important; }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)):has(.die:nth-child(7)) #dice:not([data-size="tiny"]) { --wide-die: 22.5cqw !important; }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)):has(.die:nth-child(9)) #dice:not([data-size="tiny"]) { --wide-die: 17.5cqw !important; }
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.22), 5rem); }
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)):has(.fate:not([hidden])) .total { font-size: clamp(2.5rem, calc(var(--room) * 0.15), 3.5rem); }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.22 * var(--type)), 5rem); }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(5)):has(.fate:not([hidden])) .total { font-size: clamp(2.5rem, calc(var(--room) * 0.15 * var(--type)), 3.5rem); }
 }
 
 

@@ -27,7 +27,7 @@ export function setLetters(id) {
 
 // The size of the text, in hundredths of the usual one.
 const SIZE_KEY = 'trench-dice-type';
-export const SIZES = { min: 80, max: 130, step: 10, usual: 100 };
+export const SIZES = { min: 50, max: 130, step: 10, usual: 100 };
 let size = SIZES.usual;
 export const currentSize = () => size;
 export function setSize(value) {

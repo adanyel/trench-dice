@@ -60,18 +60,26 @@ body { font-family: var(--text); }
 /* Over a typed sign, which stays for whoever reads it aloud: as wide as the drawing, and as high as the middle of the figures. */
 .cut.typed { width: 0.5em; height: 0.5em; margin-right: 0.07em; font-style: normal; font-size: inherit; line-height: 0; vertical-align: 0.08em; overflow: hidden; }
 .typed { -webkit-text-fill-color: transparent; text-shadow: none; }
-button > .cut { position: absolute; inset: 0; margin: auto; }
+button > .cut { position: absolute; inset: 0; margin: auto; min-width: 12px; min-height: 12px; } /* seen even with the smallest text */
+:is(#minus, #plus) > .cut { min-width: 18px; min-height: 18px; }
 .cut::before, .cut.more::after { content: ""; position: absolute; inset: 0; background: currentColor; clip-path: polygon(0 50%, 8% 36%, 24% 42%, 76% 42%, 92% 36%, 100% 50%, 92% 64%, 76% 58%, 24% 58%, 8% 64%); }
 .cut.more::after { rotate: 90deg; }
 
 /* The list, under the dice */
 .pages > .letters { margin-top: 16px; }
-.letters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.letters button { display: flex; align-items: baseline; justify-content: space-between; min-height: 56px; padding: 10px 14px; border: 1px solid rgb(226 178 108 / 0.2); border-radius: 12px; background: rgb(0 0 0 / 0.3); text-align: left; line-height: 1.2; font: 400 18px/1.2 var(--text); }
-.letters b { white-space: nowrap; font: 400 27px/1 var(--title); font-synthesis: none; color: #f0dcb4; }
+.letters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px + (max(1, var(--type)) - 1) * 200px), 1fr)); gap: 12px; }
+.letters button { display: flex; align-items: baseline; justify-content: space-between; min-height: 56px; padding: 10px 14px; border: 1px solid rgb(226 178 108 / 0.2); border-radius: 12px; background: rgb(0 0 0 / 0.3); text-align: left; line-height: 1.2; font: 400 calc(18px * var(--type))/1.2 var(--text); }
+.letters b { white-space: nowrap; font: 400 calc(27px * var(--type))/1 var(--title); font-synthesis: none; color: #f0dcb4; }
 .letters button[aria-pressed="true"] { outline: 3px solid var(--bone); outline-offset: 2px; }
 
-.size { display: grid; grid-template-columns: 1fr 48px 4.5rem 48px; align-items: center; margin-top: 28px; font-size: 1.1875rem; font-weight: 600; }
-.size button { position: relative; height: 48px; padding: 0; background: url(pieces/knob.webp) center / 40px 40px no-repeat; font-size: 24px; color: #dccba9; }
-.size button:disabled { opacity: 0.4; }
-.size output { text-align: center; }
+.size { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; margin-top: 28px; padding: 10px 18px; border: 1px solid rgb(226 178 108 / 0.2); border-radius: 12px; background: rgb(0 0 0 / 0.3); font-size: 1.1875rem; font-weight: 600; }
+.size b { color: #f0dcb4; }
+.roll[hidden], .sizer[hidden] { display: none; }
+/* Two pairs of the same signs would be mistaken for each other, and a tap that misses must not add a die. */
+main:has(.sizer:not([hidden])) :is(#minus, #plus, .flanks) { visibility: hidden; }
+.sizer { position: relative; z-index: 4; display: grid; grid-template-columns: 48px 66px 48px auto; align-items: center; justify-content: center; margin: 0 auto; color: #f0dcb4; }
+.sizer button { position: relative; height: 48px; padding: 0; background: url(pieces/knob.webp) center / 44px 44px no-repeat; font-size: 26px; color: #dccba9; }
+.sizer button:disabled { opacity: 0.4; }
+.sizer button:active { filter: brightness(0.7); }
+.sizer output { font-size: 19px; font-weight: 600; }
+.sizer .done { margin-left: 10px; padding: 0 18px; border-radius: 10px; background: linear-gradient(#7a1d14, #430e09); font-size: 19px; font-weight: 600; color: #f3e3c3; }

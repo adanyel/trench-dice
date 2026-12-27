@@ -581,6 +581,7 @@ function ask(question, yes, no) {
 }
 
 function openSheet(id) {
+  if (!$('sizer').hidden) sizing(false);
   coverScene(true);
   effects.cover(true);
   $(id).showModal();
@@ -832,13 +833,28 @@ function showLetters() {
     };
     return choice;
   }));
-  $('type').textContent = `${currentSize()}%`;
+  showSize();
+}
+
+// The size of the text is picked on the main screen, in place of Roll, where it shows at once.
+function showSize() {
+  $('type').textContent = $('size-now').textContent = `${currentSize()}%`;
   $('type-less').disabled = currentSize() <= SIZES.min;
   $('type-more').disabled = currentSize() >= SIZES.max;
 }
+function sizing(on) {
+  if (on) { // nothing else moves
+    const { marginTop, marginBottom } = getComputedStyle($('roll'));
+    Object.assign($('sizer').style, { height: `${$('roll').offsetHeight}px`, marginTop, marginBottom });
+  }
+  $('sizer').hidden = !on;
+  $('roll').hidden = on;
+}
+$('open-size').onclick = () => { $('themes').close(); sizing(true); $('type-more').focus({ preventScroll: true }); };
+$('close-size').onclick = () => { sizing(false); $('roll').focus({ preventScroll: true }); };
 for (const [id, by] of [['type-less', -SIZES.step], ['type-more', SIZES.step]]) $(id).onclick = () => {
   setSize(currentSize() + by);
-  showLetters();
+  showSize();
   fit();
   showNext();
 };

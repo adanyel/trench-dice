@@ -10,6 +10,7 @@ test('every kind of dice has a sound that starts at once and dies out', () => {
     const data = knock(skin, 44100), peak = (list) => list.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
     assert.ok(data.every(Number.isFinite), skin);
     assert.ok(Math.abs(peak(data) - 1) < 0.05, `${skin}: ${peak(data)}`);
+    assert.ok(data.length <= 44100 * 0.65, `${skin} goes on too long`);
     assert.ok(peak(data.slice(0, 900)) > 0.4, `${skin} starts late`);
     assert.ok(peak(data.slice(-400)) < 0.1, `${skin} is cut short`);
   }
