@@ -13,7 +13,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Result | Every die, with the discarded ones faded, and the total in large type |
 | Interpretation | None in the simple mode: the app never says success, critical or injury. The advanced mode names the result |
 | Views | `Simple`, the default, `Chart` and `Dice`, chosen with `View` in the menu; the last two are the advanced mode. Remembered for each player who shares the phone, and all share one log. A roll of the simple view doesn't say whether it was an action or an injury: the log says so under `Out of Action` |
-| After the roll | Chosen in the menu (`Keep dice after roll`): either back to 2 dice and modifier 0, or everything stays as it was. The default is back to 0 |
+| After the roll | Chosen in the menu (`Keep dice after roll`): either back to 2 dice and modifier 0, or everything stays as it was. The default is to keep everything; Bloodbath and `Deadly` last one roll either way |
 | Log | Keeps every roll of the game |
 | Who rolls | From one to four people who share the phone, chosen with `Players` in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
@@ -41,7 +41,7 @@ Held down for more than a quarter of a second, `Roll` keeps the dice whirling un
 1. Tap `Bloodbath` at the top left: one tap on, one tap off. When on it is enamelled red, the whole screen turns red, the 3 demonic dice appear ready and `Roll` becomes `Bloodbath`.
 2. If the weapon is DEADLY, tap `Deadly` beside it. The two are separate, as in the rulebook: either one adds 3 dice together, both add 4. `Deadly` alone turns the screen cold and grey. `Injury modifier` is in the panel below them.
 3. Set +1D or -1D as usual and tap the `Bloodbath` button at the bottom.
-4. The screen stays red until the dice stop, then goes back to normal, unless `Keep dice after roll` is on. The dice of the result stay demonic.
+4. The screen stays red until the dice stop, then goes back to normal: Bloodbath and `Deadly` last one roll, because two in a row are rare. Switching either on starts from three dice, or four with both, whatever modifier was set before. The dice of the result stay demonic.
 
 Switching it off without rolling brings back the last roll.
 
@@ -89,7 +89,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - With a modifier the dotted outlines are the same dice without it, and an arrow beside each percentage says how many points out of 100 it adds or takes away: green if it helps the one who rolls, red if not.
 - `View` in the menu chooses what comes first: `Chart`, the one described here and the first choice, or `Dice`, with large dice in the middle and the chart barely visible behind them. The percentages stay in both.
 - In the `Dice` view the `−` and `+` of the dice are the screen itself: a tap on the left half takes a die away, on the right half adds one, from under the bar down to the controls. With `Bloodbath` and `Deadly` on the screen they start lower, and for a moment after a tap those two do nothing, so that a hurried thumb can't switch them on. The chart is only a background there. Taps do nothing while the dice roll, for one second after, and when they close the menu. The counter stays over `Roll`, and a tap on it goes back to 0.
-- With the phone upright, the number of dice in the `Dice` view stands under the result, over the totals of the chart, at the same height before the roll and after it. The halves to tap are on both sides of it, but not on it: a tap on the number only takes it back to 0. The result stands right over it, and the dice, as large as the rest of the height and the width allow, do not move when it comes.
+- With the phone upright, the number of dice in the `Dice` view stands under the result, over the totals of the chart, at the same height before the roll and after it. The halves to tap are on both sides of it, but not on it: a tap on the number only takes it back to 0. Up to four dice stand in one row. The result stands right over the number, and the dice, as large as the rest of the height and the width allow, do not move when it comes.
 - In the `Dice` view the dice are as large as the screen allows. Three always stand in one row, because two and one read badly; four stand two and two.
 - After a roll only the modifiers of that kind of roll go back to 0, unless `Keep dice after roll` is on.
 - A critical success does not add its +1 injury die by itself: the player adds it with `+`.
@@ -108,7 +108,7 @@ Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls,
 
 ## Lettering
 
-`Lettering`, under the dice in the menu, picks the letters of the whole app: Trench (the first), Gothic, Soldier, Old Bible, Dispatch and Cathedral. It is remembered, and shared by two players.
+`Lettering`, under the dice in the menu, picks the letters of the whole app: Trench (the first), Gothic, Soldier, Old Bible, Dispatch, Cathedral, Psalter, Rebel, Barbed Wire, Gore, Stencil and Mud. Under them `Text size` goes from 80% to 130%, for the whole app. Both are remembered, and shared by all players.
 
 Picking a theme or dice leaves the list open, to try others: `Close` goes back to the screen.
 

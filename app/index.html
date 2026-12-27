@@ -60,9 +60,9 @@
       <div class="panel left" id="options" role="group" aria-label="Injury options" hidden>
         <div class="injury">
           <span>Injury modifier</span>
-          <button id="injury-minus" type="button" aria-label="Lower the injury modifier">−</button>
+          <button id="injury-minus" type="button" aria-label="Lower the injury modifier"><i class="cut less"></i></button>
           <div class="count"><output id="injury">0</output><button class="zero" id="injury-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
-          <button id="injury-plus" type="button" aria-label="Raise the injury modifier">+</button>
+          <button id="injury-plus" type="button" aria-label="Raise the injury modifier"><i class="cut more"></i></button>
         </div>
         <p id="cost">A Bloodbath costs 6 Blood Markers, or 3 if the target is Down.</p>
       </div>
@@ -127,7 +127,7 @@
       <div class="flanks" id="flanks">
         <button id="side-minus" type="button" aria-label="Remove one die, minus 1D"></button>
         <button id="side-plus" type="button" aria-label="Add one die, plus 1D"></button>
-        <i class="sign less"></i><i class="sign more"></i>
+        <i class="sign cut less"></i><i class="sign cut more"></i>
       </div>
       <p class="warning" id="warning" hidden>Rolls can't be saved on this device. Turn off Private Browsing to keep a log.</p>
       <div class="result" id="result" aria-hidden="true">
@@ -154,15 +154,15 @@
         </header>
         <div class="adjust" id="bonus-row" hidden>
           <span>Injury modifier<small id="bonus-note">Only for these odds</small></span>
-          <button id="bonus-less" type="button" aria-label="Lower the injury modifier">−</button>
+          <button id="bonus-less" type="button" aria-label="Lower the injury modifier"><i class="cut less"></i></button>
           <div class="count"><output id="bonus">0</output><button class="zero" id="bonus-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
-          <button id="bonus-more" type="button" aria-label="Raise the injury modifier">+</button>
+          <button id="bonus-more" type="button" aria-label="Raise the injury modifier"><i class="cut more"></i></button>
         </div>
         <div class="adjust" id="armour-row" hidden>
           <span>Enemy armour<small>Only for these odds</small></span>
-          <button id="armour-less" type="button" aria-label="Less armour">−</button>
+          <button id="armour-less" type="button" aria-label="Less armour"><i class="cut less"></i></button>
           <div class="count"><output id="armour">0</output><button class="zero" id="armour-zero" type="button" aria-label="Enemy armour back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
-          <button id="armour-more" type="button" aria-label="More armour">+</button>
+          <button id="armour-more" type="button" aria-label="More armour"><i class="cut more"></i></button>
         </div>
         <svg class="chart" role="img"></svg>
         <p class="note" role="status"></p>
@@ -184,24 +184,24 @@
       <div class="extras advanced-only" id="extras" role="group" aria-label="Injury modifiers" hidden>
         <div class="dose" role="group" aria-label="Injury modifier">
           <span>Injury<i> modifier</i></span>
-          <button id="wound-less" type="button" aria-label="Lower the injury modifier">−</button>
+          <button id="wound-less" type="button" aria-label="Lower the injury modifier"><i class="cut less"></i></button>
           <div class="count"><output id="wound">0</output><button class="zero" id="wound-zero" type="button" aria-label="Injury modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
-          <button id="wound-more" type="button" aria-label="Raise the injury modifier">+</button>
+          <button id="wound-more" type="button" aria-label="Raise the injury modifier"><i class="cut more"></i></button>
         </div>
         <div class="dose" role="group" aria-label="Enemy armour">
           <span><i>Enemy </i>armour</span>
-          <button id="plate-less" type="button" aria-label="Less armour">−</button>
+          <button id="plate-less" type="button" aria-label="Less armour"><i class="cut less"></i></button>
           <div class="count"><output id="plate">0</output><button class="zero" id="plate-zero" type="button" aria-label="Enemy armour back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
-          <button id="plate-more" type="button" aria-label="More armour">+</button>
+          <button id="plate-more" type="button" aria-label="More armour"><i class="cut more"></i></button>
         </div>
       </div>
       <div class="stepper">
-        <button id="minus" type="button" aria-label="Remove one die, minus 1D">−</button>
+        <button id="minus" type="button" aria-label="Remove one die, minus 1D"><i class="cut less"></i></button>
         <div class="dial">
           <div class="gauge" id="gauge" aria-hidden="true"></div>
           <div class="count"><output id="mod" aria-label="Modifier">+0D</output><b class="thrown" id="thrown" aria-hidden="true"></b><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
         </div>
-        <button id="plus" type="button" aria-label="Add one die, plus 1D">+</button>
+        <button id="plus" type="button" aria-label="Add one die, plus 1D"><i class="cut more"></i></button>
       </div>
       <p class="next" id="next"></p>
       <button class="roll" id="roll" type="button"><span>Roll</span></button>
@@ -253,6 +253,11 @@
       </div>
       <div data-shelf="letters">
         <div class="letters" id="letters"></div>
+        <div class="size" role="group" aria-label="Text size"><span>Text size</span>
+          <button id="type-less" type="button" aria-label="Smaller text"><i class="cut less"></i></button>
+          <output id="type">100%</output>
+          <button id="type-more" type="button" aria-label="Larger text"><i class="cut more"></i></button>
+        </div>
       </div>
       <button class="plain save" id="reset-look" type="button">Reset all looks</button>
     </div>
@@ -268,11 +273,11 @@
         <p>An unofficial dice roller, made by a player for the table.</p>
         <p>This project is an independent production and is not affiliated with or sponsored by Factory Fortress Inc or Trench Crusade.</p>
         <h2 class="past">The menu</h2>
-        <p><strong>Style</strong> has the background, the dice, their symbols and the lettering. Hold a die for 4 seconds to go straight to the dice, tap an empty part of the page to close it.</p>
+        <p><strong>Style</strong> has the background, the dice, their symbols, the lettering and the size of the text. Hold a die for 4 seconds to go straight to the dice, tap an empty part of the page to close it.</p>
         <p><strong>View</strong>: <strong>Simple</strong> has only the dice and the total. <strong>Chart</strong> and <strong>Dice</strong> have Action and Injury, with the odds: one gives the most room to the chart, the other to the dice. With more players, everyone has a view of their own.</p>
         <p>In the Chart view, <strong>▲</strong> and <strong>▼</strong> beside a percentage say how many points out of 100 your dice and modifiers add or take away, against a plain roll. Green is good for you, red is bad.</p>
         <p><strong>Players</strong>: up to 4 can share the phone. A button at the top turns the screen to who rolls next, on whichever side of the table they sit. Tap the number again to change names and sides. Leave the phone lying the same way.</p>
-        <p><strong>Keep dice after roll</strong> leaves the number of dice as you set it. When off, the next roll starts from 2 dice.</p>
+        <p><strong>Keep dice after roll</strong> leaves the number of dice as you set it. When off, the next roll starts from 2 dice. Bloodbath and Deadly always last one roll.</p>
         <p><strong>Visual effects</strong> are moving fire, blood, smoke and sparks. <strong>Background music</strong> is wind, distant guns and a few notes. <strong>Dice and voice sounds</strong> are the sounds of a roll: each kind of dice has its own.</p>
         <h2 class="past">Lucky or unlucky?</h2>
         <p>What counts is how likely the result was with those dice and modifiers.</p>
@@ -298,7 +303,7 @@
         <h2 class="past">In this app</h2>
         <p>No official art, logo or page of the rulebook is used here.</p>
         <p>Typefaces: Grenze and Grenze Gotisch by <a href="https://github.com/Omnibus-Type" target="_blank" rel="noopener noreferrer">Omnibus-Type</a>, under the SIL Open Font License.</p>
-        <p>Also Pirata One by Rodrigo Fuenzalida and Nicolas Massi, Texturina by Omnibus-Type, Germania One by John Vargas Beltrán, IM Fell English by Igino Marini, UnifrakturCook by j. ‘mach’ wust and Peter Wiegel, and Almendra by Ana Sanfelippo, under the same licence. Special Elite by Astigmatic is under the Apache License 2.0.</p>
+        <p>Also Pirata One by Rodrigo Fuenzalida and Nicolas Massi, Texturina by Omnibus-Type, Germania One by John Vargas Beltrán, IM Fell English by Igino Marini, UnifrakturCook by j. ‘mach’ wust and Peter Wiegel, Almendra by Ana Sanfelippo, New Rocker by Impallari Type, Metal Mania by Open Window, Nosifer by Typomondo, Manufacturing Consent by its project authors, Black Ops One by James Grieshaber and Eben Sorkin, and Rubik Dirt by NaN, under the same licence. Special Elite by Astigmatic is under the Apache License 2.0.</p>
       </div>
     </div>
   </dialog>

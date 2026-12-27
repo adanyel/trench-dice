@@ -86,7 +86,7 @@
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(108px, (var(--free) - 14px) / 2); gap: 14px; max-width: none; }
   .dice-first[data-theme="advanced"] #dice[data-size="large"]:has(.die:nth-child(3)) { --die: min(90px, (var(--free) - 28px) / 3); }
   .dice-first[data-theme="advanced"] #dice[data-size="medium"] { --die: min(82px, (var(--free) - 20px) / 3); gap: 10px; max-width: 280px; margin: 0 auto; }
-  .dice-first[data-theme="advanced"] #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --die: min(86px, (var(--free) - 10px) / 2); max-width: 200px; }
+  .dice-first[data-theme="advanced"] #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --die: min(86px, (var(--free) - 64px) / 4); gap: 10px; max-width: none; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"] { --die: min(60px, (var(--free) - 40px) / 5); gap: 10px; }
   .dice-first[data-theme="advanced"] #dice[data-size="tiny"] { --die: min(46px, (var(--free) - 40px) / 6); gap: 8px; }
 

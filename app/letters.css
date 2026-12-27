@@ -12,16 +12,34 @@
 @font-face { font-family: Almendra; src: url(fonts/almendra.woff2) format("woff2"); font-weight: 400; unicode-range: U+20-24, U+26-2A, U+2C-2F, U+3A-3B, U+3D, U+3F-2211, U+2213-FFFF; }
 @font-face { font-family: Almendra; src: url(fonts/almendra-bold.woff2) format("woff2"); font-weight: 600 700; unicode-range: U+20-24, U+26-2A, U+2C-2F, U+3A-3B, U+3D, U+3F-2211, U+2213-FFFF; }
 
+/* Drawn letters, wide or worn: only for the total and the red buttons, but for New Rocker. */
+@font-face { font-family: "New Rocker"; src: url(fonts/new-rocker.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "Black Ops One"; src: url(fonts/black-ops-one.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "Manufacturing Consent"; src: url(fonts/manufacturing-consent.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "Metal Mania"; src: url(fonts/metal-mania.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: Nosifer; src: url(fonts/nosifer.woff2) format("woff2"); font-weight: 400 700; size-adjust: 66%; }
+@font-face { font-family: "Rubik Dirt"; src: url(fonts/rubik-dirt.woff2) format("woff2"); font-weight: 400 700; size-adjust: 88%; }
+
 :root, [data-letters="trench"] { --title: "Grenze Gotisch", Grenze, serif; --text: Grenze, Georgia, serif; --press: var(--text); } /* a blackletter R is hard to read */
 [data-letters="gothic"] { --title: "Pirata One", Grenze, serif; --text: Texturina, Grenze, serif; --press: var(--title); }
 [data-letters="soldier"] { --title: "Germania One", Grenze, serif; --text: var(--title); --press: var(--title); }
 [data-letters="bible"] { --title: "IM Fell English SC", "Grenze Gotisch", serif; --text: "IM Fell English", Grenze, serif; --press: var(--title); }
 [data-letters="dispatch"] { --title: "Special Elite", Grenze, serif; --text: var(--title); --press: var(--title); }
 [data-letters="cathedral"] { --title: UnifrakturCook, Grenze, serif; --text: Almendra, Grenze, serif; --press: var(--title); }
-:root[data-letters="gothic"] { font-size: 87.5%; }
-:root[data-letters="soldier"] { font-size: 96%; }
-:root[data-letters="dispatch"] { font-size: 86%; }
-:root[data-letters="cathedral"] { font-size: 97%; }
+[data-letters="rebel"] { --title: "New Rocker", Grenze, serif; --text: var(--title); --press: var(--title); }
+[data-letters="stencil"] { --title: "Black Ops One", Grenze, serif; --text: "Germania One", Grenze, serif; --press: var(--title); }
+[data-letters="psalter"] { --title: "Manufacturing Consent", Grenze, serif; --text: Texturina, Grenze, serif; --press: var(--title); }
+[data-letters="wire"] { --title: "Metal Mania", Grenze, serif; --text: Grenze, Georgia, serif; --press: var(--title); }
+[data-letters="gore"] { --title: Nosifer, Grenze, serif; --text: Grenze, Georgia, serif; --press: var(--title); }
+[data-letters="mud"] { --title: "Rubik Dirt", Grenze, serif; --text: "Germania One", Grenze, serif; --press: var(--title); }
+
+/* `--fit` evens out the typefaces, `--type` is the size picked by the player. */
+:root { --fit: 1; --type: 1; font-size: calc(100% * var(--fit) * var(--type)); }
+:root[data-letters="gothic"], :root[data-letters="psalter"] { --fit: 0.875; }
+:root:is([data-letters="soldier"], [data-letters="stencil"], [data-letters="mud"]) { --fit: 0.96; }
+:root[data-letters="rebel"] { --fit: 0.92; }
+:root[data-letters="dispatch"] { --fit: 0.86; }
+:root[data-letters="cathedral"] { --fit: 0.97; }
 
 body { font-family: var(--text); }
 .total, :is(.bloodbath, .deadly) .roll { font-family: var(--title); }
@@ -35,7 +53,13 @@ body { font-family: var(--text); }
 [data-letters="dispatch"] .chances dd { padding-bottom: 3px; }
 [data-letters="dispatch"] :is(.tabs button, .count output) { padding-top: 0.2em; }
 [data-letters="dispatch"] .roll span { top: 0.08em; }
-:is(.stepper, .dose, .adjust, .injury) button { font-family: Grenze, serif; } /* the signs keep the place they were set for */
+
+/* Less and more: a blade and a cross with pointed ends, the same in every lettering. */
+:is(.stepper, .dose, .adjust, .injury) button:not(.zero) { position: relative; padding-bottom: 0; }
+.cut { display: inline-block; position: relative; width: 0.62em; height: 0.62em; vertical-align: middle; color: inherit; }
+button > .cut { position: absolute; inset: 0; margin: auto; }
+.cut::before, .cut.more::after { content: ""; position: absolute; inset: 0; background: currentColor; clip-path: polygon(0 50%, 8% 36%, 24% 42%, 76% 42%, 92% 36%, 100% 50%, 92% 64%, 76% 58%, 24% 58%, 8% 64%); }
+.cut.more::after { rotate: 90deg; }
 
 /* The list, under the dice */
 .pages > .letters { margin-top: 16px; }
@@ -43,3 +67,8 @@ body { font-family: var(--text); }
 .letters button { display: flex; align-items: baseline; justify-content: space-between; min-height: 56px; padding: 10px 14px; border: 1px solid rgb(226 178 108 / 0.2); border-radius: 12px; background: rgb(0 0 0 / 0.3); text-align: left; line-height: 1.2; font: 400 18px/1.2 var(--text); }
 .letters b { white-space: nowrap; font: 400 27px/1 var(--title); font-synthesis: none; color: #f0dcb4; }
 .letters button[aria-pressed="true"] { outline: 3px solid var(--bone); outline-offset: 2px; }
+
+.size { display: grid; grid-template-columns: 1fr 48px 4.5rem 48px; align-items: center; margin-top: 28px; font-size: 1.1875rem; font-weight: 600; }
+.size button { position: relative; height: 48px; padding: 0; background: url(pieces/knob.webp) center / 40px 40px no-repeat; font-size: 24px; color: #dccba9; }
+.size button:disabled { opacity: 0.4; }
+.size output { text-align: center; }

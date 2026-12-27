@@ -7,7 +7,7 @@ import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
 import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, startLook, wornBy } from './looks.js';
-import { LETTERS, currentLetters, setLetters, startLetters } from './letters.js';
+import { LETTERS, SIZES, currentLetters, currentSize, setLetters, setSize, startLetters } from './letters.js';
 import { count, fate, fateName, luck } from './luck.js';
 import { BACKDROPS, currentBackdrop, THEMES, coverScene, currentTheme, fit, impact, refreshLook, resetTheme, setAdvanced, setBackdrop, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
 import { createOdds } from './odds.js';
@@ -43,7 +43,7 @@ const log = createLog(storage);
 let bloody = false, deadly = false; // a Bloodbath, a DEADLY weapon: each adds a die, as in the advanced mode
 let mod = 0;
 let injury = 0;
-let keepAfterRoll = false;
+let keepAfterRoll = true;
 let rolling = false;
 let throwing = null; // the roll in the air, when it asks for dice of its own
 let advanced = false, diceFirst = false; // the view of whoever has the phone: see wearView
@@ -66,7 +66,7 @@ try {
   for (const [n, view] of Object.entries(JSON.parse(localStorage.getItem(VIEWS_KEY)) ?? {})) if (VIEWS.includes(view)) views[n] = view;
 } catch { /* start from the simple one */ }
 views[1] ??= 'simple';
-try { keepAfterRoll = localStorage.getItem(KEEP_KEY) === 'yes'; } catch { /* start from reset */ }
+try { keepAfterRoll = localStorage.getItem(KEEP_KEY) !== 'no'; } catch { /* keep them */ }
 
 /* Dice */
 
@@ -321,9 +321,9 @@ async function throwDice(whirled) {
     expert.launch(next, keepAfterRoll);
     $('result').classList.remove('idle');
     showNext();
-  } else if (!keepAfterRoll) {
-    mod = 0;
-    setInjury(false, false);
+  } else {
+    if (!keepAfterRoll) mod = 0;
+    setInjury(false, false); // these last one roll
   }
 
   $('spoken').textContent = '';
@@ -653,6 +653,7 @@ $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 function toggle(bath, weapon) {
   if (rolling) return;
   const on = bath > bloody || weapon > deadly;
+  if (on) mod = 0; // three dice, or four with both, whatever was set before
   setInjury(bath, weapon);
   waiting = !!mod || bloody || deadly;
   openPanel(on ? 'bloodbath' : null);
@@ -831,7 +832,16 @@ function showLetters() {
     };
     return choice;
   }));
+  $('type').textContent = `${currentSize()}%`;
+  $('type-less').disabled = currentSize() <= SIZES.min;
+  $('type-more').disabled = currentSize() >= SIZES.max;
 }
+for (const [id, by] of [['type-less', -SIZES.step], ['type-more', SIZES.step]]) $(id).onclick = () => {
+  setSize(currentSize() + by);
+  showLetters();
+  fit();
+  showNext();
+};
 
 function showSkins() {
   showWorn();
@@ -980,6 +990,7 @@ $('reset-look').onclick = async () => {
   resetTheme();
   refreshLook();
   setLetters(LETTERS[0].id);
+  setSize(SIZES.usual);
   showThemes();
   redraw();
   showNext();

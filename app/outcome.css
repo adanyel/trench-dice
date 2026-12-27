@@ -28,12 +28,10 @@ main[data-came="best"] :is(.total, .verdict) {
 #side-plus { --from: 100%; }
 .flanks button:focus-visible { opacity: 1; outline-offset: -4px; }
 .dice-first[data-theme="advanced"] :is(.shares, .chances) { pointer-events: none; }
-/* Part of the background: at the edges, behind the dice, always at the same height whatever is on the screen. */
-.dice-first[data-theme="advanced"] .sign { position: absolute; top: calc(var(--high) * 0.36 - 56px); display: block; width: 26px; height: 26px; pointer-events: none; }
-.sign::before, .sign.more::after { content: ""; position: absolute; inset: 11px 0; border-radius: 1px; background: #f0dfbb; box-shadow: 0 2px 2px #000, 0 -1px 0 #000; }
-.sign.more::after { rotate: 90deg; box-shadow: none; }
-.sign.less { left: calc(var(--side) - 15px); }
-.sign.more { right: calc(var(--side) - 15px); }
+/* Part of the background: at the edges, as high as the number of dice they change. */
+.dice-first[data-theme="advanced"] .sign { position: absolute; top: calc(var(--abreast) - 60px - (var(--type) - 1) * 24px - clamp(4px, var(--high) * 0.015, 14px)); display: block; width: 20px; height: 20px; color: #f0dfbb; pointer-events: none; filter: drop-shadow(0 2px 1px #000); }
+.sign.less { left: calc(var(--side) - 12px); }
+.sign.more { right: calc(var(--side) - 12px); }
 .dice-first[data-theme="advanced"] main:has(.result:not(.idle)) .sign { opacity: 0.75; }
 .sky:has(#side-minus:disabled) .sign.less, .sky:has(#side-plus:disabled) .sign.more { opacity: 0.12 !important; }
 .dice-first[data-theme="advanced"] .halo { width: 100%; }
@@ -45,7 +43,7 @@ main[data-came="best"] :is(.total, .verdict) {
    Around it nothing can be tapped by mistake: one tap on it takes it back to 0, beside it are the halves. */
 @media (orientation: portrait), (min-height: 501px) {
   .dice-first[data-theme="advanced"] main .stepper {
-    position: absolute; z-index: 3; top: calc(var(--figures) - 74px - clamp(4px, var(--high) * 0.015, 14px)); left: 50%; translate: -50% 0;
+    position: absolute; z-index: 3; top: calc(var(--figures) - 74px - (var(--type) - 1) * 44px - clamp(4px, var(--high) * 0.015, 14px)); left: 50%; translate: -50% 0;
     width: 150px; min-height: 48px; padding: 0; grid-template-columns: 1fr !important;
   }
   .dice-first[data-theme="advanced"] main .flanks { top: calc(var(--above) + 104px) !important; } /* well below Bloodbath and Deadly */

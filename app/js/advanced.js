@@ -38,7 +38,12 @@ export function createAdvanced(onChange) {
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
   // The number of dice belongs to the controls, but in the Dice view it stands under the result, measured from the figures.
-  const follow = () => $('screen').style.setProperty('--figures', `${place($('shares')).top - place($('ground')).top}px`);
+  // The signs at the edges are as high as it is, measured from the halves they belong to.
+  const follow = () => {
+    const { top } = place($('shares'));
+    $('screen').style.setProperty('--figures', `${top - place($('ground')).top}px`);
+    $('screen').style.setProperty('--abreast', `${top - place($('flanks')).top}px`);
+  };
   const watch = new ResizeObserver(() => { follow(); chart.draw(); });
   for (const id of ['screen', 'shares', 'result', 'chances', 'ground']) watch.observe($(id));
 
@@ -119,8 +124,10 @@ export function createAdvanced(onChange) {
   $('plate-more').onclick = step('armour', 1, 0, MOST_ARMOUR);
   $('wound-zero').onclick = () => touch({ injury: 0 });
   $('plate-zero').onclick = () => touch({ armour: 0 });
-  $('frenzy').onclick = () => touch({ bloodbath: !sets.injury.bloodbath });
-  $('lethal').onclick = () => touch({ deadly: !sets.injury.deadly });
+  // Three dice, or four with both, whatever was set before.
+  const harm = (name) => touch({ [name]: !sets.injury[name], ...(!sets.injury[name] && { mod: 0 }) });
+  $('frenzy').onclick = () => harm('bloodbath');
+  $('lethal').onclick = () => harm('deadly');
 
   return {
     plan,
@@ -134,7 +141,7 @@ export function createAdvanced(onChange) {
       thrown = roll;
       total = null;
       chart.unpick();
-      if (!keep) sets[kind] = fresh();
+      sets[kind] = keep ? { ...sets[kind], bloodbath: false, deadly: false } : fresh(); // these last one roll
     },
     land(result) {
       total = result.total;
