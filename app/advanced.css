@@ -189,6 +189,20 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   /* The line of a lucky roll takes its room from the total, so that the dice never reach their number. */
   .dice-first[data-theme="advanced"] .result:not(.idle):has(.fate:not([hidden])) { gap: calc(var(--room) * 0.03); }
   .dice-first[data-theme="advanced"] .result:has(.fate:not([hidden])) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.24), 6rem); }
+  /* An injury roll with three dice or more: they take all the height that the total and the number under it leave free. */
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)) { --tall-die: calc((100cqh - var(--above) - 403px) / 2) !important; gap: 10px !important; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)) #dice[data-size] { --tall-die: inherit !important; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)):has(.die:nth-child(5)) #dice:not([data-size="tiny"]) { --wide-die: 30.5cqw !important; --between: 10px !important; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)):has(.die:nth-child(7)) #dice:not([data-size="tiny"]) { --wide-die: 22.5cqw !important; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)):has(.die:nth-child(9)) #dice:not([data-size="tiny"]) { --wide-die: 17.5cqw !important; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.22), 5rem); }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)):has(.fate:not([hidden])) .total { font-size: clamp(2.5rem, calc(var(--room) * 0.15), 3.5rem); }
+}
+
+/* Too low for two rows of a good size: three or four in one. */
+@media (min-height: 601px) and (max-height: 720px) {
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)):not(:has(.die:nth-child(5))) #dice[data-size][data-size] { --tall-die: calc(100cqh - var(--above) - 371px) !important; --between: 12px !important; --across: 4 !important; --wide-die: 27cqw !important; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) .result:has(.die:nth-child(3)):has(.die:nth-child(4)):not(:has(.die:nth-child(5))) #dice[data-size][data-size] { --wide-die: 20cqw !important; }
 }
 
 @media (max-height: 700px) {
