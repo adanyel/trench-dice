@@ -5,7 +5,7 @@ import { createChart } from './chart.js';
 import { INJURY, MAX_MOD, percent } from './dice.js';
 import { place } from './place.js';
 import { forecast, gains, likeliest, netInjury, outcome, shares, summary } from './rules.js';
-import { flat, minus, ownDice } from './words.js';
+import { flat, minus, ownDice, withSign } from './words.js';
 
 const MOST_ARMOUR = -INJURY.min;
 const $ = (id) => document.getElementById(id);
@@ -96,11 +96,11 @@ export function createAdvanced(onChange) {
     $('kind-hit').setAttribute('aria-pressed', kind === 'hit');
     $('kind-injury').setAttribute('aria-pressed', kind === 'injury');
     $('extras').hidden = $('harm').hidden = kind === 'hit';
-    $('wound').textContent = flat(injury);
+    $('wound').innerHTML = withSign(flat(injury));
     $('wound-zero').hidden = !injury;
     $('wound-less').disabled = injury <= INJURY.min;
     $('wound-more').disabled = injury >= INJURY.max;
-    $('plate').textContent = minus(-armour || 0);
+    $('plate').innerHTML = withSign(minus(-armour || 0));
     $('plate-zero').hidden = !armour;
     $('plate-less').disabled = armour <= 0;
     $('plate-more').disabled = armour >= MOST_ARMOUR;

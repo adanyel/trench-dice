@@ -3,7 +3,7 @@
 import { createChart } from './chart.js';
 import { INJURY, average, percent } from './dice.js';
 import { forecast, netInjury, summary } from './rules.js';
-import { flat, minus } from './words.js';
+import { flat, minus, withSign } from './words.js';
 
 const MOST_ARMOUR = -INJURY.min;
 
@@ -45,11 +45,11 @@ export function createOdds(box, onInjury) {
     $('#odds-injury').setAttribute('aria-pressed', !hitting);
     $('#bonus-row').hidden = $('#armour-row').hidden = hitting;
     $('#bonus-note').textContent = bloodbath ? 'Also changes the roll' : 'Only for these odds';
-    $('#bonus').textContent = flat(injury);
+    $('#bonus').innerHTML = withSign(flat(injury));
     $('#bonus-zero').hidden = !injury;
     $('#bonus-less').disabled = injury <= INJURY.min;
     $('#bonus-more').disabled = injury >= INJURY.max;
-    $('#armour').textContent = minus(-armour || 0);
+    $('#armour').innerHTML = withSign(minus(-armour || 0));
     $('#armour-zero').hidden = !armour;
     $('#armour-less').disabled = armour <= 0;
     $('#armour-more').disabled = armour >= MOST_ARMOUR;

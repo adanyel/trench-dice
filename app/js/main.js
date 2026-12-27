@@ -19,7 +19,7 @@ import { neverZoom } from './steady.js';
 import { PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
-import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed } from './words.js';
+import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, withSign } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66';
 
@@ -127,7 +127,7 @@ function tell(result) {
   const by = result.mod ? `, ${signed(result.mod)}` : '';
   const [before, after = ''] = isPlain(result) ? [''] : by ? describe(result).split(by) : [describe(result)];
   $('made').replaceChildren(before, ...(by ? [el('span', { className: 'by', textContent: by })] : []), after);
-  $('thrown').textContent = result.mod ? signed(result.mod) : '+0D';
+  $('thrown').innerHTML = withSign(result.mod ? signed(result.mod) : '+0D');
 }
 
 // The colour of a result, on everything that tells it: see outcome.css.
@@ -223,7 +223,7 @@ function showNext() {
   $('next').textContent = isPlain(plan()) ? BLANK : `Roll ${count} dice`
     + (mod === 0 ? '' : `, keep ${base} ${mod > 0 ? 'highest' : 'lowest'}`)
     + (injury === 0 ? '' : `, then ${flat(injury)}`);
-  $('injury').textContent = flat(injury);
+  $('injury').innerHTML = withSign(flat(injury));
   $('injury-zero').hidden = !injury;
   $('injury-minus').disabled = injury <= INJURY.min;
   $('injury-plus').disabled = injury >= INJURY.max;
@@ -232,7 +232,7 @@ function showNext() {
 // The part shared by both modes: the counter, the button, the red of a Bloodbath and the cold light of a DEADLY weapon.
 function showControls(dice, own) {
   const bloodbath = own === 'blood';
-  $('mod').textContent = dice ? signed(dice) : '+0D'; // a bare 0 looked like a score
+  $('mod').innerHTML = withSign(dice ? signed(dice) : '+0D'); // a bare 0 looked like a score
   $('mod-zero').hidden = !dice;
   $('minus').disabled = $('side-minus').disabled = dice <= -MAX_MOD;
   $('plus').disabled = $('side-plus').disabled = dice >= MAX_MOD;

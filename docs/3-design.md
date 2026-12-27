@@ -93,7 +93,7 @@ Plates of forged iron with a worn edge, round for `−` and `+`, chipped red ena
 | Stencil | Black Ops One | Germania One |
 | Mud | Rubik Dirt | Germania One |
 
-The signs that add and take away, on the buttons and at the edges of the `Dice` view, are drawn, not typed: a blade and a cross with pointed ends, the same in every lettering.
+The signs that add and take away, on the buttons, in the counters and at the edges of the `Dice` view, are drawn, not typed: a blade and a cross with pointed ends, the same in every lettering.
 
 In Old Bible and in the text of Cathedral the 1 looks like an I and the 0 like an o, so figures and signs are Grenze's. Each set is scaled to take the same room as the first.
 

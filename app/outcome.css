@@ -18,7 +18,7 @@ main[data-came="best"] :is(.total, .verdict) {
 }
 [data-came="best"] .halo::before { content: ""; position: absolute; z-index: -1; inset: -40px -50px; background: radial-gradient(closest-side, rgb(255 60 15 / 0.42), transparent); pointer-events: none; }
 
-.thrown { display: none !important; }
+.count .thrown { display: none !important; } /* the log has a .thrown of its own */
 
 /* The Dice view: a tap on the left half takes a die away, on the right half adds one. Two signs cut beside the words say so. */
 .flanks, .sign { display: none; }

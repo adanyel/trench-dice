@@ -5,6 +5,8 @@ export const NORMAL = 2, BLOODBATH = 3, DEADLY = 4; // dice added together
 export const minus = (n) => String(n).replace('-', '−');
 export const flat = (n) => (n > 0 ? `+${n}` : minus(n));
 export const signed = (n) => (n === 0 ? '0' : `${flat(n)}D`);
+// For the counters: the sign drawn like those on the buttons, over the typed one.
+export const withSign = (text) => text.replace(/[+−]/, (sign) => `<i class="cut typed${sign === '+' ? ' more' : ''}">${sign}</i>`);
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // Three dice are a Bloodbath, unless they come from a DEADLY weapon alone.

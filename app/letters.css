@@ -57,6 +57,9 @@ body { font-family: var(--text); }
 /* Less and more: a blade and a cross with pointed ends, the same in every lettering. */
 :is(.stepper, .dose, .adjust, .injury) button:not(.zero) { position: relative; padding-bottom: 0; }
 .cut { display: inline-block; position: relative; width: 0.62em; height: 0.62em; vertical-align: middle; color: inherit; }
+/* Over a typed sign, which stays for whoever reads it aloud: as wide as the drawing, and as high as the middle of the figures. */
+.cut.typed { width: 0.5em; height: 0.5em; margin-right: 0.07em; font-style: normal; font-size: inherit; line-height: 0; vertical-align: 0.08em; overflow: hidden; }
+.typed { -webkit-text-fill-color: transparent; text-shadow: none; }
 button > .cut { position: absolute; inset: 0; margin: auto; }
 .cut::before, .cut.more::after { content: ""; position: absolute; inset: 0; background: currentColor; clip-path: polygon(0 50%, 8% 36%, 24% 42%, 76% 42%, 92% 36%, 100% 50%, 92% 64%, 76% 58%, 24% 58%, 8% 64%); }
 .cut.more::after { rotate: 90deg; }
