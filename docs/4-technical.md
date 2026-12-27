@@ -141,8 +141,7 @@ mkdir -p /tmp/pieces && /Applications/Blender.app/Contents/MacOS/Blender -b --fa
 ```
 
 ```bash
-zsh assets/frame.py           empties the iron plate into the frame that goes over what is picked
-assets/pack-pieces.sh /tmp/pieces app/pieces
+zsh assets/pack-pieces.sh /tmp/pieces app/pieces
 ```
 
 ### Going back
