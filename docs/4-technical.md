@@ -42,7 +42,7 @@ app/                      everything that gets published
   js/advanced.js          controls and background of the advanced mode
   js/awake.js             keeps the screen on
   js/sound.js             wind, guns and notes, worked out on the phone, and the voice
-  js/clatter.js           knocks of the dice, one sound for each material
+  js/clatter.js           knocks of the dice, one sound for each kind
   voice/                  what the voice calls out, made by assets/voice.py
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)

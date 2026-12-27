@@ -970,7 +970,8 @@ $('luck').onclick = ({ isTrusted, detail }) => {
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
-$('open-themes').onclick = () => { openPanel(null); showThemes(); showShelf(shelf ?? 'theme'); openSheet('themes'); };
+const openThemes = (name) => { openPanel(null); showThemes(); showShelf(name); openSheet('themes'); };
+$('open-themes').onclick = () => openThemes(shelf ?? 'theme');
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
 $('reset-look').onclick = async () => {
@@ -985,6 +986,48 @@ $('reset-look').onclick = async () => {
   document.fonts.ready.then(() => { fit(); showNext(); });
 };
 $('close-themes').onclick = () => $('themes').close();
+// A tap on an empty part of the sheet closes it too: not one that just misses a button, nor the one that puts the colours of the phone away.
+const MISS = 10; // px
+let picking = false;
+$('themes').addEventListener('pointerdown', () => { picking = document.activeElement?.type === 'color'; });
+$('themes').addEventListener('click', ({ target, clientX: x, clientY: y }) => {
+  if (picking || target.closest('button, input, label')) return;
+  const near = [...$('themes').querySelectorAll('button, input, label')].some((one) => {
+    const { left, right, top, bottom, width } = one.getBoundingClientRect();
+    return width && x > left - MISS && x < right + MISS && y > top - MISS && y < bottom + MISS;
+  });
+  if (!near) $('themes').close();
+});
+
+// Holding a die down opens the choice of dice.
+const CHOOSE_MS = 4000;
+const TAP_MS = 900; // longer than this on a die is a press given up, not a tap
+let choosing = 0, pressedAt = Infinity, from = null;
+document.addEventListener('pointerdown', ({ target, button, isPrimary, clientX: x, clientY: y }) => {
+  clearTimeout(choosing);
+  pressedAt = Infinity;
+  from = null;
+  if (button || !isPrimary || rolling || single || document.querySelector('dialog[open]') || target.closest('.panel, .bar, .single, #roll')) return;
+  const on = [...$('dice').children].some((die) => {
+    const { left, right, top, bottom } = die.getBoundingClientRect();
+    return x > left && x < right && y > top && y < bottom;
+  });
+  if (!on) return;
+  from = [x, y];
+  pressedAt = performance.now();
+  choosing = setTimeout(() => {
+    if (rolling || single || document.querySelector('dialog[open]')) return;
+    openThemes('dice');
+  }, CHOOSE_MS);
+}, true);
+document.addEventListener('pointermove', ({ clientX, clientY }) => { if (from && Math.hypot(clientX - from[0], clientY - from[1]) > 14) clearTimeout(choosing); });
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { clearTimeout(choosing); setTimeout(() => { pressedAt = Infinity; }, 350); });
+addEventListener('blur', () => clearTimeout(choosing));
+// The click that ends such a press is not a tap: it would add a die, or close the sheet.
+document.addEventListener('click', (event) => {
+  if (performance.now() - pressedAt > TAP_MS) { event.stopPropagation(); event.preventDefault(); }
+  pressedAt = Infinity;
+}, true);
 $('save-csv').onclick = () => saveFile(`trench-dice-${isoDay(Date.now())}.csv`, toCsv([...log.previous.toReversed(), log.current], commaDecimals()));
 $('new-game').onclick = async () => {
   const amount = plural(log.current.rolls.length, 'roll');

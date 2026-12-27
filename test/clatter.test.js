@@ -1,13 +1,13 @@
 import test from 'node:test';
 import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { knock, material } from '../app/js/clatter.js';
+import { knock, VOICED } from '../app/js/clatter.js';
 import { CALLS, another } from '../app/js/sound.js';
 import { DICE } from '../app/js/looks.js';
 
 test('every kind of dice has a sound that starts at once and dies out', () => {
   for (const skin of [...DICE.map(({ id }) => id), 'deadly']) {
-    const data = knock(material(skin), 44100), peak = (list) => list.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
+    const data = knock(skin, 44100), peak = (list) => list.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
     assert.ok(data.every(Number.isFinite), skin);
     assert.ok(Math.abs(peak(data) - 1) < 0.05, `${skin}: ${peak(data)}`);
     assert.ok(peak(data.slice(0, 900)) > 0.4, `${skin} starts late`);
@@ -15,17 +15,16 @@ test('every kind of dice has a sound that starts at once and dies out', () => {
   }
 });
 
-test('metal rings, meat only thuds', () => {
-  assert.equal(material('brass'), 'metal');
-  assert.equal(material('blood'), 'flesh');
-  assert.ok(knock('metal', 44100).length > knock('bone', 44100).length);
+test('every kind of dice has a sound of its own', () => {
+  assert.deepEqual([...VOICED].sort(), [...DICE.map(({ id }) => id), 'deadly'].sort());
+  assert.ok(knock('brass', 44100).length > knock('bone', 44100).length);
 });
 
 test('nothing rings high once it has landed', () => {
   const rate = 44100;
   for (const skin of [...DICE.map(({ id }) => id), 'deadly']) {
     // After the first blow, what is left between 1.5 and 5 kHz against what is left under it.
-    const tail = knock(material(skin), rate).slice(4410, 4410 + 4096);
+    const tail = knock(skin, rate).slice(4410, 4410 + 4096);
     let high = 0, low = 0;
     for (let k = 10; k < 465; k++) {
       let re = 0, im = 0;
