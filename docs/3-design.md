@@ -55,12 +55,13 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Dice
 
-Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers, Trench, Relic, Mosaic, Spikes, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
+Default (flat, in cream), Bones, Flesh, Demon, Gore, Hide, Altar, Brimstone, Iron, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers, Trench, Relic, Mosaic, Spikes, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
 
 - The scene takes on the light of the chosen dice, and so does the enamel of `Roll`: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. Default and Bones leave the original colours; Plain Colours never changes its background.
 - The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
 - To keep the dice from blending into a scene of the same colour they get more light, a pale edge and a dark shadow behind.
-- A Bloodbath always uses the Demon dice, whichever are chosen.
+- A Bloodbath and a `Deadly` roll have dice of their own, Gore and Iron until the player picks others at the top of the `Dice` shelf. The choice is the same for every player: the red or the cold light says what is being rolled, whatever the dice.
+- Gore, Hide, Altar and Brimstone are Demon in 3D: wet blood over stone, scales, an altar and burning slag, with dots and pictures that glow from inside. Their blood is darker than the one on the button.
 - Discarded dice are darker, struck through **and** smaller: on dark materials the shade alone would not be enough.
 
 - All but Default, Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
@@ -70,7 +71,7 @@ Default (flat, in cream), Bones, Flesh, Demon, Gunmetal, Brass, Obsidian, Marble
 - Flesh is meat going off, matt and heavy. It falls flat, gives once and stays, with a dark stain under it: no bounce and no wobble, which made it look like jelly.
 - The picture on a six glows more than anything else on the dice, but its cut stays black: without the black it looked flat. The light is uneven, two layers that take turns at different speeds, never a neon outline.
 - The skull follows plate 190 of Gray's Anatomy (public domain): the ones drawn from memory looked fake.
-- Symbols look carved by hand and worn, never like icons: the small ones are those of the six with stronger lines, bone as a woodcut and the others in flat ink; the pentagram is cut with rough edges. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon, Lapis, Antioch, Sultanate and Serpent. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/carve.js`, `assets/dice`).
+- Symbols look carved by hand and worn, never like icons: the small ones are those of the six with stronger lines, bone as a woodcut, the others hammered in old brass, in worn bone, or cut in and burnt black, lit from the top left like the dice. Clean, straight outlines looked like a cartoon. Three inks: dark on light dice, pale on dark ones, gold on Demon, Lapis, Antioch, Sultanate and Serpent. No more than 15% of the face each, so that a 5 and a 6 can be counted at a glance. All are made for this app (`assets/dice`).
 
 ## Buttons
 

@@ -37,7 +37,7 @@ export const SIXES = [
 ];
 
 // Which ink stands out on which dice; on the others, dark.
-const ON = { flesh: 'pale', iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', spikes: 'pale', fangs: 'pale', blood: 'gold', lapis: 'gold', trench: 'gold', sultan: 'gold', serpent: 'gold' };
+const ON = { flesh: 'pale', iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', spikes: 'pale', fangs: 'pale', blood: 'gold', gore: 'gold', hide: 'gold', altar: 'gold', brimstone: 'gold', lapis: 'gold', trench: 'gold', sultan: 'gold', serpent: 'gold' };
 export const inkOn = (skin, light) => (skin === 'plain' ? (light ? 'dark' : 'pale') : ON[skin] ?? 'dark');
 
 const PLACES = {

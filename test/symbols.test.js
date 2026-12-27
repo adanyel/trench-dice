@@ -6,7 +6,7 @@ import { PIPS, SIXES, faceArt, inkOn } from '../app/js/symbols.js';
 
 const used = (art) => [...art.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 const exists = (file) => assert.ok(existsSync(new URL(`../app/${file}`, import.meta.url)), file);
-const inks = new Set([...DICE.map((d) => d.id), 'deadly'].flatMap((skin) => [inkOn(skin, true), inkOn(skin, false)]));
+const inks = new Set(DICE.map((d) => d.id).flatMap((skin) => [inkOn(skin, true), inkOn(skin, false)]));
 
 test('every face shows its value, whatever the symbol', () => {
   for (const ink of inks) for (const { id } of PIPS) for (let value = 1; value <= 6; value++) {

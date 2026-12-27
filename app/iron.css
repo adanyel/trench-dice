@@ -12,25 +12,25 @@
 :root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"] { color: #fff; text-shadow: 0 1px 3px #000, 0 0 5px #000; }
 
 /* The finger gets more than the eye sees */
-:is(.shelves, .halves, .view .tabs, .odds .tabs) button { position: relative; }
-:is(.shelves, .halves, .view .tabs, .odds .tabs) button::after { content: ""; position: absolute; inset: -5px 0; }
+:is(.shelves, .aims, .halves, .view .tabs, .odds .tabs) button { position: relative; }
+:is(.shelves, .aims, .halves, .view .tabs, .odds .tabs) button::after { content: ""; position: absolute; inset: -5px 0; }
 
 /* Buttons */
-:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .halves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size) { position: relative; isolation: isolate; }
-:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .halves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size)::before {
+:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .aims, .halves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size) { position: relative; isolation: isolate; }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .bar .burger, .view .tabs, .odds .tabs, .shelves, .aims, .halves, .odds header .plain, .log header .plain, .save, .confirm button, #menu .item, .letters button, .size)::before {
   content: ""; position: absolute; z-index: -1; inset: 0; border: 12px solid transparent; border-image: var(--plate) 24 fill / 12px;
 }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .halves) { padding: 5px 6px; border: 0; border-radius: 0; background: none; box-shadow: none; }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .halves) button { min-height: 36px; border-radius: 6px; }
-:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .halves) button[aria-pressed="true"] { color: #f6e8cb; background: none; text-shadow: 0 1px 2px #000, 0 0 5px rgb(0 0 0 / 0.7); }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .aims, .halves) { padding: 5px 6px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .aims, .halves) button { min-height: 36px; border-radius: 6px; }
+:root:not([data-theme="plain"]) :is(.view .tabs, .odds .tabs, .shelves, .aims, .halves) button[aria-pressed="true"] { color: #f6e8cb; background: none; text-shadow: 0 1px 2px #000, 0 0 5px rgb(0 0 0 / 0.7); }
 
 /* What is picked wears the enamel of Roll, which goes under the frame: the frame is drawn again over it */
-:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .halves)::after { content: ""; position: absolute; z-index: 1; inset: 0; border: 12px solid transparent; border-image: url(pieces/frame.webp) 24 / 12px; pointer-events: none; }
-:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .halves) button { isolation: isolate; }
-:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .halves) button[aria-pressed="true"]::before { content: ""; position: absolute; z-index: -1; inset: -2px -3px; border-radius: 9px; background: url(pieces/roll.webp) 42% 50% / 330px; filter: hue-rotate(var(--turn)) brightness(0.95) saturate(calc(1.3 * var(--vivid))); }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .aims, .halves)::after { content: ""; position: absolute; z-index: 1; inset: 0; border: 12px solid transparent; border-image: url(pieces/frame.webp) 24 / 12px; pointer-events: none; }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .aims, .halves) button { isolation: isolate; }
+:root:not([data-theme="plain"]) :is(.bar .tabs, .view .tabs, .odds .tabs, .shelves, .aims, .halves) button[aria-pressed="true"]::before { content: ""; position: absolute; z-index: -1; inset: -2px -3px; border-radius: 9px; background: url(pieces/roll.webp) 42% 50% / 330px; filter: hue-rotate(var(--turn)) brightness(0.95) saturate(calc(1.3 * var(--vivid))); }
 :root:not([data-theme="plain"]) .bar .tabs button + button[aria-pressed="true"]::before { background-position: 78% 50%; }
 :root:not([data-theme="plain"]) .bar .tabs :is(#bloodbath, #rampage)[aria-pressed="true"]::before { filter: saturate(1.3); }
-:root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"]::before { background-image: url(pieces/steel.webp); filter: brightness(0.8); }
+:root:not([data-theme="plain"]) .bar .tabs :is(#deadly, #lethal)[aria-pressed="true"]::before { filter: grayscale(1) brightness(1.3) contrast(1.15); } /* as on the button of a Deadly roll */
 :root:not([data-theme="plain"]) :is(.odds header .plain, .log header .plain, .save, .confirm button, .letters button, .size) { border: 0; border-radius: 14px; background: none; box-shadow: none; }
 :root:not([data-theme="plain"]) .save { margin-left: 0; padding: 0 18px; text-decoration: none; }
 :root:not([data-theme="plain"]) .confirm :is(#yes, .go) { background: none; }
@@ -79,7 +79,8 @@
 .bar .take[hidden] { display: none; }
 .bar .take svg { filter: none; stroke-width: 2.2; }
 [data-theme="plain"] .bar .take { background: color-mix(in srgb, var(--theirs) 70%, #14100e); }
-:root:not([data-theme="plain"]) .bar .take::after { content: ""; position: absolute; z-index: -1; inset: 7px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--theirs) 74%, #14100e), color-mix(in srgb, var(--theirs) 40%, #0c0908) 85%); }
+:root:not([data-theme="plain"]) .bar .take { padding: 4px; border-radius: 13px; background: linear-gradient(color-mix(in srgb, var(--theirs) 78%, #55504a), color-mix(in srgb, var(--theirs) 78%, #55504a)), url(pieces/roll.webp) 42% 50% / 330px; background-clip: content-box; background-blend-mode: color; }
+:root:not([data-theme="plain"]) .bar #turn.take::before { border-image: url(pieces/frame.webp) 24 / 12px; }
 
 /* Who is playing and how their luck is going: very small in the bottom left corner, away from Roll. Two taps open the log. */
 .ground .luck { position: absolute; z-index: 2; left: calc(var(--side) + 2px); bottom: calc(var(--below) * 0.5 + 1px); display: flex; align-items: baseline; gap: 6px; min-height: 0; padding: 0; font-size: 0.75rem; line-height: 1.25; white-space: nowrap; text-shadow: 0 1px 5px #000, 0 0 2px #000; }

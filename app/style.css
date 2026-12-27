@@ -387,8 +387,9 @@ dialog { border: 0; color: var(--bone); background: var(--sheet, var(--earth)); 
 .worn .sample { --die: 46px; width: 46px; height: 46px; margin: 0; }
 .worn b { min-width: 1.1em; font: 400 44px/1 var(--title); font-synthesis: none; text-align: right; color: #f0dcb4; }
 .shelves { width: calc(100% - 2 * var(--side)); max-width: 520px; margin: 8px auto 12px; }
-:root .shelves button { flex: 1 1 auto; min-width: 0; padding: 0 4px; }
-@media (max-width: 359px) { .shelves button { font-size: 1.0625rem; } }
+:root :is(.shelves, .aims) button { flex: 1 1 auto; min-width: 0; padding: 0 4px; }
+.aims { margin: 2px 0 16px; }
+@media (max-width: 359px) { :is(.shelves, .aims) button { font-size: 1.0625rem; } }
 .pages > div > .choices { margin-top: 8px; }
 .pages > div > :is(.skins, .colours) { margin-top: 18px; }
 .pages > div > .switch { width: 100%; font-size: 1.1875rem; font-weight: 600; text-align: left; }

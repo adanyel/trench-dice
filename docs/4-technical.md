@@ -19,7 +19,7 @@ app/                      everything that gets published
   turn.css                the turned page, the players and their sides
   outcome.css             colours of a result and the halves to tap in the `Dice` view
   js/dice.js              works out the roll, never touches the screen
-  js/effects.js           blood, smoke, sparks and glints
+  js/effects.js           blood, smoke and sparks
   js/steady.js            stops the zoom of two quick taps
   js/export.js            the log as a CSV file
   js/log.js               games and saving
@@ -60,8 +60,7 @@ assets/dice/              3D models of dice, pictures of the six, their embers, 
 assets/trench.py          3D model of the trench, for Blender
 assets/voice.py           makes the recorded voice deep
 assets/pieces.py          models of the buttons, for Blender
-assets/carve.js           model of the small pentagram (WebGL)
-assets/carve.mjs          renders it with Chrome into app/pieces/carved
+assets/frame.py           empties the iron plate into the frame that goes over what is picked
 assets/pack-pieces.sh     prepares those images for the app
 assets/pack.sh            prepares the trench images for the app
 test/                     tests for dice, rules, log, luck, statistics, export, looks, offline list and syntax
@@ -142,7 +141,8 @@ mkdir -p /tmp/pieces && /Applications/Blender.app/Contents/MacOS/Blender -b --fa
 ```
 
 ```bash
-zsh assets/pack-pieces.sh /tmp/pieces app/pieces
+zsh assets/frame.py           empties the iron plate into the frame that goes over what is picked
+assets/pack-pieces.sh /tmp/pieces app/pieces
 ```
 
 ### Going back

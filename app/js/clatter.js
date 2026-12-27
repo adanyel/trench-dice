@@ -42,6 +42,14 @@ const VOICES = {
   flesh: { low: 70, high: 500, parts: 6, fade: 0.05, tilt: 1.4, dirt: 0.2, dust: 0.04, thump: 1.3, seconds: 0.63, body: [], falls: ONCE, wet: 2.6, bounces: [] },
   // Something in it is alive.
   blood: { low: 70, high: 500, parts: 6, fade: 0.06, tilt: 1.4, dirt: 0.2, dust: 0.04, thump: 1.4, seconds: 1.15, body: [], falls: ONCE, wet: 1.3, growl: 1.2, bounces: [] },
+  // Thick blood on stone.
+  gore: { low: 80, high: 700, parts: 8, fade: 0.05, tilt: 1.4, dirt: 0.35, dust: 0.05, thump: 1.5, seconds: 0.8, body: [[112, 0.08, 0.9]], falls: [[0, 1], [0.11, 0.7]], wet: 2, bounces: [] },
+  // A leathery slap, and a snarl.
+  hide: { low: 120, high: 900, parts: 8, fade: 0.03, tilt: 1.3, dirt: 0.3, dust: 0.04, thump: 1.1, seconds: 0.9, body: [[151, 0.04, 0.8]], falls: [[0, 1], [0.09, 0.6]], growl: 0.9, bounces: [] },
+  // A slab let down on its base.
+  altar: { low: 75, high: 800, parts: 12, fade: 0.12, tilt: 1.3, dirt: 0.6, dust: 0.1, thump: 1.6, seconds: 1, body: [[92, 0.16, 1.2], [139, 0.12, 0.8]], falls: [[0, 1], [0.12, 0.55]], grind: 0.35, bounces: [] },
+  // Slag that splits as it cools.
+  brimstone: { low: 95, high: 1000, parts: 10, fade: 0.06, tilt: 1.2, dirt: 0.7, dust: 0.1, thump: 1.2, seconds: 1, body: [[124, 0.07, 0.8]], falls: [[0, 1], [0.15, 0.45]], crackle: 24, growl: 0.4, bounces: [] },
   // Pus: bubbles.
   plague: { low: 90, high: 500, parts: 5, fade: 0.04, tilt: 1.4, dirt: 0.15, dust: 0.03, thump: 0.8, seconds: 1, body: [], falls: ONCE, wet: 0.9, bubbles: 9, bounces: [] },
 };

@@ -6,7 +6,7 @@ import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll } from './dice.js';
 import { createEffects } from './effects.js';
 import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
-import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, startLook, wornBy } from './looks.js';
+import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, skinOf, startLook, wornBy } from './looks.js';
 import { LETTERS, SIZES, currentLetters, currentSize, setLetters, setSize, startLetters } from './letters.js';
 import { count, fate, fateName, luck } from './luck.js';
 import { BACKDROPS, currentBackdrop, THEMES, coverScene, currentTheme, fit, impact, refreshLook, resetTheme, setAdvanced, setBackdrop, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
@@ -76,8 +76,13 @@ const solid = () => currentTheme().id !== 'glass'; // glass panes flicker instea
 let shown = null; // the last roll, or null before the first one
 let waiting = false; // a Bloodbath or a DEADLY weapon was switched on and its dice are waiting to be thrown
 
+let worn = null; // what `ownDice` says of the dice on screen: a Bloodbath and a DEADLY weapon have dice of their own
+function wear(own) {
+  worn = own ?? null;
+  dress($('dice'), skinOf(own));
+}
 function draw(values, own) {
-  dress($('dice'), own ?? currentLook().skin); // a Bloodbath always gets the demonic ones, a DEADLY weapon the black iron
+  wear(own);
   drawDice($('dice'), values, solid());
   sound.ready(skinNow());
 }
@@ -285,7 +290,7 @@ function startWhirl() {
   $('screen').classList.add('rolling');
   effects.rest('', [], spread());
   const next = advanced ? expert.plan() : plan();
-  dress($('dice'), ownDice(next) ?? currentLook().skin);
+  wear(ownDice(next));
   stopWhirl = whirl($('dice'), next.base + Math.abs(next.mod), solid());
   stopShake = sound.shake(skinNow());
 }
@@ -333,7 +338,7 @@ async function throwDice(whirled) {
   } else {
     rolling = true;
     $('screen').classList.add('rolling');
-    dress($('dice'), own ?? currentLook().skin);
+    wear(own);
     effects.rest('', [], spread());
     await throwOnto($('dice'), result.dice, {
       solid: solid(),
@@ -777,10 +782,19 @@ for (const button of $('shelves').children) {
   };
 }
 
+// Which dice are being picked: those of every roll, or 'blood' and 'deadly' for the ones of a Bloodbath and of a DEADLY weapon.
+let aim = null;
+const AIMS = { 'aim-rolls': null, 'aim-blood': 'blood', 'aim-deadly': 'deadly' };
+function showAim() {
+  for (const [id, own] of Object.entries(AIMS)) $(id).setAttribute('aria-pressed', own === aim);
+  $('whose').textContent = aim ? { blood: 'Bloodbath dice', deadly: 'Deadly dice' }[aim] : sharing > 1 ? `Dice for ${playerName(player)}` : 'Dice';
+}
+for (const [id, own] of Object.entries(AIMS)) $(id).onclick = () => { aim = own; showSkins(); };
+
 // The dice and the lettering as they are now, always in sight while choosing.
 function sampleOf(value) {
   const sample = el('div', { className: 'sample' });
-  dress(sample, currentLook().skin);
+  dress(sample, skinOf(aim));
   sample.innerHTML = face(value, { ...currentLook(), ...wornBy(sample) });
   return sample;
 }
@@ -815,7 +829,6 @@ function showThemes() {
     return choice;
   }));
   $('theme-colours').replaceChildren(...(currentTheme().id === 'plain' ? [colourRow('screen'), colourRow('button')] : []));
-  $('whose').textContent = sharing > 1 ? `Dice for ${playerName(player)}` : 'Dice';
   showSkins();
   showLetters();
 }
@@ -860,15 +873,16 @@ for (const [id, by] of [['type-less', -SIZES.step], ['type-more', SIZES.step]]) 
 };
 
 function showSkins() {
+  showAim();
   showWorn();
   showDice();
-  $('dice-colours').replaceChildren(...(currentLook().skin === 'plain' ? [colourRow('dice')] : []));
+  $('dice-colours').replaceChildren(...(skinOf(aim) === 'plain' ? [colourRow('dice')] : []));
   showSymbols();
 }
 
 // All the dice, each with the symbols picked below.
 function showDice() {
-  const { skin } = currentLook();
+  const skin = skinOf(aim);
   $('skins').replaceChildren(...DICE.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
     dress(sample, id);
@@ -878,7 +892,7 @@ function showDice() {
     choice.setAttribute('aria-pressed', id === skin);
     choice.disabled = rolling;
     choice.onclick = () => {
-      setLook({ skin: id });
+      setLook({ [{ blood: 'bath', deadly: 'weapon' }[aim] ?? 'skin']: id });
       fetchSymbols(redrawDice);
       fetchDice(arrivedDice);
       refreshLook();
@@ -894,7 +908,7 @@ function showSymbols() {
   const look = currentLook();
   const list = (all, part, value) => all.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
-    dress(sample, look.skin);
+    dress(sample, skinOf(aim));
     sample.innerHTML = face(value, { ...look, [part]: id, ...wornBy(sample) });
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === look[part]);
@@ -996,7 +1010,7 @@ $('luck').onclick = ({ isTrusted, detail }) => {
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
-const openThemes = (name) => { openPanel(null); showThemes(); showShelf(name); openSheet('themes'); };
+const openThemes = (name, own = null) => { openPanel(null); aim = own; showThemes(); showShelf(name); openSheet('themes'); };
 $('open-themes').onclick = () => openThemes(shelf ?? 'theme');
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
@@ -1044,7 +1058,7 @@ document.addEventListener('pointerdown', ({ target, button, isPrimary, clientX: 
   pressedAt = performance.now();
   choosing = setTimeout(() => {
     if (rolling || single || document.querySelector('dialog[open]')) return;
-    openThemes('dice');
+    openThemes('dice', worn);
   }, CHOOSE_MS);
 }, true);
 document.addEventListener('pointermove', ({ clientX, clientY }) => { if (from && Math.hypot(clientX - from[0], clientY - from[1]) > 14) clearTimeout(choosing); });

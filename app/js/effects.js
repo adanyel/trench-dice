@@ -1,4 +1,4 @@
-// What the dice and the Bloodbath button give off: running blood, smoke, sparks and glints.
+// What the dice and the Bloodbath button give off: running blood, smoke and sparks.
 // Drawn on two transparent canvases, one over the dice and one over the button. Nothing here changes a roll.
 
 const rnd = (low, high) => low + Math.random() * (high - low);
@@ -10,19 +10,23 @@ const HABITS = {
   bones: { burst: { smoke: 3, colour: '#b9a684' } },
   flesh: { colour: '#5a1210', burst: { blood: 5 } },
   blood: { bleeds: true, rest: { smoke: 0.25 }, colour: '#7d1410', burst: { blood: 9 } },
-  deadly: { rest: { smoke: 0.9, glint: 0.1 }, colour: '#93a5a1', burst: { spark: 5, smoke: 3 } },
-  iron: { rest: { glint: 0.1 }, burst: { spark: 6 } },
-  brass: { rest: { glint: 0.16 }, burst: { spark: 6 } },
-  obsidian: { rest: { smoke: 0.9, glint: 0.08 }, colour: '#6d6a92', burst: { smoke: 4 } },
-  marble: { rest: { glint: 0.06 }, colour: '#d8cfc0', burst: { smoke: 4 } },
+  gore: { bleeds: true, clotted: true, rest: { smoke: 0.2 }, colour: '#5a1210', burst: { blood: 9 } },
+  hide: { bleeds: true, clotted: true, rest: { smoke: 0.5 }, colour: '#6a2014', burst: { blood: 7, smoke: 2 } },
+  altar: { bleeds: true, clotted: true, rest: { smoke: 0.3 }, colour: '#6b5650', burst: { blood: 5, smoke: 4 } },
+  brimstone: { bleeds: true, clotted: true, rest: { smoke: 0.8, spark: 0.5 }, colour: '#7a5a50', burst: { spark: 7, blood: 4, smoke: 2 } },
+  deadly: { rest: { smoke: 0.9 }, colour: '#93a5a1', burst: { spark: 5, smoke: 3 } },
+  iron: { burst: { spark: 6 } },
+  brass: { burst: { spark: 6 } },
+  obsidian: { rest: { smoke: 0.9 }, colour: '#6d6a92', burst: { smoke: 4 } },
+  marble: { colour: '#d8cfc0', burst: { smoke: 4 } },
   plague: { rest: { smoke: 1.3, bubble: 0.7 }, colour: '#93b32f', burst: { smoke: 5 } },
-  lapis: { rest: { glint: 0.2 }, colour: '#5f8df0', burst: { smoke: 2, glint: 1 } },
+  lapis: { colour: '#5f8df0', burst: { smoke: 2 } },
   ember: { rest: { smoke: 1, spark: 0.9 }, colour: '#8d7a70', burst: { spark: 9, smoke: 3 } },
   trench: { colour: '#6f5f4a', burst: { smoke: 5 } },
   relic: { rest: { smoke: 0.3 }, colour: '#cbb48a', burst: { smoke: 3 } },
-  sultan: { rest: { glint: 0.16 }, colour: '#6fb0b8', burst: { smoke: 2, glint: 1 } },
-  spikes: { rest: { glint: 0.1, smoke: 0.4 }, colour: '#6b4a44', burst: { spark: 6 } },
-  serpent: { rest: { smoke: 0.7, glint: 0.08 }, colour: '#5f8f52', burst: { smoke: 4 } },
+  sultan: { colour: '#6fb0b8', burst: { smoke: 2 } },
+  spikes: { rest: { smoke: 0.4 }, colour: '#6b4a44', burst: { spark: 6 } },
+  serpent: { rest: { smoke: 0.7 }, colour: '#5f8f52', burst: { smoke: 4 } },
   thorns: { colour: '#7a1a14', burst: { blood: 4, smoke: 2 } },
   fangs: { colour: '#7a1a18', burst: { blood: 6 } },
   plain: {},
@@ -47,11 +51,15 @@ function puff(colour) {
   return picture;
 }
 
+// Fresh blood, and the darker one that runs down the dice modelled in 3D.
+const FRESH = ['#7d0a06', '#a30f09', '#d21d12', '125 10 6'], CLOTTED = ['#2e0302', '#560604', '#7d0d08', '46 3 2'];
+let blood = FRESH;
+
 function wet(ctx, top, bottom) {
   const fill = ctx.createLinearGradient(0, top, 0, bottom + 1);
-  fill.addColorStop(0, '#7d0a06');
-  fill.addColorStop(0.55, '#a30f09');
-  fill.addColorStop(1, '#d21d12');
+  fill.addColorStop(0, blood[0]);
+  fill.addColorStop(0.55, blood[1]);
+  fill.addColorStop(1, blood[2]);
   return fill;
 }
 
@@ -95,8 +103,8 @@ function fall(ctx, { x, y, r, speed }, alpha) {
 function rim(ctx, from, to, thick) {
   const [x0, y0] = from, [x1, y1] = to, steps = 14;
   const soak = ctx.createLinearGradient(0, Math.min(y0, y1) - thick * 2.4, 0, Math.max(y0, y1));
-  soak.addColorStop(0, 'rgb(125 10 6 / 0)');
-  soak.addColorStop(1, 'rgb(125 10 6)');
+  soak.addColorStop(0, `rgb(${blood[3]} / 0)`);
+  soak.addColorStop(1, `rgb(${blood[3]})`);
   ctx.fillStyle = soak;
   ctx.beginPath();
   ctx.moveTo(x0, y0 - thick * 2.4);
@@ -173,10 +181,6 @@ export function createEffects(overDice, overButton) {
       const a = strong ? rnd(-2.8, -0.34) : rnd(-2, -1.1), speed = strong ? rnd(120, 300) : rnd(22, 60);
       bits.push({ kind: 'spark', x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, pull: strong ? 520 : -12, life: strong ? rnd(0.3, 0.7) : rnd(0.8, 1.7), age: 0, size: rnd(0.9, 1.9) });
     },
-    glint(box) {
-      const [x, y] = corner(box, Math.random() < 0.5 ? rnd(0.07, 0.2) : rnd(0.8, 0.93), Math.random() < 0.5 ? rnd(0.07, 0.2) : rnd(0.8, 0.93));
-      bits.push({ kind: 'glint', x, y, vx: 0, vy: 0, life: rnd(0.5, 0.9), age: 0, size: box.width * rnd(0.12, 0.22) });
-    },
     bubble(box) {
       const [x, y] = corner(box, rnd(0.1, 0.9), 0.03);
       bits.push({ kind: 'bubble', x, y, vx: rnd(-4, 4), vy: rnd(-20, -10), life: rnd(0.8, 1.6), age: 0, size: rnd(1.6, 3.6) });
@@ -208,17 +212,6 @@ export function createEffects(overDice, overButton) {
       ctx.lineTo(b.x - b.vx * 0.03, b.y - b.vy * 0.03 + 0.1);
       ctx.stroke();
     },
-    glint(ctx, b, t) {
-      const r = b.size * Math.sin(t * Math.PI), thin = r * 0.09;
-      ctx.globalAlpha = Math.sin(t * Math.PI);
-      ctx.fillStyle = '#fff6df';
-      ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const a = (i * TAU) / 8 + 0.2, far = i % 2 ? thin : r;
-        ctx.lineTo(b.x + Math.cos(a) * far, b.y + Math.sin(a) * far);
-      }
-      ctx.fill();
-    },
     bubble(ctx, b, t) {
       ctx.globalAlpha = t < 0.85 ? 0.75 : 0;
       ctx.strokeStyle = '#c4db5c';
@@ -247,6 +240,7 @@ export function createEffects(overDice, overButton) {
   function paintDice(dt) {
     const { ctx } = dice;
     dice.clear();
+    blood = habit.clotted ? CLOTTED : FRESH;
     const { rest = {}, colour } = habit;
     for (const box of boxes) for (const [kind, rate] of Object.entries(rest)) if (Math.random() < rate * dt) make[kind](box, colour);
 
@@ -280,6 +274,7 @@ export function createEffects(overDice, overButton) {
   function paintButton(dt) {
     const { ctx, height } = button;
     button.clear();
+    blood = FRESH;
     if (spill.length) rim(ctx, [edgeOfButton.left + 14, edgeOfButton.bottom], [edgeOfButton.left + edgeOfButton.width - 14, edgeOfButton.bottom], 3.5);
     for (const drip of spill) {
       const drop = flow(drip, dt);
@@ -347,7 +342,7 @@ export function createEffects(overDice, overButton) {
       const { burst = {}, colour } = HABITS[skin] ?? {};
       const share = Math.min(1, 4 / found.length); // many dice give off less each
       for (const box of found) {
-        for (const kind of ['smoke', 'spark', 'glint', 'blood']) {
+        for (const kind of ['smoke', 'spark', 'blood']) {
           for (let i = 0; i < Math.ceil((burst[kind] ?? 0) * share); i++) make[kind](box, burst.colour ?? colour, true);
         }
       }

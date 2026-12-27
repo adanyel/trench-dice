@@ -20,7 +20,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
 | Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), then `Game` (`Players`, `View`, `Keep dice after roll`) and `App` (`Visual effects`, `Background music`, `Dice and voice sounds`), `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready). In small letters at the bottom, the installed version: its number, date and commit |
 | Changing dice | Holding a die for 4 seconds opens `Style` on the dice; there a tap on an empty part of the page closes it, like `Close` |
-| Look | Six illustrated themes and one in solid colours chosen by the player; twelve kinds of dice, usable with any theme |
+| Look | Six illustrated themes and one in solid colours chosen by the player; 24 kinds of dice, usable with any theme, and dice of their own for `Bloodbath` and `Deadly` |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
 | Distribution | Web app on GitHub Pages, public repository with the code only |
@@ -38,7 +38,7 @@ Held down for more than a quarter of a second, `Roll` keeps the dice whirling un
 
 ## Bloodbath
 
-1. Tap `Bloodbath` at the top left: one tap on, one tap off. When on it is enamelled red, the whole screen turns red, the 3 demonic dice appear ready and `Roll` becomes `Bloodbath`.
+1. Tap `Bloodbath` at the top left: one tap on, one tap off. When on it is enamelled red, the whole screen turns red, the 3 dice of a Bloodbath appear ready and `Roll` becomes `Bloodbath`.
 2. If the weapon is DEADLY, tap `Deadly` beside it. The two are separate, as in the rulebook: either one adds 3 dice together, both add 4. `Deadly` alone turns the screen cold and grey. `Injury modifier` is in the panel below them.
 3. Set +1D or -1D as usual and tap the `Bloodbath` button at the bottom.
 4. The screen stays red until the dice stop, then goes back to normal: Bloodbath and `Deadly` last one roll, because two in a row are rare. Switching either on starts from three dice, or four with both, whatever modifier was set before. The dice of the result stay demonic.
@@ -154,11 +154,11 @@ The dice give something off, a little while they lie still and more when they la
 
 | Dice | At rest | Landing |
 |---|---|---|
-| Bloodbath and Demon | Blood runs down the faces and drips from the lower edge | Drops fly |
-| Gunmetal, Brass | Now and then a glint | Sparks |
+| Demon, Gore, Hide, Altar, Brimstone | Blood runs down the faces and drips from the lower edge | Drops fly |
+| Gunmetal, Brass | Nothing | Sparks |
 | Obsidian | Dark smoke | Dark smoke |
-| Marble | Now and then a glint | White dust |
-| Lapis | Golden glints | Glints |
+| Marble | Nothing | White dust |
+| Lapis | Nothing | A little smoke |
 | Plague | Green vapour and bubbles | Green cloud |
 | Embers | Smoke and sparks | Sparks and smoke |
 | Default | A faint band of light | Dust |
@@ -166,8 +166,8 @@ The dice give something off, a little while they lie still and more when they la
 | Flesh | A dark stain under it | Drops of blood |
 | Trench | Nothing | Dust |
 | Relic | A thread of smoke, as from a candle | Smoke |
-| Mosaic | Now and then a glint | Glints |
-| Spikes | A little smoke, now and then a glint | Sparks |
+| Mosaic | Nothing | A little smoke |
+| Spikes | A little smoke | Sparks |
 | Serpent | Green vapour | Green cloud |
 | Thorns, Fangs | Nothing | Drops of blood |
 | Plain | A faint band of light | Nothing |

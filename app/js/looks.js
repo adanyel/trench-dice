@@ -5,11 +5,15 @@ import { PIPS, SIXES, inkOn, picture } from './symbols.js';
 const KEY = 'trench-dice-look';
 
 // `tint` colours the whole scene, by `strength`, so it matches the dice.
-// Those of one kind stand together: drawn, bone, soft and wooden, precious, metal and stone.
+// Those of one kind stand together: drawn, demonic, bone, soft and wooden, precious, metal and stone.
 export const DICE = [
   { id: 'bone', name: 'Default' }, // flat, in cream; its id is older than its name
   { id: 'plain', name: 'Plain', strength: 0.5 }, // tinted with the colour picked for it
   { id: 'blood', name: 'Demon', tint: '#d0301a', strength: 0.4 },
+  { id: 'gore', name: 'Gore', tint: '#b3241a', strength: 0.4 },
+  { id: 'hide', name: 'Hide', tint: '#c2381e', strength: 0.4 },
+  { id: 'altar', name: 'Altar', tint: '#a8402c', strength: 0.4 },
+  { id: 'brimstone', name: 'Brimstone', tint: '#e8501c', strength: 0.4 },
   { id: 'bones', name: 'Bones' },
   { id: 'thorns', name: 'Thorns', tint: '#b8764a', strength: 0.4 },
   { id: 'relic', name: 'Relic', tint: '#d9a45a', strength: 0.4 },
@@ -22,6 +26,7 @@ export const DICE = [
   { id: 'serpent', name: 'Serpent', tint: '#4f9a5a', strength: 0.5 },
   { id: 'marble', name: 'Marble', tint: '#cfc4b4', strength: 0.6 },
   { id: 'iron', name: 'Gunmetal', tint: '#7f95a8', strength: 0.5 },
+  { id: 'deadly', name: 'Iron', tint: '#9fb0ae', strength: 0.5 },
   { id: 'spikes', name: 'Spikes', tint: '#a34a34', strength: 0.5 },
   { id: 'fangs', name: 'Fangs', tint: '#8a2a2e', strength: 0.5 },
   { id: 'obsidian', name: 'Obsidian', tint: '#6f7488', strength: 0.72 },
@@ -34,7 +39,8 @@ export const COLOURS = {
   dice: { name: 'Dice colour', swatches: ['#e8dcc2', '#a3191a', '#c98f2b', '#4e7a35', '#2b5fae', '#7a3f9c', '#1c1b20'] },
 };
 
-const FIRST = { skin: 'bone', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
+// `bath` and `weapon` are the dice of a Bloodbath and of a DEADLY weapon, the same for every player.
+const FIRST = { skin: 'bone', bath: 'gore', weapon: 'deadly', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
 const look = { ...FIRST };
 // The dice of the second player, who shares everything else. Until they choose, they get dice unlike the first player's.
 const FIRST_OTHER = { skin: null, pips: null, six: null, dice: '#2b5fae' };
@@ -141,6 +147,7 @@ export function startLook() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
     if (DICE.some((d) => d.id === saved.skin)) look.skin = saved.skin;
+    for (const part of ['bath', 'weapon']) if (DICE.some((d) => d.id === saved[part])) look[part] = saved[part];
     for (const part of Object.keys(COLOURS)) if (isColour(saved[part])) look[part] = saved[part];
     const { second, third, fourth } = saved;
     for (const [mine, from] of [[look, saved], [other, second], [more[3], third], [more[4], fourth]]) {
@@ -157,6 +164,9 @@ export function startLook() {
 
 // As seen by whoever has the phone.
 export const currentLook = () => ({ ...look, ...dice() });
+
+// The dice of a roll that has its own, given what `ownDice` says of it: 'blood' for a Bloodbath, 'deadly' for a DEADLY weapon.
+export const skinOf = (own) => (own === 'blood' ? look.bath : own === 'deadly' ? look.weapon : dice().skin);
 
 // The dice go to whoever has the phone; the background and the button are the same for all.
 export function setLook({ skin, dice: colour, pips, six, ...shared }) {
@@ -187,7 +197,7 @@ function save() {
 const inUse = () => Array.from({ length: Math.max(2, sharing) }, (_, i) => diceOf(i + 1));
 const held = new Map();
 export function fetchDice(arrived) {
-  const mine = [...new Set([...inUse().map(({ skin }) => skin), 'deadly'])];
+  const mine = [...new Set([...inUse().map(({ skin }) => skin), look.bath, look.weapon])];
   const lights = [...new Set(mine.map((id) => LIGHT[id] ?? 'wide'))];
   const wanted = new Map([...mine.filter(isModelled).map((id) => [`pieces/dice/${id}.webp`, id]), ...lights.map((size) => [`pieces/embers/${size}.webp`, null])]);
   for (const src of held.keys()) if (!wanted.has(src)) held.delete(src);
@@ -211,8 +221,7 @@ const LIGHT = { flesh: 'flesh', iron: 'plate', deadly: 'plate', brass: 'plate', 
 const kept = [];
 const carved = new Set();
 export function fetchSymbols(arrived, all = false) {
-  const mine = inUse();
-  const wanted = mine.flatMap(({ skin, dice, pips, six }) => [inkOn(skin, isLight(dice)), 'gold', 'pale']
+  const wanted = inUse().flatMap(({ skin, dice, pips, six }) => [skin, look.bath, look.weapon].map((one) => inkOn(one, isLight(dice)))
     .flatMap((ink) => [pips !== 'dots' && picture(pips, ink), six !== 'normal' && picture(six, ink)]));
   if (all) {
     const { skin, dice: colour } = currentLook(), ink = inkOn(skin, isLight(colour));

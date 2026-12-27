@@ -1,4 +1,5 @@
-# Packs the renders of faces.py into the small pictures the app loads. usage: pack.py RENDERS APP
+# Packs the renders of faces.py into the small pictures the app loads. usage: pack.py RENDERS APP [SKIN ...]
+# With names, only the faces of those dice.
 #   pieces/dice/SKIN.webp     5 x 5 faces: 1 to 6, the pictures for the six, a blank one
 #   pieces/embers/SIZE.webp   light leaking out of those pictures: two lights that take turns, then the eyes
 #   pieces/carved/INK-SIX     the pictures alone, for dice that are drawn in CSS
@@ -11,9 +12,13 @@ R, APP = sys.argv[1] + '/', sys.argv[2] + '/'
 W = 220
 SIX = 'skull goat nails pentagram sigil cross invert keys grail antioch pilgrims sultan legion fly serpent'.split()
 HOLY = {'nails', 'cross', 'keys', 'grail', 'antioch', 'pilgrims', 'sultan'}
-SKINS = 'flesh bone iron brass obsidian marble plague lapis ember trench relic sultan serpent spikes thorns fangs'.split()
+SKINS = 'flesh bone iron brass obsidian marble plague lapis ember trench relic sultan serpent spikes thorns fangs gore hide altar brimstone'.split()
+ONLY = sys.argv[3:]
+DOTS = [[(50, 50)], [(28, 28), (72, 72)], [(26, 26), (50, 50), (74, 74)], [(28, 28), (72, 28), (28, 72), (72, 72)],
+        [(27, 27), (73, 27), (50, 50), (27, 73), (73, 73)], [(28, 25), (72, 25), (28, 50), (72, 50), (28, 75), (72, 75)]]
 SPIKY = {'spikes', 'thorns', 'fangs'}  # their tiles show a little more, for the spikes
-INLAID = {'trench', 'relic', 'sultan', 'serpent', 'spikes', 'fangs'}  # what is cut in is filled with gold, wax, iron or tooth
+DEMONIC = {'gore', 'hide', 'altar', 'brimstone'}  # lit from inside
+INLAID = DEMONIC | {'trench', 'relic', 'sultan', 'serpent', 'spikes', 'fangs'}  # what is cut in is filled with gold, wax, iron or tooth
 WIDE = lambda skin: 1.12 if skin in SPIKY else 1.05
 SIZE = {'iron': .74, 'brass': .74, 'lapis': .74, 'flesh': .8, 'spikes': .7, 'thorns': .7, 'fangs': .7}  # how much of the face a picture takes; the others .86
 for d in ('dice', 'embers'): os.makedirs(APP + 'pieces/' + d, exist_ok=True)
@@ -73,7 +78,7 @@ def ember(u, seed, holy):
     return np.dstack([rgb, a])
 
 
-for name, skin in (('wide', 'bone'), ('plate', 'iron'), ('flesh', 'flesh'), ('small', 'thorns')):
+for name, skin in () if ONLY else (('wide', 'bone'), ('plate', 'iron'), ('flesh', 'flesh'), ('small', 'thorns')):
     rows = [[], [], []]
     for i, sym in enumerate(SIX):
         B, eyes = body(SIZE.get(skin, .86), sym, WIDE(skin)); u = np.maximum(B, cut(skin, sym)); holy = sym in HOLY
@@ -81,7 +86,7 @@ for name, skin in (('wide', 'bone'), ('plate', 'iron'), ('flesh', 'flesh'), ('sm
         rows[2].append(np.dstack([np.full((W, W, 3), np.array((232, 192, 106) if holy else (240, 78, 18)) / 255), eyes]))
     save(np.concatenate([np.concatenate(r, 1) for r in rows]), f'pieces/embers/{name}.webp', quality=62, alpha_quality=80)
 
-for skin in SKINS + ['deadly']:
+for skin in ONLY or SKINS + ['deadly']:
     of = 'iron' if skin == 'deadly' else skin
     m = np.concatenate([load(f'f-{of}.png'), load(f'b-{of}.png')], 1)
     if skin == 'flesh':
@@ -96,11 +101,16 @@ for skin in SKINS + ['deadly']:
             c = t[..., :3] * (1 - k) + np.array([.02, .008, .008]) * k
             t[..., :3] = c * (1 - B[..., None]) + ((c - .4) * 1.15 + .38) * B[..., None]
         elif skin != 'flesh': t[..., :3] *= .88  # so that a six stands out
-        t[..., :3] = 1 - (1 - np.clip(t[..., :3], 0, 1)) ** (1.45 if skin == 'flesh' else 1.25)  # the scenes are dark
+        if skin == 'brimstone' and i < 6:  # its cracks must not be taken for dots
+            y, x = np.mgrid[0:W, 0:W] / W * 105 - 2.5
+            far = np.min([np.hypot(x - cx, y - cy) for cx, cy in DOTS[i]], 0)
+            t[..., :3] *= (1 - .42 * step(11, 14, far))[..., None]
+        t[..., :3] = 1 - (1 - np.clip(t[..., :3], 0, 1)) ** (1.45 if skin == 'flesh' else 1.08 if skin in DEMONIC else 1.25)  # the scenes are dark
         out.append(t)
     out += [0 * out[0]] * (25 - len(out))
     save(np.concatenate([np.concatenate(out[r * 5:r * 5 + 5], 1) for r in range(5)]), f"pieces/dice/{'bones' if skin == 'bone' else skin}.webp", quality=82)
 
+if ONLY: sys.exit()
 for ink, skin in (('gold', 'lapis'), ('pale', 'iron'), ('dark', 'bone')):
     m = load(f'f-{skin}.png')
     for i, sym in enumerate(SIX):
