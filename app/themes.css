@@ -50,15 +50,15 @@
 [data-animated] .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Upright: the total clear of the bar and the dice as large as the screen allows, in a tray that never changes height */
 @media (orientation: portrait), (min-height: 501px) {
-  [data-animated] .result { padding: 8px 0 6px; }
-  [data-animated] .dice, [data-animated] .dice[data-size] { --row: 2; --gap: 14px; --die: min((100cqw - 10px - (var(--row) - 1) * var(--gap)) / var(--row), var(--most)); --most: min(26cqh, 150px); height: min(34cqh, 240px); max-width: none; width: calc(var(--row) * (var(--die) + var(--gap))); gap: 10px var(--gap); }
-  [data-animated] .dice[data-size="large"]:has(.die:nth-child(3)) { --row: 3; --most: min(24cqh, 120px); }
-  [data-animated] .dice[data-size="medium"] { --row: 4; --gap: 12px; --most: min(24cqh, 110px); }
-  [data-animated] .dice[data-size="medium"]:has(.die:nth-child(5)), [data-animated] .dice[data-size="small"] { --row: 3; --gap: 12px; --most: min(16cqh, 112px); }
-  [data-animated] .dice[data-size="small"]:has(.die:nth-child(7)) { --row: 4; --gap: 10px; }
-  [data-animated] .dice[data-size="small"]:has(.die:nth-child(9)) { --row: 5; }
-  [data-animated] .dice[data-size="tiny"] { --row: 6; --gap: 8px; --most: min(16cqh, 80px); }
-  [data-animated] .die { perspective: 1400px; } /* so large, the dice would swell and touch */
+  :is([data-animated], [data-theme="plain"]) .result { padding: 8px 0 6px; }
+  :is([data-animated], [data-theme="plain"]) .dice, :is([data-animated], [data-theme="plain"]) .dice[data-size] { --row: 2; --gap: 14px; --die: min((100cqw - 10px - (var(--row) - 1) * var(--gap)) / var(--row), var(--most)); --most: min(26cqh, 150px); height: min(34cqh, 240px); max-width: none; width: calc(var(--row) * (var(--die) + var(--gap))); gap: 10px var(--gap); }
+  :is([data-animated], [data-theme="plain"]) .dice[data-size="large"]:has(.die:nth-child(3)) { --row: 3; --most: min(24cqh, 120px); }
+  :is([data-animated], [data-theme="plain"]) .dice[data-size="medium"] { --row: 4; --gap: 12px; --most: min(24cqh, 110px); }
+  :is([data-animated], [data-theme="plain"]) .dice[data-size="medium"]:has(.die:nth-child(5)), :is([data-animated], [data-theme="plain"]) .dice[data-size="small"] { --row: 3; --gap: 12px; --most: min(16cqh, 112px); }
+  :is([data-animated], [data-theme="plain"]) .dice[data-size="small"]:has(.die:nth-child(7)) { --row: 4; --gap: 10px; }
+  :is([data-animated], [data-theme="plain"]) .dice[data-size="small"]:has(.die:nth-child(9)) { --row: 5; }
+  :is([data-animated], [data-theme="plain"]) .dice[data-size="tiny"] { --row: 6; --gap: 8px; --most: min(16cqh, 80px); }
+  :is([data-animated], [data-theme="plain"]) .die { perspective: 1400px; } /* so large, the dice would swell and touch */
 }
 [data-animated] .halo { position: relative; isolation: isolate; }
 [data-animated] .halo::before {

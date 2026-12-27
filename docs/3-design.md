@@ -62,7 +62,7 @@ Default (flat, in cream), Bones, Flesh, Demon, Gore, Hide, Altar, Brimstone, Iro
 - To keep the dice from blending into a scene of the same colour they get more light, a pale edge and a dark shadow behind.
 - A Bloodbath and a `Deadly` roll have dice of their own, Gore and Iron until the player picks others at the top of the `Dice` shelf. The choice is the same for every player: the red or the cold light says what is being rolled, whatever the dice.
 - Gore, Hide, Altar and Brimstone are Demon in 3D: wet blood over stone, scales, an altar and burning slag, with dots and pictures that glow from inside. Their blood is darker than the one on the button.
-- In Front Line, Poison Fog and Hellfire the total stands clear of the bar and the dice fill the width: up to four in a row, then two rows, in a tray of fixed height so that nothing moves.
+- In Front Line, Poison Fog, Hellfire and Plain Colours the total stands clear of the bar and the dice fill the width: up to four in a row, then two rows, in a tray of fixed height so that nothing moves.
 - Discarded dice are darker, struck through **and** smaller. The stroke is the cut of a blade, dark inside with a broken bright edge, three of them in turn; a plain line looked drawn on top. All three signs are needed: on dark materials the shade alone would not be enough.
 
 - All but Default, Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
