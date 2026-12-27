@@ -100,6 +100,7 @@
 .single .places[hidden] { display: none; }
 .single .hint { position: absolute; bottom: calc(var(--below) + 20px); margin: 0; padding: 6px 16px; border-radius: 8px; background: #070403; font-size: 1rem; color: #a89981; }
 main:has(.single:not([hidden])) .sky { z-index: 2; }
+:root main:has(.single:not([hidden])) .stepper { visibility: hidden; } /* in the Dice view it would stand over the D6 */
 @media (orientation: landscape) and (max-height: 500px) {
   .single { gap: 4px; }
   .single { --one: 92px; }

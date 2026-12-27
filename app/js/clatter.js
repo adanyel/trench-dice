@@ -5,7 +5,7 @@ const MATTER = {
   bone: { low: 210, high: 3600, parts: 16, fade: 0.05, tilt: 1, dirt: 0.5, dust: 0.05, thump: 0.7, seconds: 0.42 },
   stone: { low: 95, high: 1900, parts: 18, fade: 0.07, tilt: 1.25, dirt: 0.9, dust: 0.12, thump: 1, seconds: 0.63 },
   metal: { low: 130, high: 4200, parts: 26, fade: 0.42, tilt: 0.75, dirt: 0.35, dust: 0.03, thump: 0.9, seconds: 1.7 },
-  glass: { low: 480, high: 6200, parts: 20, fade: 0.12, tilt: 0.5, dirt: 0.6, dust: 0.1, thump: 0.55, seconds: 0.74, shards: 9 },
+  slab: { low: 88, high: 1500, parts: 20, fade: 0.09, tilt: 1.15, dirt: 0.65, dust: 0.14, thump: 1.2, seconds: 0.8, shards: 7 }, // volcanic glass, by the block
   ember: { low: 110, high: 1700, parts: 14, fade: 0.05, tilt: 1.2, dirt: 1, dust: 0.2, thump: 0.9, seconds: 1.15, crackle: 46 },
   flesh: { low: 70, high: 500, parts: 6, fade: 0.05, tilt: 1.4, dirt: 0.2, dust: 0.04, thump: 1.3, seconds: 0.63, wet: true },
 };
@@ -16,7 +16,7 @@ const DRIVE = 5.5; // pushed until it breaks: what makes the low part heard on a
 const MADE_OF = {
   bone: 'bone', bones: 'bone', plain: 'bone', iron: 'metal', brass: 'metal', deadly: 'metal', marble: 'stone', lapis: 'stone',
   sultan: 'stone', serpent: 'stone', spikes: 'metal', trench: 'bone', relic: 'bone', thorns: 'bone', fangs: 'bone',
-  obsidian: 'glass', ember: 'ember', flesh: 'flesh', blood: 'flesh', plague: 'flesh',
+  obsidian: 'slab', ember: 'ember', flesh: 'flesh', blood: 'flesh', plague: 'flesh',
 };
 export const material = (skin) => MADE_OF[skin] ?? 'bone';
 
@@ -58,8 +58,8 @@ export function knock(kind, rate, chance = Math.random) {
     phase += (2 * Math.PI * (48 + 105 * Math.exp(-t / 0.022))) / rate;
     data[i] += 0.97 * m.thump * Math.sin(phase) * Math.exp(-t / 0.135) * Math.min(1, t * 900);
   }
-  for (let n = m.crackle ?? 0; n > 0; n--) grit(Math.floor(data.length * 0.9 * chance() ** 1.7), between(0.0006, 0.004), 0.25 + 1.3 * chance() ** 4, 0.9);
-  for (let n = m.shards ?? 0; n > 0; n--) ring(DEEP * between(2300, 6000), between(0.02, 0.07), between(0.03, 0.14), Math.floor(rate * between(0.03, 0.3)));
+  for (let n = m.crackle ?? 0; n > 0; n--) grit(Math.floor(data.length * 0.9 * chance() ** 1.7), between(0.0006, 0.004), 0.25 + 1.3 * chance() ** 4, 0.4);
+  for (let n = m.shards ?? 0; n > 0; n--) ring(DEEP * between(620, 1500), between(0.03, 0.08), between(0.05, 0.16), Math.floor(rate * between(0.03, 0.3)));
   if (m.wet) { // gristle, then something that lets go
     const start = between(300, 420), grip = between(17, 26);
     let low = 0, band = 0;
@@ -84,6 +84,7 @@ const rnd = (low, high) => low + Math.random() * (high - low);
 const KINDS = 3; // different knocks of each material, further varied by speed
 const MOST = 5; // knocks at once: more is only a din
 const SPREAD = 0.028; // seconds between one die and the next: see throw.js
+const IN_HAND = 700; // Hz: above this a hand lets little through
 const BOUNCE = 0.29; // and until they fall back
 
 const fill = (rate, seconds, each) => {
@@ -109,6 +110,13 @@ export function createClatter(ctx, end) {
   const echo = ctx.createConvolver(), far = ctx.createGain();
   far.gain.value = 0.42;
   far.connect(echo).connect(end);
+
+  // Dice in a closed hand: nothing sharp comes out, whatever they are made of.
+  const hand = ctx.createBiquadFilter();
+  hand.type = 'lowpass';
+  hand.frequency.value = IN_HAND;
+  hand.Q.value = 0.5;
+  hand.connect(end);
 
   const keep = (what, data) => {
     made[what].push(data);
@@ -142,7 +150,7 @@ export function createClatter(ctx, end) {
     return made[kind][Math.floor(rnd(0, made[kind].length))];
   };
 
-  const play = (sound, at, loud, speed = 1, pan = 0, distant = 0) => {
+  const play = (sound, at, loud, speed = 1, pan = 0, distant = 0, through = end) => {
     if (!sound) return;
     const source = ctx.createBufferSource(), level = ctx.createGain(), side = ctx.createStereoPanner(), away = ctx.createGain();
     source.buffer = sound;
@@ -150,19 +158,19 @@ export function createClatter(ctx, end) {
     level.gain.value = loud;
     side.pan.value = pan;
     away.gain.value = distant;
-    source.connect(level).connect(side).connect(end);
+    source.connect(level).connect(side).connect(through);
     side.connect(away).connect(far);
     source.onended = () => { side.disconnect(); away.disconnect(); };
     source.start(at);
   };
-  const hit = (kind, at, loud, speed, distant = 1) => play(some(kind), at, loud, speed, rnd(-0.4, 0.4), distant);
+  const hit = (kind, at, loud, speed, distant, through) => play(some(kind), at, loud, speed, rnd(-0.4, 0.4), distant ?? 1, through);
 
   // `count` dice touch the planks now, one after the other, and bounce once. Meat stays where it falls.
   function land(kind, count) {
     const heard = Math.min(count, MOST), gap = (SPREAD * (count - 1)) / Math.max(1, heard - 1), now = ctx.currentTime;
     for (let i = 0; i < heard; i++) {
       hit(kind, now + i * gap + rnd(0, 0.012), rnd(0.75, 1) / Math.sqrt(heard), rnd(0.88, 1.1));
-      if (kind !== 'flesh' && i < 3) hit(kind, now + BOUNCE + i * gap + rnd(0, 0.03), rnd(0.2, 0.32), rnd(1.05, 1.25));
+      if (kind !== 'flesh' && i < 3) hit(kind, now + BOUNCE + i * gap + rnd(0, 0.03), rnd(0.2, 0.32), rnd(0.92, 1.08));
     }
     play(made.gun?.[0], now + 0.02, 0.3);
   }
@@ -182,8 +190,8 @@ export function createClatter(ctx, end) {
       const kind = material(skin);
       some(kind);
       const timer = setInterval(() => {
-        if (ctx.state === 'running') hit(kind, ctx.currentTime + rnd(0, 0.04), rnd(0.07, 0.17), rnd(1.25, 1.7), 0.4);
-      }, kind === 'flesh' ? 150 : 85);
+        if (ctx.state === 'running') hit(kind, ctx.currentTime + rnd(0, 0.04), rnd(0.12, 0.28), rnd(0.62, 0.86), 0, hand);
+      }, kind === 'flesh' ? 150 : 110);
       return () => clearInterval(timer);
     },
   };
