@@ -131,12 +131,8 @@ function apply() {
   style.setProperty('--glow', tint?.colour ?? 'var(--ember, #e8551a)');
   style.setProperty('--tint-strength', tint?.strength ?? 0);
   style.setProperty('--theirs', theirs());
-  // The enamel of the button is red, so turning it by the hue gives the wanted colour.
-  const [degrees, saturation] = tint ? hue(tint.colour) : [0, 1];
-  style.setProperty('--turn', `${degrees}deg`);
-  style.setProperty('--vivid', Math.round((0.1 + saturation * 1.2) * 100) / 100);
   const now = { ...currentLook() };
-  if (holder > 1) for (const part of ['screen', 'button']) now[part] = blend(now[part], tint?.colour ?? '#c98a2e', 0.4); // Plain Colours has no scene to tint
+  if (holder > 1) now.screen = blend(now.screen, tint?.colour ?? '#c98a2e', 0.4); // Plain Colours has no scene to tint
   for (const part of Object.keys(COLOURS)) {
     style.setProperty(`--${part}-colour`, now[part]);
     style.setProperty(`--${part}-ink`, ink(now[part]));

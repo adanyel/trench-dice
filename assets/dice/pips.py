@@ -1,6 +1,6 @@
 # The symbols that take the place of the dots, from the pictures for the six that pack.py makes. They are a third as
 # large, so they lose the empty space around and get stronger lines: bone as a woodcut, the others worked in old brass,
-# in worn bone, or cut into the face and burnt black.
+# in worn bone or in forged iron. The dark pictures for the six are made here too, in the same iron.
 #   python pips.py ../../app/pieces/carved
 # Needs numpy, scipy and Pillow.
 
@@ -43,7 +43,7 @@ def cloud(seed, size):  # uneven values between 0 and 1
 
 
 def worked(alpha, ink, seed):
-    """A shape in relief, or cut in when dark, lit from the top left: colour and cover."""
+    """A shape in relief, lit from the top left: colour and cover."""
     solid = alpha > .5
     deep = nd.distance_transform_edt(solid)
     stains, grain = cloud(seed, 5), cloud(seed + 50, 34)
@@ -51,19 +51,14 @@ def worked(alpha, ink, seed):
     height = bevel * np.sqrt(np.clip(1 - (1 - np.clip(deep / bevel, 0, 1)) ** 2, 0, 1)) + 2.2 * grain + 9 * stains
     gy, gx = np.gradient(nd.gaussian_filter(height, 2.2))
     lean = -(gx + gy) / np.sqrt(1 + gx ** 2 + gy ** 2) / 1.42  # 1 where it faces away from the light
-    if ink == 'dark':
-        near = np.exp(-deep / 9)
-        light = np.clip(.10 + .20 * grain * stains + .30 * np.clip(-lean, 0, 1) * near, 0, 1)[..., None]  # the far wall of the cut catches the light
-        lip = np.clip(np.roll(alpha, (9, 9), (0, 1)) - alpha, 0, 1) * .5  # and so does the edge beyond it
-        colour = np.array((.62, .42, .30)) * light * (1 - lip[..., None]) + np.array((1, .9, .74)) * lip[..., None]
-        return colour, np.maximum(alpha, lip)
-    face = np.clip(.86 - .62 * lean, .18, 1.3) * (.76 + .28 * grain)  # -lean: towards the light
+    face = np.clip(.84 - .85 * lean, .12, 1.45) * (.66 + .42 * grain)  # -lean: towards the light
     worn = ramp(stains, .22, .62)
     if ink == 'gold': low, high, hot = (.42, .20, .05), (1.08, .74, .30), (1, .93, .66)
+    elif ink == 'dark': low, high, hot = (.17, .09, .06), (.34, .29, .26), (.86, .78, .68)  # forged iron, rust in the hollows
     else: low, high, hot = (.56, .47, .35), (1.06, 1.01, .90), (1, 1, .97)
-    colour = (np.array(low) * (1 - worn[..., None]) + np.array(high) * worn[..., None]) * .35 + np.array(high) * .65
+    colour = (np.array(low) * (1 - worn[..., None]) + np.array(high) * worn[..., None]) * .5 + np.array(high) * .5
     colour = colour * face[..., None]
-    shine = (np.clip(-lean - .45, 0, 1) * 1.5)[..., None]
+    shine = (np.clip(-lean - .38, 0, 1) * 1.7)[..., None]
     colour = colour * (1 - shine) + np.array(hot) * shine
     under = nd.gaussian_filter(np.roll(alpha, (8, 8), (0, 1)), 6) * .85  # the shadow it throws on the face
     cover = 1 - (1 - alpha) * (1 - under)
@@ -93,5 +88,24 @@ for name, six in {**BONE, **FLAT}.items():
             bright = INKS['pale' if ink == 'dark' else ink]
             out = np.dstack([d + (b - d) * lit * (.92 if ink == 'dark' else 1) for d, b in zip(INKS['dark'], bright)] + [around])
             wear = (.66 + .2 * cloud(len(name) * 7, 5) + .24 * cloud(len(name) * 7 + 50, 34))[..., None]
-            out[..., :3] = out[..., :3] * wear * (1.04 if ink != 'gold' else np.array((1, .96, .86)))
+            round_ = (.42 + .78 * ramp(soft(light, 5), low, high * 1.02))[..., None]  # the hollows of the real bone, not one flat tone
+            out[..., :3] = out[..., :3] * wear * (1.12 if ink == 'gold' else .96) * round_ * (1.04 if ink != 'gold' else np.array((1, .96, .86)))
         Image.fromarray((np.clip(out, 0, 1) * 255).round().astype('uint8')).resize((SIDE, SIDE), Image.LANCZOS).save(f'{folder}/{ink}-{name}.webp', quality=86, method=6)
+
+
+def large_dark(six):  # the picture for the six on a light die
+    a = np.asarray(Image.open(f'{folder}/pale-{six}.webp').convert('RGBA')).astype(float) / 255
+    side = a.shape[0]
+    solid, light = a[..., 3], a[..., :3].mean(-1)
+    if six in FLAT.values() or six == 'keys':
+        big = np.asarray(Image.fromarray(solid.astype('f')).resize((BIG, BIG), Image.LANCZOS))
+        out = np.dstack(worked(ramp(np.clip(big, 0, 1), .25, .75), 'dark', len(six) * 5))
+    else:  # bone: the same light, on iron
+        low, high = np.percentile(light[solid > .8], [6, 95])
+        tone = np.clip((light - low) / (high - low), 0, 1)[..., None]
+        out = np.dstack([np.array((.05, .03, .025)) * (1 - tone) + np.array((.42, .36, .32)) * tone + np.array((.5, .46, .4)) * np.clip(tone - .72, 0, 1) * 2.4, solid])
+    Image.fromarray((np.clip(out, 0, 1) * 255).round().astype('uint8')).resize((side, side), Image.LANCZOS).save(f'{folder}/dark-{six}.webp', quality=88, method=6)
+
+
+for six in [*BONE.values(), *FLAT.values(), 'nails', 'sigil', 'keys']:
+    large_dark(six)

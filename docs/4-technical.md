@@ -56,7 +56,7 @@ app/                      everything that gets published
   icons/                  rendered by assets/dice
   manifest.webmanifest
   sw.js                   offline use
-assets/dice/              3D models of dice, pictures of the six, their embers, the small symbols (pips.py) and the icon
+assets/dice/              3D models of dice, pictures of the six, their embers, the small symbols (pips.py), the cut on discarded dice (cut.py) and the icon
 assets/trench.py          3D model of the trench, for Blender
 assets/voice.py           makes the recorded voice deep
 assets/pieces.py          models of the buttons, for Blender

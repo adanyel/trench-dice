@@ -8,10 +8,10 @@
   filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.75));
   text-shadow: 0 -1px 1px #000, 0 1px 0 rgb(255 235 205 / 0.25), 0 0 8px #000;
 }
-.roll { color: #f1e0c0; background-image: url(pieces/roll.webp); filter: hue-rotate(var(--turn)) brightness(0.92) saturate(calc(1.3 * var(--vivid))) drop-shadow(0 6px 6px rgb(0 0 0 / 0.75)); }
+.roll { color: #f1e0c0; background-image: url(pieces/roll.webp); filter: brightness(0.92) saturate(1.69) drop-shadow(0 6px 6px rgb(0 0 0 / 0.75)); }
 .stepper button:active, .roll:active { transform: translateY(2px); }
 .stepper button:active { filter: brightness(0.65); }
-.roll:active { filter: hue-rotate(var(--turn)) saturate(calc(1.3 * var(--vivid))) brightness(0.6); }
+.roll:active { filter: saturate(1.69) brightness(0.6); }
 .stepper button:focus-visible { border-radius: 50%; }
 .roll:focus-visible { border-radius: 20px; }
 .next { color: var(--quiet, #bfae95); }
@@ -28,7 +28,7 @@
 :is([data-animated], [data-theme="advanced"]) .scene::after { display: none; } /* tinted in fire.js instead */
 .bloodbath .scene::after { background: radial-gradient(circle at 50% 40%, #e0301c, #8c0a06); mix-blend-mode: multiply; opacity: 0.9; }
 .deadly .scene::after { background: #9fb0ae; opacity: 0.9; }
-.bloodbath .roll { --turn: 0deg; --vivid: 1; background-image: url(pieces/blood.webp); font: 600 2rem/1 var(--title); text-shadow: 0 0 3px #000, 0 0 8px #000, 0 2px 2px #000; }
+.bloodbath .roll { background-image: url(pieces/blood.webp); font: 600 2rem/1 var(--title); text-shadow: 0 0 3px #000, 0 0 8px #000, 0 2px 2px #000; }
 .bloodbath .roll::after {
   content: "";
   position: absolute;

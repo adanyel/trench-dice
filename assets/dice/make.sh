@@ -12,3 +12,4 @@ for skin in marble ember; do "$py" "$here/faces.py" -- "$work/ic-$skin-die.png" 
 "$py" "$here/contrast.py" "$here/../../app" # once: only on pictures just packed
 "$py" "$here/samples.py" "$here/../../app"
 "$py" "$here/pips.py" "$here/../../app/pieces/carved"
+"$py" "$here/cut.py" "$here/../../app/pieces/cut.webp"

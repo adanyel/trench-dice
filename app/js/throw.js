@@ -10,7 +10,7 @@ const FALL_MS = 760;
 const STAGGER_MS = 28;
 const FLICKER_MS = 420;
 
-const STRIKE = '<svg class="strike" viewBox="0 0 100 100"><path d="M12 88 88 12"/></svg>';
+const strike = (i) => `<span class="strike" style="--cut:${i % 3}"></span>`; // shown only on a die that doesn't count
 
 export const face = (value, look) => `<div class="face front">${faceArt(value, look)}</div>`;
 const cube = (value, look) => `<div class="cube" style="transform:rotateX(${TURN[value][0]}deg) rotateY(${TURN[value][1]}deg)">${
@@ -24,7 +24,7 @@ const size = (count) => (count <= 3 ? 'large' : count <= 5 ? 'medium' : count <=
 export function drawDice(box, values, solid) {
   box.dataset.size = size(values.length);
   const look = { ...currentLook(), ...wornBy(box) };
-  box.innerHTML = values.map((v) => `<div class="die">${solid ? cube(v, look) : face(v, look)}${STRIKE}</div>`).join('');
+  box.innerHTML = values.map((v, i) => `<div class="die">${solid ? cube(v, look) : face(v, look)}${strike(i)}</div>`).join('');
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
