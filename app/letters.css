@@ -45,9 +45,18 @@ body { font-family: var(--text); }
 .total, :is(.bloodbath, .deadly) .roll { font-family: var(--title); }
 .roll { font-family: var(--press); }
 .total, .roll { font-synthesis: none; }
-/* These two sit high on the line, and typewriter letters are wide. */
-:root[data-letters="gothic"] { --sink: 0.18; }
-:root[data-letters="dispatch"] { --sink: 0.38; --clock: 3.9rem; }
+/* How far each typeface has to come down to stand in the middle of its line: they all sit high */
+:root[data-letters="rebel"] { --sink: 0.28; }
+:root[data-letters="gothic"] { --sink: 0.28; }
+:root[data-letters="soldier"] { --sink: 0.27; }
+:root[data-letters="bible"] { --sink: 0.17; }
+:root[data-letters="cathedral"] { --sink: 0.25; }
+:root[data-letters="psalter"] { --sink: 0.19; }
+:root[data-letters="wire"] { --sink: 0.32; }
+:root[data-letters="gore"] { --sink: 0.39; }
+:root[data-letters="stencil"] { --sink: 0.32; }
+:root[data-letters="mud"] { --sink: 0.22; }
+:root[data-letters="dispatch"] { --sink: 0.48; --clock: 3.9rem; } /* typewriter letters are wide */
 [data-letters="dispatch"] .ground :is(.luck, .luck b) { font-size: 0.6875rem; }
 
 [data-letters="dispatch"] .chances dd { padding-bottom: 3px; }

@@ -30,7 +30,7 @@ test('hue and saturation', () => {
 });
 
 test('the second player starts with other dice and keeps their own once chosen', () => {
-  assert.equal(secondDice({ skin: 'bone' }, { skin: null }).skin, 'lapis');
+  assert.equal(secondDice({ skin: 'marble' }, { skin: null }).skin, 'lapis');
   assert.equal(secondDice({ skin: 'lapis' }, { skin: null }).skin, 'brass');
   assert.equal(secondDice({ skin: 'lapis' }, { skin: 'ember' }).skin, 'ember');
 });
@@ -46,7 +46,7 @@ test('two players never get the same light, whatever dice they pick', () => {
 
 test('dice of similar colours still give two lights that differ', () => {
   const dice = '#a3191a';
-  for (const [a, b] of [['bone', 'ember'], ['iron', 'marble'], ['marble', 'iron'], ['iron', 'obsidian'], ['lapis', 'obsidian'], ['blood', 'ember']]) {
+  for (const [a, b] of [['bone', 'ember'], ['marble', 'ember'], ['iron', 'deadly'], ['iron', 'obsidian'], ['lapis', 'obsidian'], ['blood', 'ember']]) {
     const picked = DICE.find((d) => d.id === b);
     assert.notEqual(secondLight({ skin: a, dice }, { skin: b, dice }).colour, picked.tint, `${a} and ${b}`);
   }
@@ -54,5 +54,5 @@ test('dice of similar colours still give two lights that differ', () => {
 });
 
 test('a Bloodbath and a DEADLY weapon have dice of their own', () => {
-  assert.deepEqual([skinOf(null), skinOf('blood'), skinOf('deadly')], ['bone', 'gore', 'deadly']);
+  assert.deepEqual([skinOf(null), skinOf('blood'), skinOf('deadly')], ['marble', 'gore', 'deadly']);
 });

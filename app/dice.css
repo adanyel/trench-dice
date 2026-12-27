@@ -1,4 +1,4 @@
-/* The dice. Default, Demon and Plain are drawn here and in style.css; the others are photographs of models, from assets/dice. */
+/* The dice. Ivory, Demon and Plain are drawn here and in style.css; the others are photographs of models, from assets/dice. */
 
 .modelled .face { background: none; box-shadow: none; }
 .modelled .face::before { content: ""; position: absolute; inset: 3%; border-radius: 15%; background: #0a0605; } /* behind the chipped edges */

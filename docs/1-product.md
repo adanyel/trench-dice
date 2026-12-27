@@ -161,7 +161,7 @@ The dice give something off, a little while they lie still and more when they la
 | Lapis | Nothing | A little smoke |
 | Plague | Green vapour and bubbles | Green cloud |
 | Embers | Smoke and sparks | Sparks and smoke |
-| Default | A faint band of light | Dust |
+| Ivory | A faint band of light | Dust |
 | Bones | Nothing | Dust |
 | Flesh | A dark stain under it | Drops of blood |
 | Trench | Nothing | Dust |

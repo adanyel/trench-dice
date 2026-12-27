@@ -1,5 +1,5 @@
 // What is cut into the faces of the dice: a symbol in place of each dot, and a picture of its own for the six.
-// Most dice are photographs of models (assets/dice), with the dots and the six already cut in. Default, Demon and Plain
+// Most dice are photographs of models (assets/dice), with the dots and the six already cut in. Ivory, Demon and Plain
 // are drawn in CSS and take the symbols as pictures, each in three inks, in a 100 x 100 box.
 
 export const PIPS = [

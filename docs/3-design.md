@@ -55,9 +55,9 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Dice
 
-Default (flat, in cream), Bones, Flesh, Demon, Gore, Hide, Altar, Brimstone, Iron, Gunmetal, Brass, Obsidian, Marble, Plague, Lapis, Embers, Trench, Relic, Mosaic, Spikes, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
+Marble (the first choice), Ivory (flat, in cream), Bones, Flesh, Demon, Gore, Hide, Altar, Brimstone, Iron, Gunmetal, Brass, Obsidian, Plague, Lapis, Embers, Trench, Relic, Mosaic, Spikes, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
 
-- The scene takes on the light of the chosen dice: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. The buttons stay red whatever the dice; only the one that passes the phone has the colour of the other player. Default and Bones leave the original colours; Plain Colours never changes its background.
+- The scene takes on the light of the chosen dice: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. The buttons stay red whatever the dice; only the one that passes the phone has the colour of the other player. Marble, Ivory and Bones leave the original colours; Plain Colours never changes its background.
 - The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
 - To keep the dice from blending into a scene of the same colour they get more light, a pale edge and a dark shadow behind.
 - A Bloodbath and a `Deadly` roll have dice of their own, Gore and Iron until the player picks others at the top of the `Dice` shelf. The choice is the same for every player: the red or the cold light says what is being rolled, whatever the dice.
@@ -65,7 +65,7 @@ Default (flat, in cream), Bones, Flesh, Demon, Gore, Hide, Altar, Brimstone, Iro
 - In Front Line, Poison Fog, Hellfire and Plain Colours the total stands clear of the bar and the dice fill the width: up to four in a row, then two rows, in a tray of fixed height so that nothing moves.
 - Discarded dice are darker, struck through **and** smaller. The stroke is the cut of a blade, dark inside with a broken bright edge, three of them in turn; a plain line looked drawn on top. All three signs are needed: on dark materials the shade alone would not be enough.
 
-- All but Default, Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
+- All but Ivory, Demon and Plain are photographs of 3D models: chipped, stained, lit from one side, never the same edge twice.
 - Five take after factions of the game, but never carry their names, which are trademarks: Trench is duckboard with spent cartridges for dots, Relic vellum with seals of red wax under tallow, Mosaic glazed tiles joined in brass, Spikes black iron with bloody spikes, Serpent wet scales inlaid with gold. Thorns wears a crown of thorns and Fangs has teeth all round. The spikes stick out of the face, which is smaller to make room.
 - The signs of the factions are our own, never their official marks: a shield over bayonets, a burning heart, a crescent with a star of eight points, a sword with horns, a fly, a serpent with seven heads.
 - In the air the dice are smaller: a cube that turns needs far more room than one lying flat, and they ran into each other. The lower rows land first.

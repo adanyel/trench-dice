@@ -5,9 +5,10 @@ import { PIPS, SIXES, inkOn, picture } from './symbols.js';
 const KEY = 'trench-dice-look';
 
 // `tint` colours the whole scene, by `strength`, so it matches the dice.
-// Those of one kind stand together: drawn, demonic, bone, soft and wooden, precious, metal and stone.
+// After the first choice, those of one kind stand together: drawn, demonic, bone, soft and wooden, precious, metal and stone.
 export const DICE = [
-  { id: 'bone', name: 'Default' }, // flat, in cream; its id is older than its name
+  { id: 'marble', name: 'Marble' }, // the first choice: it leaves every scene its own colours
+  { id: 'bone', name: 'Ivory' }, // flat, in cream
   { id: 'plain', name: 'Plain', strength: 0.5 }, // tinted with the colour picked for it
   { id: 'blood', name: 'Demon', tint: '#d0301a', strength: 0.4 },
   { id: 'gore', name: 'Gore', tint: '#b3241a', strength: 0.4 },
@@ -24,7 +25,6 @@ export const DICE = [
   { id: 'lapis', name: 'Lapis', tint: '#2f5fd0', strength: 0.72 },
   { id: 'sultan', name: 'Mosaic', tint: '#2f9fb0', strength: 0.6 },
   { id: 'serpent', name: 'Serpent', tint: '#4f9a5a', strength: 0.5 },
-  { id: 'marble', name: 'Marble', tint: '#cfc4b4', strength: 0.6 },
   { id: 'iron', name: 'Gunmetal', tint: '#7f95a8', strength: 0.5 },
   { id: 'deadly', name: 'Iron', tint: '#9fb0ae', strength: 0.5 },
   { id: 'spikes', name: 'Spikes', tint: '#a34a34', strength: 0.5 },
@@ -40,7 +40,7 @@ export const COLOURS = {
 };
 
 // `bath` and `weapon` are the dice of a Bloodbath and of a DEADLY weapon, the same for every player.
-const FIRST = { skin: 'bone', bath: 'gore', weapon: 'deadly', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
+const FIRST = { skin: 'marble', bath: 'gore', weapon: 'deadly', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
 const look = { ...FIRST };
 // The dice of the second player, who shares everything else. Until they choose, they get dice unlike the first player's.
 const FIRST_OTHER = { skin: null, pips: null, six: null, dice: '#2b5fae' };
@@ -75,7 +75,7 @@ const isCold = (light) => {
   return saturation > 0.1 && degrees > 150 && degrees < 290;
 };
 
-// Lights of one family look alike on the scene: Bone and Embers are both a warm fire, Gunmetal and Marble both grey.
+// Lights of one family look alike on the scene: Marble and Embers are both a warm fire, Gunmetal and Iron both grey.
 const family = (light) => {
   const [degrees, saturation] = light ? hue(light.colour) : [0, 1];
   return { grey: saturation < 0.3, tone: isCold(light) ? 'cold' : saturation > 0.2 && degrees > 60 && degrees <= 150 ? 'green' : 'warm' };
@@ -100,7 +100,7 @@ const dice = () => diceOf(holder);
 
 export const currentTint = () => LIGHTS[holder] ?? (holder === 2 ? secondLight(look, dice()) : lightFrom(look));
 
-// The light of whoever doesn't have the phone, for the button that is theirs. Bone keeps the fire of the scene.
+// The light of whoever doesn't have the phone, for the button that is theirs. Marble keeps the fire of the scene.
 const theirs = () => (sharing > 2 ? { colour: NOBODY } : holder === 2 ? lightFrom(look) : secondLight(look, secondDice(look, other)))?.colour ?? '#d9601f';
 
 export function setHolder(n, among) {
@@ -142,7 +142,7 @@ function apply() {
 export function startLook() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
-    if (DICE.some((d) => d.id === saved.skin)) look.skin = saved.skin;
+    if (DICE.some((d) => d.id === saved.skin)) look.skin = saved.skin === 'bone' && !saved.marble ? FIRST.skin : saved.skin; // the flat dice were called Default until Marble took their place
     for (const part of ['bath', 'weapon']) if (DICE.some((d) => d.id === saved[part])) look[part] = saved[part];
     for (const part of Object.keys(COLOURS)) if (isColour(saved[part])) look[part] = saved[part];
     const { second, third, fourth } = saved;
@@ -185,7 +185,7 @@ export function resetLook() {
 
 function save() {
   apply();
-  try { localStorage.setItem(KEY, JSON.stringify({ ...look, second: other, third: more[3], fourth: more[4] })); } catch { /* lasts until closing */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...look, marble: true, second: other, third: more[3], fourth: more[4] })); } catch { /* lasts until closing */ }
 }
 
 // Fetches the pictures of the dice in use ahead of time. Safari leaves a die clear when its picture arrives after it was drawn,
