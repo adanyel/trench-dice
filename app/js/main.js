@@ -74,7 +74,7 @@ const solid = () => currentTheme().id !== 'glass'; // glass panes flicker instea
 
 
 let shown = null; // the last roll, or null before the first one
-let waiting = false; // a Bloodbath or a DEADLY weapon was switched on and its dice are waiting to be thrown
+let waiting = false; // something was set since the last roll: the dice on screen are waiting to be thrown
 
 let worn = null; // what `ownDice` says of the dice on screen: a Bloodbath and a DEADLY weapon have dice of their own
 function wear(own) {
@@ -267,7 +267,7 @@ function step(by) {
   mod = Math.max(-MAX_MOD, Math.min(MAX_MOD, mod + by));
   showNext();
   if (rolling) return;
-  waiting = !!mod || bloody || deadly; // the dice on screen are the ones about to be thrown; back at 0, the last roll returns
+  waiting = true; // the dice on screen are the ones about to be thrown, also back at 0: the last roll is over
   redraw();
 }
 
@@ -661,7 +661,7 @@ function toggle(bath, weapon) {
   const on = bath > bloody || weapon > deadly;
   if (on) mod = 0; // three dice, or four with both, whatever was set before
   setInjury(bath, weapon);
-  waiting = !!mod || bloody || deadly;
+  waiting = true;
   openPanel(on ? 'bloodbath' : null);
   redraw();
 }

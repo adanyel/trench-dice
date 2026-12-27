@@ -97,7 +97,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Reading a roll
 
-- Before the roll, the dice on screen are the ones about to be thrown, blank: each `+` or `−` adds one. Back at 0, the last roll returns.
+- Before the roll, the dice on screen are the ones about to be thrown, blank: each `+` or `−` adds one. They stay blank back at 0 too: once the next roll is being set, the last one is only in the log.
 - Dice stay in the order they were rolled. The ones that don't count go dark and are struck through; nothing is moved or hidden.
 - An unlucky or lucky roll says so with the chance it had, in both modes: `Unlucky, chance of 7+: 81%`, `Super lucky, chance of 9+: 2.8%`. Other rolls say nothing. How rare the total was, as `1 in 259`, was tried and dropped: beside the odds of the single totals in the chart it only confused.
 - A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
