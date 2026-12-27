@@ -45,7 +45,7 @@ main[data-came="best"] :is(.total, .verdict) {
    Around it nothing can be tapped by mistake: one tap on it takes it back to 0, beside it are the halves. */
 @media (orientation: portrait), (min-height: 501px) {
   .dice-first[data-theme="advanced"] main .stepper {
-    position: absolute; z-index: 3; top: calc(var(--figures) - 74px - clamp(4px, var(--high) * 0.03, 30px)); left: 50%; translate: -50% 0;
+    position: absolute; z-index: 3; top: calc(var(--figures) - 74px - clamp(4px, var(--high) * 0.015, 14px)); left: 50%; translate: -50% 0;
     width: 150px; min-height: 48px; padding: 0; grid-template-columns: 1fr !important;
   }
   .dice-first[data-theme="advanced"] main .flanks { top: calc(var(--above) + 104px) !important; } /* well below Bloodbath and Deadly */

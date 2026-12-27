@@ -164,28 +164,32 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dice-first[data-theme="advanced"] .idle .dice .die { filter: brightness(0.8) drop-shadow(0 10px 14px #000); }
 /* Their number stands under the result: see outcome.css. */
 @media (orientation: portrait), (min-height: 501px) {
-  .dice-first[data-theme="advanced"] .result { padding-top: 50px; padding-bottom: 84px; }
+  .dice-first[data-theme="advanced"] .result { padding-top: 24px; padding-bottom: calc(52px + clamp(4px, var(--high) * 0.015, 14px)); }
+  /* The result stands right over the number of dice; the dice have all the rest. */
+  .dice-first[data-theme="advanced"] .tray { margin-block: auto; }
   .dice-first[data-theme="advanced"] .bar:has(.harm:not([hidden])) ~ .result { padding-top: 16px; }
 }
 /* On shorter screens the dice keep the size they have in the other view: there is no room for more. */
 @media (min-height: 601px) {
   /* What the bar and the percentages leave free: a bit less than two thirds for the dice, the rest for the total. */
-  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 330px); --tall-die: calc(var(--room) * 0.54); justify-content: center; gap: calc(var(--room) * 0.07); }
+  .dice-first[data-theme="advanced"] .result { --room: calc(100cqh - var(--above) - 330px); --tall-die: calc(var(--room) * 0.6); justify-content: flex-end; gap: calc(var(--room) * 0.07); }
   .dice-first[data-theme="advanced"] #dice[data-size] { --die: min(var(--wide-die), var(--tall-die)); gap: var(--between); max-width: calc(var(--across) * (var(--die) + var(--between))); }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --die: min(var(--wide-die), var(--tall-die)); }
-  .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(41cqw, 170px); --between: 20px; --across: 2; }
-  .dice-first[data-theme="advanced"] #dice[data-size="large"]:has(.die:nth-child(3)) { --wide-die: min(30.5cqw, 140px) !important; --between: 10px !important; --across: 3 !important; } /* always in one row: two and one read badly */
-  .dice-first[data-theme="advanced"] #dice:not([data-size="large"]) { --tall-die: calc((var(--room) * 0.6 - var(--between)) / 2); } /* two rows */
-  .dice-first[data-theme="advanced"] #dice[data-size="medium"] { --wide-die: min(27cqw, 124px); --between: 16px; --across: 3; }
-  .dice-first[data-theme="advanced"] #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: 124px; --across: 2; }
+  .dice-first[data-theme="advanced"] #dice[data-size="large"] { --wide-die: min(44.5cqw, 200px); --between: 20px; --across: 2; }
+  .dice-first[data-theme="advanced"] #dice[data-size="large"]:has(.die:nth-child(3)) { --wide-die: min(31cqw, 150px) !important; --between: 10px !important; --across: 3 !important; } /* always in one row: two and one read badly */
+  .dice-first[data-theme="advanced"] #dice:not([data-size="large"]) { --tall-die: calc((var(--room) * 0.74 - var(--between)) / 2); } /* two rows */
+  .dice-first[data-theme="advanced"] #dice[data-size="medium"] { --wide-die: min(30cqw, 140px); --between: 12px; --across: 3; }
+  .dice-first[data-theme="advanced"] #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: min(42cqw, 180px); --across: 2; }
   /* An injury roll: four stand two and two. */
-  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --wide-die: min(42cqw, 172px); --between: 20px; }
+  .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="large"] { --wide-die: min(44.5cqw, 200px); --between: 20px; }
   .dice-first[data-theme="advanced"] main:has(#extras:not([hidden])) #dice[data-size="medium"]:not(:has(.die:nth-child(5))) { --wide-die: min(39cqw, 160px); --tall-die: calc((var(--room) * 0.62 - 14px) / 2); --between: 14px; --across: 2; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"] { --wide-die: 20cqw; --between: 12px; --across: 4; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:not(:has(.die:nth-child(7))) { --wide-die: 27cqw; --across: 3; }
   .dice-first[data-theme="advanced"] #dice[data-size="small"]:has(.die:nth-child(9)) { --wide-die: 16cqw; --across: 5; }
   .dice-first[data-theme="advanced"] #dice[data-size="tiny"] { --wide-die: 13cqw; --between: 10px; --across: 6; }
   .dice-first[data-theme="advanced"] .total { font-size: clamp(2.75rem, calc(var(--room) * 0.34), 9rem); }
+  /* Before a roll the place of the total is kept, so that the dice do not move when it comes. */
+  .dice-first[data-theme="advanced"] .result.idle .halo { min-height: clamp(2.75rem, calc(var(--room) * 0.34), 9rem); align-content: center; }
   /* The line of a lucky roll takes its room from the total, so that the dice never reach their number. */
   .dice-first[data-theme="advanced"] .result:not(.idle):has(.fate:not([hidden])) { gap: calc(var(--room) * 0.03); }
   .dice-first[data-theme="advanced"] .result:has(.fate:not([hidden])) .total { font-size: clamp(2.75rem, calc(var(--room) * 0.24), 6rem); }
