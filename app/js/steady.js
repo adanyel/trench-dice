@@ -17,9 +17,11 @@ export function neverZoom() {
       if (!start || !event.cancelable) continue;
       const quick = event.timeStamp - last < QUICK_MS;
       last = event.timeStamp;
-      const target = start.on.closest(PRESSABLE);
-      if (target?.matches('input, label')) continue; // the colour picker only opens for a real tap
       const still = Math.hypot(t.clientX - start.x, t.clientY - start.y) < DRIFT;
+      const ticks = start.on.closest('.tick');
+      if (ticks && !quick && still) continue; // an iPhone only ticks for a tap of its own: see tick.js
+      const target = (ticks?.parentElement ?? start.on).closest(PRESSABLE);
+      if (target?.matches('input, label')) continue; // the colour picker only opens for a real tap
       if (start.free ? target?.matches('a') : !quick || !still) continue;
       event.preventDefault();
       // On the main screen a thumb may slide a little, as long as it lifts from the same button.

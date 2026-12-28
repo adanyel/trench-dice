@@ -16,6 +16,7 @@ import { USUAL, askTable, askWho, isSeating } from './seats.js';
 import { outcome } from './rules.js';
 import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
+import { addTick, allowTick, tick } from './tick.js';
 import { METALS, PIPS, SIXES } from './symbols.js';
 import { closeUp, drawDice, face, throwAgain, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
@@ -347,6 +348,7 @@ async function throwDice(whirled) {
       whirled,
       onImpact() {
         impact();
+        tick(25);
         effects.burst(skinNow(), found(), spread(), effectOf(worn));
       },
       onLand: () => sound.land(skinNow(), result.dice.length),
@@ -761,6 +763,7 @@ function showLively() {
   document.documentElement.classList.toggle('still', !lively);
   effects.allow(lively);
   setLively(lively);
+  allowTick(lively);
 }
 const sound = createSound();
 let loud = false; // a phone that starts to play by itself would be a nuisance at the table
@@ -1142,6 +1145,7 @@ $('roll').onpointerdown = ({ button, pointerId }) => {
 addEventListener('pointerup', ({ pointerId }) => { if (pointerId === finger) letGo(true); });
 addEventListener('pointercancel', ({ pointerId }) => { if (pointerId === finger) letGo(false); });
 addEventListener('blur', () => letGo(false));
+for (const id of ['roll', 'throw']) addTick($(id));
 $('roll').oncontextmenu = (event) => event.preventDefault();
 $('roll').onclick = () => {
   if (!held) throwDice(false); // the click that ends a long press is not another roll
