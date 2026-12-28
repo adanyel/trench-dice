@@ -129,7 +129,7 @@ The phone lies on the table between the players, always the same way round, and 
 - `Who is playing?` asks for number, names and sides. It opens for three or four, with a second tap on the same number in the menu, with the pencil in the log and with every `New game`. It never turns: it is a map of the table, and the keyboard of the phone doesn't turn either.
 - A Bloodbath is red for everyone.
 - Each player has dice of their own, which colour the light and `Roll`. Each picks them from the menu while holding the phone; they are remembered. Until then player 2 has Lapis, or Brass when player 1 already has cold dice. If both pick the same dice, player 2 still gets another light. The third starts with Fangs and a rose light, the fourth with Serpent and a green one, the colours they have in the log; those lights stay whatever dice they pick. Theme and background are shared.
-- Two players are `Faithful` and `Heretics`, three or four `Player 1` to `Player 4`, until they write a name. The name of who is playing is in the bottom left corner, and shows large in the middle while the screen turns.
+- Two players are `Faithful` and `Heretics`, three or four `Player 1` to `Player 4`, until they write a name. The name of who is playing is right under `Roll`, clear of the clock when the page is turned, and shows large in the middle while the screen turns.
 - `Your side` in the menu, under `Players` with two of them, gives the other side to whoever has the phone, and theirs to the opponent. It is remembered. Earlier games keep the names they were played with.
 - Every roll is saved with its player. Rolls made before the switch was on belong to player 1.
 - Each player keeps what they had set for the next roll until they roll: modifiers, `Bloodbath`, `Deadly` and, in the advanced mode, the kind of roll. A tap by mistake loses nothing. The last roll of that player is back on screen too; in the advanced mode the dice are blank.
@@ -147,7 +147,7 @@ The question after a game is which likely rolls failed, so luck is counted in ro
 - The limits were 2 chances in 3 and 1 in 3 at first, too common to be called luck.
 - Every other roll went as it could be expected, and does not count.
 
-The count, such as `3 unlucky, 1 lucky`, is always in very small letters in the bottom left corner and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped. Until the first lucky or unlucky roll it isn't there, or is only the name of the player. Two taps open the log: one, so close to `Roll`, opened it by mistake.
+The count, such as `3 unlucky, 1 lucky`, is always in very small letters right under `Roll` and covers the whole game. With two players it is about the one holding the phone, after their name. It changes when the dice have stopped. Until the first lucky or unlucky roll it isn't there, or is only the name of the player. Two taps open the log: one, so close to `Roll`, opened it by mistake.
 
 The app cannot know which rolls mattered most: it only knows which ones went against the odds. The chances are in [Dice](2-dice.md#luck).
 

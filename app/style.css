@@ -20,7 +20,7 @@
   --brass: #E3A857;
   --above: env(safe-area-inset-top);
   --below: env(safe-area-inset-bottom);
-  --foot: max(20px, var(--below) + 8px); /* room under Roll, clear of the home bar */
+  --foot: max(26px, var(--below) + 8px); /* room under Roll for who is playing, clear of the home bar */
   --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
 
@@ -57,6 +57,8 @@ body {
   font: 400 1.125rem/1.35 var(--text);
   font-variant-numeric: lining-nums;
 }
+/* With the page turned, what is under Roll is the clock or the notch, not a thin bar: the line stays wholly above it. */
+:root:is(.flipped, .quarter) .ground { --foot: calc(var(--below) + 26px) !important; }
 /* From the Home Screen, iOS blurs whatever lies behind the clock and offers no way to stop it.
    The scene fades to black there, so there is nothing left to blur. On body, which never turns with the second player. */
 .alone body::after {
@@ -454,7 +456,7 @@ dialog { border: 0; color: var(--bone); background: var(--sheet, var(--earth)); 
 
 /* Short phones */
 @media (max-height: 700px) {
-  .ground { padding-top: 8px; --foot: max(14px, var(--below) + 4px); }
+  .ground { padding-top: 8px; --foot: max(24px, var(--below) + 4px); }
   .stepper button { height: 56px; }
   .next { margin: 4px 0 8px; }
   .roll { height: 52px; }
