@@ -1,5 +1,6 @@
 // Keeps a full copy of the app on the device.
-// VERSION must change with every publication; the new copy takes over at the next opening.
+// VERSION must change with every publication; the new copy takes over at the next opening, or at once
+// when the version in the menu is tapped (js/update.js).
 const VERSION = 'dev';
 const PREFIX = 'trench-dice-';
 const CACHE = PREFIX + VERSION;
@@ -94,6 +95,7 @@ const FILES = [
   'js/steady.js',
   'js/symbols.js',
   'js/themes.js',
+  'js/update.js',
   'js/throw.js',
   'js/words.js',
   'fonts/grenze.woff2',
@@ -251,6 +253,10 @@ const FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) =>
     cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'take over') self.skipWaiting();
 });
 
 // GitHub Pages shares one address between projects: only remove our own old copies.

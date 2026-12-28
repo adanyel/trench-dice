@@ -47,6 +47,7 @@ app/                      everything that gets published
   js/scenes.js            drawn backgrounds (SVG)
   js/fire.js              animated trench (WebGL)
   js/knocks.js            works out the sounds of the dice in a worker, so that no tap waits for them
+  js/update.js            looks for a new version and puts it in place
   js/idle.js              tells when nobody has touched the app for a while
   photo/                  rendered 3D trench
   pieces/                 rendered buttons and dice surfaces

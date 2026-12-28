@@ -19,6 +19,7 @@ import { neverZoom } from './steady.js';
 import { METALS, PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
+import { createUpdate } from './update.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, withSign } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
@@ -1194,7 +1195,25 @@ if (COFFEE) {
 
 // The offline copy would hide edits while developing: on localhost it needs ?offline.
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-if ('serviceWorker' in navigator && (!local || location.search === '?offline')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {}); // without it the app still works online
+const offline = 'serviceWorker' in navigator && (!local || location.search === '?offline');
+const NEWS = {
+  ready: 'New version ready: tap to install',
+  checking: 'Looking for updates…',
+  loading: 'Installing the new version…',
+  latest: 'You have the latest version',
+  offline: 'No network: try again later',
+  failed: 'It did not work: try again',
+};
+const update = createUpdate({
+  workers: offline ? navigator.serviceWorker : null,
+  register: () => navigator.serviceWorker.register('sw.js'), // without it the app still works online
+  tell(state) {
+    $('version-note').textContent = NEWS[state];
+    $('version').classList.toggle('ready', state === 'ready');
+  },
+  reload: () => location.reload(),
+});
+$('version').onclick = update;
+if (offline) {
   navigator.serviceWorker.ready.then(() => { $('offline').textContent = 'The copy on this device is ready: rolls, log and themes work without a network.'; });
 }
