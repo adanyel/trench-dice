@@ -18,8 +18,8 @@ test('every face shows its value, whatever the symbol', () => {
 });
 
 test('a colour of the player\'s own goes on dots and symbols alike, photographs included', () => {
-  for (const modelled of [true, false]) for (const { id } of PIPS) for (let value = 1; value <= 6; value++) {
-    const art = faceArt(value, { pips: id, ink: '#c8281a', modelled });
+  for (const ink of ['#c8281a', 'metal-silver']) for (const modelled of [true, false]) for (const { id } of PIPS) for (let value = 1; value <= 6; value++) {
+    const art = faceArt(value, { pips: id, ink, modelled });
     assert.equal(used(art).length, value);
     used(art).forEach(exists); // the pale ones, until they are dyed
   }

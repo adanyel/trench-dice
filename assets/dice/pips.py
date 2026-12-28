@@ -96,7 +96,15 @@ for name, six in {**BONE, **FLAT}.items():
 def dot():  # for dots in a colour of the player's own: the app dyes the pale pictures
     y, x = np.mgrid[0:BIG, 0:BIG] - BIG / 2
     far = np.hypot(x, y) + 9 * (cloud(3, 5) - .5)
-    out = np.dstack(worked(np.clip((BIG / 2 - EDGE * 4 - 5 - far) / 3 + .5, 0, 1), 'pale', 11))
+    radius = BIG / 2 - EDGE * 4 - 10
+    alpha = np.clip((radius - far) / 3 + .5, 0, 1)
+    dome = radius * .62 * np.sqrt(np.clip(1 - (far / radius) ** 2, 0, 1)) + 5 * cloud(4, 6) + 1.6 * cloud(5, 30)  # a hammered stud
+    gy, gx = np.gradient(nd.gaussian_filter(dome, 3))
+    toward = (.52 * gx + .62 * gy + 1) / np.sqrt(1 + gx ** 2 + gy ** 2) / 1.29  # 1 where it faces the light, top left
+    light = np.clip(.3 + .56 * np.clip(toward, 0, 1) ** 1.3 + .5 * np.clip(toward - .93, 0, 1) / .07 * .5, 0, 1)
+    under = nd.gaussian_filter(np.roll(alpha, (8, 8), (0, 1)), 6) * .85
+    cover = 1 - (1 - alpha) * (1 - under)
+    out = np.dstack([light * c * alpha / np.maximum(cover, 1e-3) for c in (1, .985, .95)] + [cover])
     Image.fromarray((np.clip(out, 0, 1) * 255).round().astype('uint8')).resize((SIDE, SIDE), Image.LANCZOS).save(f'{folder}/pale-dots.webp', quality=86, method=6)
 
 

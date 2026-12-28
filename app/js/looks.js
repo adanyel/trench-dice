@@ -1,7 +1,7 @@
 // What the player picks beyond the theme: the dice, and the colours of the plain theme.
 
 import { EFFECTS, coatFor } from './effects.js';
-import { PIPS, SIXES, dye, inkOn, keepDyes, picture } from './symbols.js';
+import { METALS, PIPS, SIXES, dye, inkOn, keepDyes, picture } from './symbols.js';
 
 const KEY = 'trench-dice-look';
 
@@ -158,7 +158,7 @@ export function startLook() {
       if (PIPS.some((p) => p.id === from?.pips)) mine.pips = from.pips;
       if (SIXES.some((s) => s.id === from?.six)) mine.six = from.six;
       if (isEffect(from?.effect)) mine.effect = from.effect;
-      if (from?.stain === 'own' || isColour(from?.stain)) mine.stain = from.stain;
+      if (from?.stain === 'own' || isColour(from?.stain) || METALS.some(({ id }) => id === from?.stain)) mine.stain = from.stain;
     }
     for (const [mine, from] of [[other, second], [more[3], third], [more[4], fourth]]) {
       if (DICE.some((d) => d.id === from?.skin)) mine.skin = from.skin;

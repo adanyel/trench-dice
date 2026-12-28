@@ -16,7 +16,7 @@ import { USUAL, askTable, askWho, isSeating } from './seats.js';
 import { outcome } from './rules.js';
 import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
-import { PIPS, SIXES } from './symbols.js';
+import { METALS, PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, withSign } from './words.js';
@@ -970,7 +970,7 @@ function showSymbols() {
 // Ready colours plus the phone's own colour picker.
 function colourRow(part) {
   const { name, swatches } = part === 'stain' ? STAIN : COLOURS[part], was = currentLook()[part];
-  const input = el('input', { type: 'color', value: was === 'own' ? swatches[0] : was });
+  const input = el('input', { type: 'color', value: was[0] === '#' ? was : swatches[0] });
   input.setAttribute('aria-label', `${name}: any colour`);
   const custom = el('label', { className: 'custom' }, input);
   const buttons = swatches.map((colour) => {
@@ -980,15 +980,21 @@ function colourRow(part) {
     return swatch;
   });
   const own = part === 'stain' && el('button', { type: 'button', className: 'as-made', textContent: 'As made', onclick: () => pick('own') });
+  const metals = part !== 'stain' ? [] : METALS.map(({ id, name: called, tones }) => {
+    const metal = el('button', { type: 'button', className: 'metal', textContent: called, onclick: () => pick(id) });
+    metal.style.setProperty('--swatch', `linear-gradient(135deg, ${tones[2]}, ${tones[3]} 32%, ${tones[2]} 46%, ${tones[1]} 72%, ${tones[2]})`);
+    return metal;
+  });
   const mark = () => {
     const now = currentLook()[part];
+    metals.forEach((b, i) => b.setAttribute('aria-pressed', METALS[i].id === now));
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', swatches[i] === now));
     if (own) own.setAttribute('aria-pressed', now === 'own');
-    custom.classList.toggle('on', now !== 'own' && !swatches.includes(now));
+    custom.classList.toggle('on', now[0] === '#' && !swatches.includes(now));
   };
   const pick = (colour) => {
     setLook({ [part]: colour });
-    if (colour !== 'own') input.value = colour;
+    if (colour[0] === '#') input.value = colour;
     refreshLook();
     mark();
     if (part !== 'dice' && part !== 'stain') return;
@@ -1001,7 +1007,7 @@ function colourRow(part) {
   };
   input.oninput = () => pick(input.value);
   mark();
-  return el('fieldset', {}, el('legend', { textContent: name }), el('div', { className: 'swatches' }, ...(own ? [own] : []), ...buttons, custom));
+  return el('fieldset', {}, el('legend', { textContent: name }), el('div', { className: 'swatches' }, ...(own ? [own] : []), ...metals, ...buttons, custom));
 }
 
 $('yes').onclick = () => $('confirm').close('yes');

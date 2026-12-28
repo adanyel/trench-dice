@@ -106,7 +106,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: shield, burning heart, crescent, horned sword, fly and serpents. That picture glows, like embers for hell and like candles for heaven, unless `Visual effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
-`Colour`, above them, gives dots and symbols one of seven colours or any other; `As made` leaves the one that suits each kind of dice. The colour goes on a relief, not on a flat shape.
+`Colour`, above them, gives dots and symbols a metal (gold, silver, bronze, copper or iron), one of seven colours or any other; `As made` leaves the one that suits each kind of dice. The colour goes on a relief, not on a flat shape.
 
 ## Lettering
 
@@ -158,7 +158,7 @@ The dice give something off, a little while they lie still and more when they la
 |---|---|---|
 | Demon, Gore, Hide, Altar, Brimstone | Blood runs down the faces and drips from the lower edge | Drops fly |
 | Poison | Green slime does the same, with vapour and bubbles | Green drops fly |
-| Fire | Flames, sparks and smoke | Sparks |
+| Fire | Dark red flames over it, up its sides and under it, sparks and smoke | Sparks |
 | Gunmetal, Brass | Nothing | Sparks |
 | Obsidian | Faces in the smoke: souls | Dark smoke |
 | Marble | Nothing | White dust |

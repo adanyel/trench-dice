@@ -256,6 +256,7 @@ def face(i,tile,mat,n=300):
         rg=np.random.default_rng(seed*3+i); pts=np.stack(np.meshgrid(np.arange(-5,6),np.arange(-5,6)),-1).reshape(-1,2)*.24+rg.uniform(-.1,.1,(121,2)); f1=f2=9+0*u
         for a_,b_ in pts: dd=np.hypot(wx-a_,wy-b_); f2=np.where(dd<f1,f1,np.minimum(f2,dd)); f1=np.minimum(f1,dd)
         gap=f2-f1; fold=soft(.05,.0,gap); z=z+.06*np.sqrt(np.clip(gap/.2,0,1))+.02*hills(P,7,seed+53,3)-.03*soft(.07,0,np.abs(hills(q,3.4,seed+54,2))); crk=fold; fr=soft(0,.16,gap)
+    if SKIN=='fire': z=z+.07*hills(P,3.2,seed+50,4)-.1*soft(.1,.55,hills(P,4.2,seed+51,3)) # burnt through
     if SKIN=='poison': z=z+.03*hills(P,5,seed+50,4)-.11*soft(.12,.6,hills(P,3.4,seed+51,3)) # eaten by acid
     if SKIN=='altar': z=z+.03*hills(P,5,seed+50,4)-.05*soft(.1,.5,hills(P,2.4,seed+51,3))
     ink=0*u; lip=0*u; dark=0*u; calm=0*u
@@ -290,12 +291,7 @@ def face(i,tile,mat,n=300):
         wide=w*(1+.55*np.exp(-((top-L)/.08)**2)+1.6*np.exp(-top/.09))
         q=np.where(top>L,np.hypot(wav-x0,top-L),np.abs(wav-x0))-wide
         k=.05; h=np.maximum(k-np.abs(d-q),0)/k; d=np.minimum(d,q)-h*h*k*.25
-    if SKIN=='fire': # tongues that rise from the lower edge
-        up_=1+v; d=9+0*u
-        for n_ in range(13):
-            x0=(n_+.5)/13*2-1+rng.uniform(-.07,.07); L=rng.uniform(.45,1.)**1.2*1.2*(1-.25*abs(x0)); w=rng.uniform(.09,.17); ph=rng.uniform(0,6.3)
-            t_=np.clip(up_/L,0,1); mid=x0+(.05+.05*t_)*np.sin(up_*5.2+ph)*t_+.05*(hills(P,2.4,seed+n_,2)-.5)
-            d=np.minimum(d,np.abs(u-mid)-w*(1-t_)**.75*(1+.25*np.sin(up_*7+ph*2))+np.where(up_>L,1,0))
+    if SKIN=='fire': d=9+0*u # nothing runs down it
     drip=soft(.012,-.014,d) if SKIN!='fire' else soft(.03,-.05,d)
     if DEMON: crk=crk*(1-drip); stud=np.clip(-d/.06,0,1); chip=chip*(1-drip)
     if not tile.isdigit() and tile!='blank': away=1-.95*soft(SIZE+.06,SIZE-.1,np.hypot(u,v)); drip=drip*away; stud=stud*away if DEMON else stud
@@ -308,7 +304,7 @@ def face(i,tile,mat,n=300):
             bx,by,br=rng.uniform(-.9,.9),1-rng.uniform(.02,1.)**1.7*1.1,rng.uniform(.018,.06); q=np.hypot(u-bx,v-by)/br; z=z+br*.95*np.sqrt(np.clip(1-q*q,0,1))*drip*(1-ink)
     tip=vine=0*u
     if MORE: tip,vine=det,pat
-    if SKIN=='fire': vine=np.clip((1-vee)**1.1*(.55+.6*np.clip(-d/.11,0,1)),0,1)
+    if SKIN=='fire': vine=np.clip(1.02-(1+v)/1.75+.5*(hills(P,2.1,seed+70,3)-.5),0,1)
     if DEMON and tile!='blank': tip=core if tile.isdigit() else ink*(.34+.34*hills(P,4.5,seed+62,4))
     if SPIKY:
         Z,tip,vine=border(i,u,v,P); Z=Z+.012*hills(P,9,seed+90,3); z=np.where(ins>0,z,-9); up=Z>z; tip,vine=tip*up,vine*up; grown=up&(Z>-1); z=np.maximum(z,Z)
@@ -410,7 +406,7 @@ elif SKIN in('gore','hide','altar','brimstone','poison','fire'):
     if SKIN=='poison':
         wet=m.mix(.5,m.ramp(A['stud'],(.0,(.006,.022,.001)),(.35,(.034,.085,.003)),(1.,(.105,.205,.008))),m.ramp(bl,(.38,.35),(.62,1.)),'MULTIPLY')
         c=m.ramp(fi,(.3,(.007,.009,.006)),(.7,(.045,.05,.034))); c=m.mix(m.ramp(bl,(.45,0.),(.64,.8)),c,(.02,.055,.006))
-    if SKIN=='fire': c=m.ramp(fi,(.3,(.006,.004,.003)),(.7,(.05,.036,.03))); wet=(.05,.012,.004)
+    if SKIN=='fire': c=m.ramp(fi,(.3,(.004,.003,.003)),(.62,(.022,.018,.016)),(.8,(.12,.105,.095))); wet=(.02,.01,.008) # coal, with ash on what sticks out
     c=m.mix(m.times(A['rim'],.6),c,(.012,.002,.002) if SKIN!='poison' else (.004,.008,.002)); c=m.mix(A['chip'],c,(.02,.004,.004) if SKIN!='poison' else (.006,.012,.003)); c=m.mix(A['drip'],c,wet); c=m.mix(A['crack'],c,(.006,.0,.0)); c=m.mix(m.times(A['lip'],.8),c,(.03,.004,.002) if SKIN!='poison' else (.006,.03,.002)); c=m.mix(A['ink'],c,BLACK); c=m.mix(A['dark'],c,BLACK)
     m.set(Base_Color=c,Roughness=m.mix(A['drip'],(.55,)*3 if SKIN!='gore' else (.34,)*3,(.1,)*3)); m.bump(m.mix(A['drip'],fi,(.5,)*3),.5,.05)
     m.put(m.shader.inputs['Specular IOR Level'],m.mix(A['drip'],(.12,)*3,(.6,)*3))
@@ -418,8 +414,10 @@ elif SKIN in('gore','hide','altar','brimstone','poison','fire'):
     hot=m.times(A['ink'],m.times(m.ramp(A['tip'],(.0,.12),(.45,.6),(1.,1.)),m.ramp(m.noise(5,8,.75,.8),(.36,.45),(.56,1.))))
     if SKIN!='gore': hot=m.mix(1.,hot,m.times(m.times(A['crack'],m.mix(A['drip'],(1.,)*3,(0.,)*3)),m.ramp(bl,(.4,.3),(.58,.85)) if SKIN=='brimstone' else m.ramp(bl,(.5,.0),(.64,.42 if SKIN=='hide' else .75))),'LIGHTEN')
     if SKIN=='fire':
-        fl=m.times(A['drip'],m.times(m.mix(A['ink'],m.ramp(A['vine'],(.0,.1),(.35,.27),(1.,.66)),(0.,)*3),m.ramp(fi,(.3,.62),(.62,1.)))); hot=m.mix(1.,hot,fl,'LIGHTEN')
-        glow=(hot,m.ramp(hot,(.08,(.35,.008,.001)),(.3,(1,.09,.006)),(.6,(1,.33,.03)),(1.,(1,.78,.3))),1.5)
+        veins=m.times(m.mix(1.,m.cracks(2.1,.075),m.times(m.cracks(5.2,.05),.55),'LIGHTEN'),m.ramp(A['vine'],(.12,.0),(.45,.4),(.9,1.)))
+        under=m.times(m.ramp(A['vine'],(.62,.0),(1.,.5)),m.ramp(fi,(.4,.1),(.62,1.)))
+        fl=m.times(m.mix(1.,veins,under,'LIGHTEN'),m.mix(A['ink'],m.ramp(bl,(.36,.35),(.58,1.)),(0.,)*3)); fl=m.mix(A['dark'],fl,(0.,)*3); hot=m.mix(1.,hot,fl,'LIGHTEN')
+        glow=(hot,m.ramp(hot,(.06,(.25,.004,.001)),(.35,(.85,.04,.004)),(.7,(1,.2,.015)),(1.,(1,.6,.16))),1.5)
     else: glow=(hot,m.ramp(hot,(.1,(.6,.01,.002)),(.55,(1,.11,.012)),(1.,(1,.42,.1))),1.45) if SKIN!='poison' else (hot,m.ramp(hot,(.1,(.02,.16,.002)),(.55,(.13,.62,.01)),(1.,(.5,1,.13))),1.35)
 elif SKIN=='ember':
     c=m.ramp(fi,(.3,(.006,.005,.005)),(.7,(.06,.05,.045))); hot=m.times(m.times(m.cracks(1.5,.05),m.ramp(A['calm'],(.0,1.),(1.,.0))),m.ramp(bl,(.4,.0),(.55,1.))); hot=m.mix(1.,hot,m.times(A['ink'],m.ramp(m.noise(4,8,.7,.6),(.32,.3),(.64,1.))),'LIGHTEN'); hot=m.mix(1.,hot,A['crack'],'LIGHTEN')

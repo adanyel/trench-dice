@@ -51,8 +51,17 @@ const PLACES = {
 
 export const picture = (id, ink) => `pieces/carved/${ink}-${id}.webp`;
 
-// In a colour of the player's own, `#rrggbb` in place of an ink, the pale pictures are dyed here, once each.
-export const isDye = (ink) => ink[0] === '#';
+// In a colour of the player's own, `#rrggbb` or one of these metals in place of an ink, the pale pictures are dyed here, once each.
+// A metal goes from its hollows to its glint, through colours of its own.
+export const METALS = [
+  { id: 'metal-gold', name: 'Gold', tones: ['#2e1602', '#8a5510', '#d99c2c', '#fff0b4'] },
+  { id: 'metal-silver', name: 'Silver', tones: ['#14171b', '#5d656e', '#b4bcc4', '#ffffff'] },
+  { id: 'metal-bronze', name: 'Bronze', tones: ['#1a0e06', '#573519', '#9a6a36', '#ecc58c'] },
+  { id: 'metal-copper', name: 'Copper', tones: ['#260a04', '#7e3116', '#c9663a', '#ffd0b0'] },
+  { id: 'metal-iron', name: 'Iron', tones: ['#08090a', '#26292c', '#53585c', '#b9bfc2'] },
+];
+export const isDye = (ink) => ink[0] === '#' || ink.startsWith('metal-');
+const rgb = (colour) => [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
 const dyed = new Map(); // from `#rrggbb-id` to the address of the picture
 const source = (id, ink) => (isDye(ink) ? dyed.get(`${ink}-${id}`) ?? picture(id, 'pale') : picture(id, ink));
 
@@ -67,10 +76,13 @@ export async function dye(id, ink) {
   const ctx = canvas.getContext('2d');
   ctx.drawImage(image, 0, 0);
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height), p = data.data;
-  const tone = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16));
+  const tones = METALS.find((m) => m.id === ink)?.tones.map(rgb), tone = tones ? null : rgb(ink);
   for (let i = 0; i < p.length; i += 4) {
     const light = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) / 255, shine = Math.max(0, light - 0.86) * 300;
-    for (let c = 0; c < 3; c++) p[i + c] = tone[c] * light * 1.16 + shine;
+    if (tones) {
+      const x = Math.max(0, Math.min(2.999, ((light - 0.3) / 0.68) * 3)), k = x | 0;
+      for (let c = 0; c < 3; c++) p[i + c] = tones[k][c] + (tones[k + 1][c] - tones[k][c]) * (x - k);
+    } else for (let c = 0; c < 3; c++) p[i + c] = tone[c] * light * 1.16 + shine;
   }
   ctx.putImageData(data, 0, 0);
   const blob = await new Promise((done) => canvas.toBlob(done));
@@ -83,7 +95,7 @@ export async function dye(id, ink) {
 // Lets go of the colours nobody uses any more.
 export function keepDyes(inks) {
   for (const [key, url] of dyed) {
-    if (inks.has(key.slice(0, 7))) continue;
+    if (inks.has(key.slice(0, key.lastIndexOf('-')))) continue;
     dyed.delete(key);
     if (url) setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
