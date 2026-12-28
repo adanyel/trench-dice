@@ -232,6 +232,4 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 }
 
 @media (orientation: portrait) and (max-width: 359px) {
-  main:has(#extras:not([hidden])) .stepper output { font-size: 1.75rem; }
-  main:has(#extras:not([hidden])) .dial .zero { --away: 31px; }
 }

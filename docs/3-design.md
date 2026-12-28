@@ -47,7 +47,7 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 - The chosen dice tint the smoke, the glow and `Roll`; a Bloodbath turns the screen red.
 - `Bloodbath` and `Deadly` share one frame. Two buttons apart, each with a lamp, were tried and dropped.
-- The counter is written like everything else, `+0D`, `−2D`: a bare 0 looked like a score. With a result on screen and nothing set for the next roll it is not written at all: `+0D` seemed to be about the dice just thrown, and `Next: +0D` was not understood. In the upright `Dice` view it has one place, under the result and over the totals of the chart, while it is set and after the roll, when it is the number the dice on screen were thrown with.
+- The number of dice added is written on `Roll`, `+2D`, and only when it is not 0. `Roll 4D6` would be wrong: there the sum of all four is meant, here only two count.
 - `Deadly` is cold where the Bloodbath is hot: ash light, dice of black iron with a pale edge, `Roll` in steel. Never red, or the two would be confused.
 - The bar of the last total is in the colour of its result, and glows unless it is a failure. In the strip the other results fade.
 - Dice waiting to be thrown are blank and faded: pips would look like a result.
@@ -124,7 +124,7 @@ They all ship with the project along with their licences. Reading the digits fro
 ```
 
 - `−` and `+` are 62 px, `Roll` is 212 × 61 px, within reach of the thumb. On short phones the heights drop to 56 and 52 px.
-- `Roll` sits below the counter, not beside it: a clumsy tap on `+` must not roll.
+- In the `Chart` view `−` and `+` are at the sides of `Roll`, 14 points away, to leave the height to the chart. Elsewhere they are above it.
 - With the Bloodbath on, four things change together: its half of the switch in red enamel, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`. `Deadly` does the same in steel and ash.
 - Everything that can be pressed or opened has the worn iron frame of `Roll`, in both modes: bar, menu, switches, panels, dialogs, lists (`iron.css`). Inside the frame the panels keep their smoked glass. The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
 - Two quick taps never zoom the page; pinching still does.
@@ -134,6 +134,7 @@ They all ship with the project along with their licences. Reading the digits fro
 - On the iPhone's Home Screen the scene fades to black behind the clock, where iOS blurs the page, and the bar starts 12 px lower.
 - The panels at the top close with a tap outside; that tap still counts, so the player can roll straight away.
 - The roll just made is at the top, the one to make at the bottom: this way a counter at 0 does not seem to contradict the result.
+- Once the dice lie still, those that count come forward and the others make room, in the width the row already had: up to 28% larger with three or four dice. Rows one over the other grow less.
 - The space for the dice is always two rows high: going from 2 to 12 dice moves nothing else.
 - The dice stay where they land, in the order they were rolled. Sorting them looked fake, even as an animation.
 - With the phone on its side, the total is on the left, the dice in the middle and the controls on the right, over a scene as wide as the screen. In the advanced mode the chart takes the middle and the dice stand over their total. The menu opens in two columns.

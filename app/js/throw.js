@@ -27,6 +27,30 @@ export function drawDice(box, values, solid) {
   box.innerHTML = values.map((v, i) => `<div class="die">${solid ? cube(v, look) : face(v, look)}${strike(i)}</div>`).join('');
 }
 
+const CLOSER = 1.28, AWAY = 0.7; // how much larger the dice that count come to be, and how much smaller the others
+
+// The dice that count come forward and the others make room for them, row by row, in the width they already had.
+// `on` is false for dice that have not been thrown. It sets only `scale` and `translate`: how they lie is in `transform`.
+export function closeUp(box, on) {
+  const rows = new Map();
+  for (const die of box.children) rows.set(die.offsetTop, [...(rows.get(die.offsetTop) ?? []), die]);
+  const style = getComputedStyle(box), gap = parseFloat(style.columnGap) || 0, between = parseFloat(style.rowGap) || 0;
+  const closer = parseFloat(style.getPropertyValue('--closer')) || CLOSER;
+  for (const row of rows.values()) {
+    const side = row[0].offsetWidth, away = row.filter((die) => die.classList.contains('out')).length;
+    const room = (box.offsetWidth - gap * (row.length - 1)) / side;
+    const most = Math.min(away ? closer : 1.08, rows.size > 1 ? 1 + between * 0.4 / side : closer);
+    const large = Math.max(1, Math.min(most, (room - AWAY * away) / (row.length - away)));
+    const sizes = row.map((die) => side * (!on ? 1 : die.classList.contains('out') ? AWAY : large));
+    let left = row[0].offsetLeft + (side * row.length + gap * (row.length - 1) - sizes.reduce((a, b) => a + b, gap * (row.length - 1))) / 2;
+    row.forEach((die, i) => {
+      die.style.scale = on ? sizes[i] / side : '';
+      die.style.translate = on ? `${(left + sizes[i] / 2 - die.offsetLeft - side / 2).toFixed(1)}px` : '';
+      left += sizes[i] + gap;
+    });
+  }
+}
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const LIFT = 16; // px the dice float while Roll is held down

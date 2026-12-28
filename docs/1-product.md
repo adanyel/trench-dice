@@ -102,6 +102,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 - Dice stay in the order they were rolled. The ones that don't count go dark and are struck through; nothing is moved or hidden.
 - An unlucky or lucky roll says so with the chance it had, in both modes: `Unlucky, chance of 7+: 81%`, `Super lucky, chance of 9+: 2.8%`. Other rolls say nothing. How rare the total was, as `1 in 259`, was tried and dropped: beside the odds of the single totals in the chart it only confused.
 - A tap on the number of any counter takes that counter alone back to 0. A small arrow beside the number shows it when it is not 0.
+- The dice added stand on `Roll` itself, `Roll +2D`, so that they are never taken for what was just thrown. Where the number was, between `−` and `+`, `Reset` appears when there is something to take back. In the `Chart` view `−` and `+` are beside `Roll`, the line saved goes to the chart, and the words that say what is set, `4 dice, keep 2 highest`, are the `Reset`.
 
 ## Symbols on the dice
 

@@ -135,7 +135,7 @@
           <p class="total" id="total"></p>
           <div class="words">
             <p class="verdict advanced-only" id="verdict"></p>
-            <p class="made" id="made"></p>
+            <div class="line"><p class="made" id="made"></p><button class="reset" id="made-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
             <p class="fate" id="fate" hidden><span></span> <b></b></p>
           </div>
         </div>
@@ -204,12 +204,13 @@
         <button id="minus" type="button" aria-label="Remove one die, minus 1D"><i class="cut less"></i></button>
         <div class="dial">
           <div class="gauge" id="gauge" aria-hidden="true"></div>
-          <div class="count"><output id="mod" aria-label="Modifier">+0D</output><b class="thrown" id="thrown" aria-hidden="true"></b><button class="zero" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+          <output class="spoken" id="mod" aria-label="Modifier">+0D</output>
+          <button class="reset" id="mod-zero" type="button" aria-label="Dice modifier back to 0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>Reset</button>
         </div>
         <button id="plus" type="button" aria-label="Add one die, plus 1D"><i class="cut more"></i></button>
       </div>
       <p class="next" id="next"></p>
-      <button class="roll" id="roll" type="button"><span>Roll</span></button>
+      <button class="roll" id="roll" type="button"><span><b>Roll</b><i id="set" hidden></i></span></button>
       <div class="sizer" id="sizer" role="group" aria-label="Text size" hidden>
         <button id="type-less" type="button" aria-label="Smaller text"><i class="cut less"></i></button>
         <output id="type">100%</output>

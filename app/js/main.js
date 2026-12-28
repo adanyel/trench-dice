@@ -17,7 +17,7 @@ import { outcome } from './rules.js';
 import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
 import { METALS, PIPS, SIXES } from './symbols.js';
-import { drawDice, face, throwAgain, throwOnto, whirl } from './throw.js';
+import { closeUp, drawDice, face, throwAgain, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
 import { createUpdate, watchNews } from './update.js';
 import { MANY, NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, singleName, withSign } from './words.js';
@@ -110,13 +110,14 @@ const skinNow = () => ($('dice').classList.contains('bloody') ? 'blood' : $('dic
 function found() {
   const sky = place($('sky'));
   return [...$('dice').children].filter((die) => !die.classList.contains('out')).map((die) => {
-    const { left, top, width, height } = place(die);
-    return { left: left - sky.left, top: top - sky.top, width, height, tilt: parseFloat(die.style.transform.split('rotate(')[1]) || 0 };
+    const { left, top, width, height } = place(die), large = parseFloat(die.style.scale) || 1;
+    return { left: left - sky.left + (parseFloat(die.style.translate) || 0) - width * (large - 1) / 2, top: top - sky.top - height * (large - 1) / 2, width: width * large, height: height * large, tilt: parseFloat(die.style.transform.split('rotate(')[1]) || 0 };
   });
 }
 const spread = () => [$('sky').offsetWidth, $('sky').offsetHeight + FALL];
 
 function giveOff() {
+  if (!rolling) closeUp($('dice'), shown && !$('result').classList.contains('idle'));
   if (!rolling) effects.rest(skinNow(), found(), spread(), effectOf(worn));
 }
 
@@ -128,12 +129,11 @@ function bleedButton(bloodbath) {
 // Two dice with nothing added are plain to see: words only when there is more to say.
 const BLANK = '\u00a0'; // an empty line, so nothing moves when the words come
 const isPlain = ({ base, mod, injury = 0 }) => base === NORMAL && !mod && !injury;
-// What was thrown, under what came of it. The Dice view writes the +1D by itself, larger, below the glow.
+// What was thrown, under what came of it.
 function tell(result) {
   const by = result.mod ? `, ${signed(result.mod)}` : '';
   const [before, after = ''] = isPlain(result) ? [''] : by ? describe(result).split(by) : [describe(result)];
-  $('made').replaceChildren(before, ...(by ? [el('span', { className: 'by', textContent: by })] : []), after);
-  $('thrown').innerHTML = withSign(result.mod ? signed(result.mod) : '+0D');
+  $('made').replaceChildren(before, by, after);
 }
 
 // The colour of a result, on everything that tells it: see outcome.css.
@@ -238,14 +238,15 @@ function showNext() {
 // The part shared by both modes: the counter, the button, the red of a Bloodbath and the cold light of a DEADLY weapon.
 function showControls(dice, own) {
   const bloodbath = own === 'blood';
-  $('mod').innerHTML = withSign(dice ? signed(dice) : '+0D'); // a bare 0 looked like a score
-  $('mod-zero').hidden = !dice;
+  $('mod').textContent = dice ? signed(dice) : '+0D';
+  $('mod-zero').hidden = $('made-zero').hidden = $('set').hidden = !dice;
+  $('set').innerHTML = dice ? withSign(signed(dice)) : ''; // on Roll itself: what it will throw is never taken for what was thrown
   $('minus').disabled = $('side-minus').disabled = dice <= -MAX_MOD;
   $('plus').disabled = $('side-plus').disabled = dice >= MAX_MOD;
   setHeat(dice / MAX_MOD);
   $('screen').classList.toggle('bloodbath', bloodbath);
   $('screen').classList.toggle('deadly', own === 'deadly');
-  $('roll').firstElementChild.textContent = { blood: 'Bloodbath', deadly: 'Deadly' }[own] ?? 'Roll';
+  $('roll').querySelector('b').textContent = { blood: 'Bloodbath', deadly: 'Deadly' }[own] ?? 'Roll';
   setMood(own);
   if (advanced) expert.show();
   bleedButton(bloodbath);
@@ -1119,7 +1120,7 @@ for (const [id, by] of [['side-minus', -1], ['side-plus', 1]]) {
     $(id).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
   };
 }
-$('mod-zero').onclick = () => (advanced ? expert.zero() : step(-mod));
+$('mod-zero').onclick = $('made-zero').onclick = () => (advanced ? expert.zero() : step(-mod));
 $('roll').onpointerdown = ({ button, pointerId }) => {
   if (button || stopWhirl) return;
   finger = pointerId;

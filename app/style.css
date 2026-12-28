@@ -184,8 +184,6 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 .count output { display: block; }
 :root .count > button.zero { position: absolute; inset: 50% 0 auto; translate: 0 -50%; width: 100%; height: 44px; min-height: 0; padding: 0; background: none; border-radius: 8px; filter: none; }
 .zero svg { position: absolute; top: 50%; left: calc(50% + var(--away, 17px)); width: 12px; translate: 0 -50%; fill: none; stroke: #a89981; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.dial .zero { --away: 36px; }
-.dial .zero svg { width: 16px; }
 
 /* Blood, smoke and sparks: see effects.js. */
 .effects { position: absolute; top: 0; left: 0; pointer-events: none; }
@@ -285,8 +283,6 @@ a.item { min-height: 50px; line-height: 50px; font-weight: 600; font-size: 1.187
 }
 .stepper button:disabled { opacity: 0.4; }
 .stepper output { display: block; font-size: 2.25rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
-/* With a result on screen, +0D would seem to be about the dice just thrown: nothing is set, so nothing is written until the next tap. */
-main:not(.rolling):has(.result:not(.idle)):has(#mod-zero[hidden]) #mod { opacity: 0; }
 .next { margin: 6px 0 10px; }
 .roll {
   position: relative;

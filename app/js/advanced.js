@@ -31,9 +31,9 @@ export function createAdvanced(onChange) {
       return { worth: true, left: stats.left - 2, right: stats.right + 2, top: beside ? dice.top + 14 : dice.bottom + 2, floor: stats.top - 26 };
     }
     $('backdrop').classList.remove('worth');
-    const count = place($('mod'));
+    const controls = place($('roll'));
     // On its side the controls are to the right: the chart has all the height over the figures, and stops there.
-    if (count.left >= stats.right) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 6, floor: stats.top - 28, deep: 0 };
+    if (controls.left >= stats.right) return { left: stats.left + 16, right: stats.right + 8, top: dice.top + 6, floor: stats.top - 28, deep: 0 };
     const top = place($('flanks')).top + 60;
     return { left: stats.left + 16, right: stats.right + 8, top, floor: Math.max(top + 20, stats.top - 28), deep: screen.height };
   });
