@@ -163,13 +163,15 @@ PYTHON=python3 bash assets/dice/make.sh /tmp/dice
 
 `samples.webp`, the small picture behind the list of dice, has its rows in the order of `DICE`: after changing that order run `python3 assets/dice/samples.py app`.
 
-A new kind of dice needs its material in `faces.py`, its name in `make.sh` and `pack.py`, a line in `dice.css`, an entry in `looks.js`, its ink in `symbols.js` and its file in the list in `sw.js`.
+A new kind of dice needs its material in `faces.py`, its name in `make.sh` and `pack.py`, a line in `dice.css`, an entry in `looks.js`, its ink in `symbols.js` and its file in the list in `files.json`.
 
 ## Offline
 
-`sw.js` saves every file on the first visit and then serves them from the local copy. Each publication changes the name of the copy and the old one is deleted. An update applies when the app is reopened, never during a game.
+`sw.js` saves every file on the first visit and then always serves them from that copy, online too. An update is only ever done by hand, with a tap on the version in the menu: `update.js` reads `files.json`, downloads the files whose hash has changed into a new copy, checks them, and only then makes it the one in use and opens the page again. If anything goes wrong the old copy stays.
 
-`VERSION` in `sw.js` is `dev`: publishing replaces it every time with the commit code. A test checks that every file of the app is in the offline list.
+Each time the app is opened, browsers ask for `sw.js` (2 kB) on their own; no page can stop that. As its content does not change from one version to the next, nothing follows. If `sw.js` itself has to change, the new one keeps the copy that is there.
+
+In the repository `files.json` has `dev` as its version and no hashes: publishing writes them with `assets/files.mjs`. A test checks that every file of the app is in it.
 
 The offline copy is off on localhost, so that it does not hide edits. To try it, open the address with `?offline`.
 

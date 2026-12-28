@@ -25,14 +25,13 @@ jobs:
         with:
           node-version: 24
       - run: node --test test/*.test.js
-      - name: Give the offline copy a new name, so phones fetch the update
-        run: |
-          sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA::12}';/" app/sw.js
-          grep -q "VERSION = '${GITHUB_SHA::12}'" app/sw.js
       - name: Write the version at the bottom of the menu
         run: |
-          sed -i "s/Version not published/Version ${GITHUB_RUN_NUMBER} · $(LC_ALL=C date -u '+%-d %b %Y') · ${GITHUB_SHA::7}/" app/index.html
-          grep -q "Version ${GITHUB_RUN_NUMBER} · " app/index.html
+          sed -i "s/>dev</>v${GITHUB_RUN_NUMBER}</; s/(not published)/(v${GITHUB_RUN_NUMBER}, $(LC_ALL=C date -u '+%-d %b %Y'), ${GITHUB_SHA::7})/" app/index.html
+          grep -q ">v${GITHUB_RUN_NUMBER}<" app/index.html
+          grep -q "(v${GITHUB_RUN_NUMBER}, " app/index.html
+      - name: Write the version and the hash of every file, so that an update downloads only what has changed
+        run: node assets/files.mjs app ${GITHUB_SHA::12}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: app

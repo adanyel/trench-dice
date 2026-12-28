@@ -1197,23 +1197,29 @@ if (COFFEE) {
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const offline = 'serviceWorker' in navigator && (!local || location.search === '?offline');
 const NEWS = {
-  ready: 'New version ready: tap to install',
   checking: 'Looking for updates…',
   loading: 'Installing the new version…',
   latest: 'You have the latest version',
   offline: 'No network: try again later',
   failed: 'It did not work: try again',
 };
+const installed = $('version').textContent; // shown again a while after the news
+let newsLeft = 0;
+// Only at a tap: the app never looks for a new version by itself.
 const update = createUpdate({
-  workers: offline ? navigator.serviceWorker : null,
-  register: () => navigator.serviceWorker.register('sw.js'), // without it the app still works online
-  tell(state) {
-    $('version-note').textContent = NEWS[state];
-    $('version').classList.toggle('ready', state === 'ready');
+  caches: window.caches,
+  fetch: (...request) => fetch(...request),
+  ready: () => offline && !!navigator.serviceWorker.controller,
+  tell(state, part) {
+    $('version').textContent = NEWS[state] + (part ? ` ${Math.floor(part * 100)}%` : '');
+    clearTimeout(newsLeft);
+    if (!['checking', 'loading'].includes(state)) newsLeft = setTimeout(() => { $('version').textContent = installed; }, 4000);
   },
   reload: () => location.reload(),
 });
 $('version').onclick = update;
 if (offline) {
+  // Registering asks the network once more: only when there is no copy yet. Without one the app still works online.
+  navigator.serviceWorker.getRegistration().then((found) => found ?? navigator.serviceWorker.register('sw.js')).catch(() => {});
   navigator.serviceWorker.ready.then(() => { $('offline').textContent = 'The copy on this device is ready: rolls, log and themes work without a network.'; });
 }
