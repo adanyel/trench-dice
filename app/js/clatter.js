@@ -24,8 +24,8 @@ const VOICES = {
   brass: { low: 200, high: 1900, parts: 10, fade: 0.16, tilt: 1, dirt: 0.15, dust: 0.03, thump: 0.4, seconds: 1.4, body: [[311, 0.34, 1], [494, 0.26, 0.8], [787, 0.16, 0.45]], falls: ONCE, bounces: [[0.17, 0.4, 1.03], [0.27, 0.22, 1.06]] },
   // The plate of a tank.
   iron: { low: 110, high: 1600, parts: 16, fade: 0.3, tilt: 1, dirt: 0.4, dust: 0.05, thump: 1, seconds: 1.5, body: [[139, 0.4, 1], [203, 0.4, 0.9], [331, 0.3, 0.6], [467, 0.2, 0.35]] },
-  // Barbed wire and chain.
-  spikes: { low: 230, high: 2100, parts: 10, fade: 0.05, tilt: 0.9, dirt: 0.5, dust: 0.04, thump: 0.6, seconds: 1.05, body: [[277, 0.07, 0.7]], rattle: { many: 24, from: 420, to: 1050, fade: 0.045, loud: 0.5, until: 0.75 }, bounces: [] },
+  // Rusted iron and barbed wire dragged over the planks. The links of the chain rang like small bells: now they only scrape.
+  spikes: { low: 105, high: 1500, parts: 18, fade: 0.055, tilt: 0.95, dirt: 0.6, dust: 0.05, thump: 0.9, seconds: 0.9, body: [[163, 0.06, 0.6], [229, 0.045, 0.45]], falls: [[0, 1], [0.07, 0.6], [0.19, 0.45], [0.27, 0.25]], grind: 0.55, crackle: 30, bounces: [] },
   // An anvil.
   deadly: { low: 80, high: 900, parts: 10, fade: 0.4, tilt: 1.2, dirt: 0.4, dust: 0.05, thump: 1.4, seconds: 2.1, body: [[98, 0.8, 1.2], [147, 0.8, 1], [208, 0.6, 0.8], [311, 0.4, 0.5]], falls: [[0, 1], [0.2, 0.8]], bounces: [] },
   // Close and heavy, polished.
@@ -36,8 +36,8 @@ const VOICES = {
   serpent: { low: 130, high: 1100, parts: 8, fade: 0.05, tilt: 1.3, dirt: 0.15, dust: 0.03, thump: 0.45, seconds: 1.1, body: [[165, 0.07, 0.9]], falls: [[0, 1], [0.05, 0.5]], hiss: 1.5, bounces: [] },
   // A tombstone dragged into place.
   marble: { low: 85, high: 900, parts: 14, fade: 0.09, tilt: 1.2, dirt: 0.8, dust: 0.14, thump: 1.3, seconds: 1.1, body: [[104, 0.12, 1.1], [187, 0.09, 0.8]], falls: ONCE, grind: 0.9, bounces: [] },
-  // Volcanic glass, by the block: it cracks.
-  obsidian: { low: 88, high: 1300, parts: 14, fade: 0.09, tilt: 1.15, dirt: 0.5, dust: 0.1, thump: 1.1, seconds: 0.9, body: [[128, 0.1, 1], [349, 0.13, 0.7]], falls: [[0, 1], [0.16, 0.7]], rattle: { many: 5, from: 330, to: 800, fade: 0.08, loud: 0.4, until: 0.45 }, bounces: [] },
+  // Volcanic glass, by the block: it cracks through and splinters, without a note.
+  obsidian: { low: 80, high: 1500, parts: 18, fade: 0.03, tilt: 1.05, dirt: 0.45, dust: 0.06, thump: 1.2, seconds: 0.8, body: [[128, 0.05, 0.7]], falls: [[0, 1], [0.045, 0.8], [0.16, 0.45]], crackle: 44, bounces: [] },
   ember: { low: 110, high: 1200, parts: 10, fade: 0.05, tilt: 1.2, dirt: 0.8, dust: 0.2, thump: 0.8, seconds: 1.15, body: [], falls: ONCE, crackle: 46, bounces: [] },
   flesh: { low: 70, high: 500, parts: 6, fade: 0.05, tilt: 1.4, dirt: 0.2, dust: 0.04, thump: 1.3, seconds: 0.63, body: [], falls: ONCE, wet: 2.6, bounces: [] },
   // Something in it is alive.
