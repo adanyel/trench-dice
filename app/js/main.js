@@ -885,17 +885,18 @@ function showSkins() {
 }
 
 // Every effect on the dice it is for, moving as it will.
-let playing = [];
+const playing = EFFECTS.map(({ id }) => { // made once, and used again whatever the dice
+  const canvas = el('canvas', { className: 'gives' });
+  return Object.assign(createEffects(canvas), { canvas, id });
+});
 function showEffects() {
   const now = effectOf(aim), skin = skinOf(aim);
-  for (const layer of playing) layer.rest('', [], [0, 0]);
-  playing = [];
-  $('effects').replaceChildren(...EFFECTS.map(({ id, name }) => {
-    const sample = el('div', { className: 'sample' }), canvas = el('canvas', { className: 'gives' });
+  $('effects').replaceChildren(...EFFECTS.map(({ id, name }, i) => {
+    const sample = el('div', { className: 'sample' });
     dress(sample, skin, id);
     sample.innerHTML = face(5, { ...currentLook(), ...wornBy(sample) });
-    sample.append(canvas);
-    playing.push(Object.assign(createEffects(canvas), { skin, id }));
+    sample.append(playing[i].canvas);
+    playing[i].skin = skin;
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === now);
     choice.disabled = rolling;
@@ -1161,7 +1162,7 @@ showClatter();
 keepAwake();
 whenIdle((resting) => {
   document.documentElement.classList.toggle('resting', resting);
-  effects.freeze(resting);
+  for (const layer of [effects, ...playing]) layer.freeze(resting);
   setResting(resting);
 }, () => rolling);
 neverZoom();

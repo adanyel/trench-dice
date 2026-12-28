@@ -311,20 +311,22 @@ function flow(drip, dt) {
 
 function createLayer(canvas) {
   const ctx = canvas.getContext('2d');
-  let w = 0, h = 0;
+  let w = 0, h = 0, x = 0, y = 0, sharp = 0;
   return {
     ctx,
-    size(width, height) {
-      const scale = Math.min(2, devicePixelRatio || 1);
-      if (w === width && h === height) return;
-      [w, h] = [width, height];
+    // Only as large as what is drawn: every point of it costs battery at every frame. `fine` 1 is enough for what is blurred.
+    size(width, height, left = 0, top = 0, fine = 2) {
+      const scale = Math.min(fine, devicePixelRatio || 1);
+      if (w === width && h === height && x === left && y === top && sharp === scale) return;
+      [w, h, x, y, sharp] = [width, height, left, top, scale];
       canvas.width = Math.round(w * scale);
       canvas.height = Math.round(h * scale);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      canvas.style.transform = `translate(${x}px, ${y}px)`;
+      ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
     },
-    clear() { ctx.clearRect(0, 0, w, h); },
+    clear() { ctx.clearRect(x, y, w, h); },
     get height() { return h; },
   };
 }
@@ -342,6 +344,17 @@ export function createEffects(overDice, overButton) {
     const a = (box.tilt * Math.PI) / 180, x = (fx - 0.5) * box.width, y = (fy - 0.5) * box.height;
     return [box.left + box.width / 2 + x * Math.cos(a) - y * Math.sin(a), box.top + box.height / 2 + x * Math.sin(a) + y * Math.cos(a)];
   };
+
+  // The part of the screen the effects can reach, given the dice.
+  function frameDice(found, [width, height]) {
+    if (!found.length) return;
+    const side = Math.max(...found.map((box) => box.width)), wet = habit.bleeds || habit.burst?.blood;
+    const left = Math.max(0, Math.floor(Math.min(...found.map((box) => box.left)) - side * 0.5 - 24));
+    const top = Math.max(0, Math.floor(Math.min(...found.map((box) => box.top)) - (habit.beams ? side * 2.2 : side * 1.25 + 24)));
+    const right = Math.min(width, Math.ceil(Math.max(...found.map((box) => box.left + box.width)) + side * 0.5 + 24));
+    const bottom = Math.min(height, Math.ceil(Math.max(...found.map((box) => box.top + box.height)) + (wet ? 150 : side * 0.4 + 30)));
+    dice.size(right - left, bottom - top, left, top, habit.burns || habit.beams ? 1 : 2);
+  }
 
   const make = {
     smoke(box, colour, strong) {
@@ -524,7 +537,6 @@ export function createEffects(overDice, overButton) {
       ctx.save();
       ctx.translate(box.left + box.width / 2, box.top + box.height / 2);
       ctx.rotate((box.tilt * Math.PI) / 180);
-      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(fire.canvas, (FIRE.left - 0.5) * box.width, (FIRE.top - 0.5) * box.height, FIRE.width * box.width, FIRE.height * box.height);
       ctx.restore();
     }
@@ -583,7 +595,7 @@ export function createEffects(overDice, overButton) {
 
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    if (now - last < (now < busy ? 0 : 30)) return; // half the frames are enough while the dice lie still
+    if (now - last < (now < busy ? 14 : habit.bleeds ? 30 : 38)) return; // half the frames or less are enough while the dice lie still
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     paintDice(dt);
@@ -616,9 +628,9 @@ export function createEffects(overDice, overButton) {
   return {
     // The dice lying on screen that still count. An empty list lets the last effects fade away.
     rest(skin, found, size, effect) {
-      dice.size(...size);
       habit = habitOf(skin, effect);
       boxes = found;
+      frameDice(found, size);
       const scale = (box) => Math.max(0.6, Math.min(1.1, box.width / 80));
       drips = habit.bleeds ? boxes.flatMap((box) => [rnd(0.16, 0.34), rnd(0.42, 0.6), rnd(0.68, 0.84)].slice(box.width < 50 ? 1 : 0)
         .map((along) => createDrip(box, along, scale(box)))) : [];
@@ -632,9 +644,9 @@ export function createEffects(overDice, overButton) {
     },
     // The moment the dice hit the table.
     burst(skin, found, size, effect) {
-      dice.size(...size);
-      const { burst = {}, colour, liquid, clotted } = habitOf(skin, effect);
-      habit = { ...habit, liquid, clotted }; // for the drops
+      habit = habitOf(skin, effect);
+      frameDice(found, size);
+      const { burst = {}, colour } = habit;
       const share = Math.min(1, 4 / found.length); // many dice give off less each
       for (const box of found) {
         for (const kind of ['smoke', 'spark', 'blood']) {

@@ -72,7 +72,7 @@ docs/                     these documents
 
 ## Effects
 
-`effects.js` draws on two transparent canvases, one over the dice and one over the button. It gets the position of the dice that count and their kind, and never knows the values. It draws every frame while the dice land, about 30 per second at rest, and stops when nothing moves, when a full-screen list is open or with reduced motion.
+`effects.js` draws on two transparent canvases, one over the dice and one over the button. It gets the position of the dice that count and their kind, and never knows the values. The canvas is only as large as what the effect can reach, at one point per pixel for what is blurred (fire, light) and two for the rest: it is its size, not the sums, that costs battery. It draws every frame while the dice land, then 30 per second for what drips and about 25 for the rest, and stops when nothing moves, when a full-screen list is open or with reduced motion.
 
 `EFFECTS` lists what can be given to any dice. The liquid on the faces is a picture, `pieces/coat.webp` (assets/dice/coat.py), with a column for each value, open around the dots. Fire is worked out point by point on a grid of 80 x 116 for each die, from three layers of scrolling noise, and stretched over it: 1.4 ms a frame for four dice on a computer. The list in `Style` uses the same code, one small canvas for each effect, only while it is in sight.
 
