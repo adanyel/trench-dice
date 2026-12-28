@@ -47,13 +47,14 @@ Switching it off without rolling brings back the last roll.
 
 The panel recalls the cost in Blood Markers, but the app does not count them. The app always reopens with 2 dice, even with `Keep dice after roll`.
 
-## A single D6, or a D66
+## One or several D6, or a D66
 
 For charges, roll-offs, D3 rolls and the tables of the campaign. `D6` at the top, beside the menu, rolls one at once from any view.
 
 - The die lies large over the screen, with its value and, under it, what it is worth as a D3 (half, rounded up, page 12 of the rulebook), and, at the bottom of the screen until two D66 have been rolled, that holding the button rolls one. A tap puts it away; `D6` again rolls again.
+- `−` and `+` under the die set how many D6 the next throw has, up to 8, all added together: Exploration Dice (page 58) are 3 to 6, plus those of Exploration Skills. The dice wait blank until `Roll`. `Highest` and `lowest` are written under the total, for rules that only want one of them. A tap on one of several dice rolls it again. `D6` in the bar always starts from one.
 - What was set for the next roll and the last result stay as they were.
-- It is saved in the log as `D6` or `D66`, but does not count as lucky or unlucky.
+- It is saved in the log as `D6`, `4D6` or `D66`; a die rolled again makes a new line, and the first one stays. None of them counts as lucky or unlucky.
 - Holding `D6` down rolls a `D66`: two D6 side by side, `tens` and `units` (page 53), in the dice the player has chosen. The button stays a D6 for the next tap.
 - There is no D3 of its own: the D6 already says it. Both once had dice made for them, a long one with three sides and one with 36, which looked like dice of another game. Logs from then still show their `D3`.
 
@@ -207,4 +208,4 @@ The log is there to judge luck in the rolls, so it must not be lost by mistake.
 
 ## Out of scope
 
-The full text of the Success and Injury tables, Blood and Blessing Markers, Exploration dice, warbands, accounts, syncing between phones.
+The full text of the Success and Injury tables, Blood and Blessing Markers, the Exploration Tables, warbands, accounts, syncing between phones.

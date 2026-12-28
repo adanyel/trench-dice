@@ -64,7 +64,7 @@ body { font-family: var(--text); }
 [data-letters="dispatch"] .roll span { top: 0.08em; }
 
 /* Less and more: a blade and a cross with pointed ends, the same in every lettering. */
-:is(.stepper, .dose, .adjust, .injury) button:not(.zero) { position: relative; padding-bottom: 0; }
+:is(.stepper, .dose, .adjust, .injury, .pool) button:not(.zero) { position: relative; padding-bottom: 0; }
 .cut { display: inline-block; position: relative; width: 0.62em; height: 0.62em; vertical-align: middle; color: inherit; }
 /* Over a typed sign, which stays for whoever reads it aloud: as wide as the drawing, and as high as the middle of the figures. */
 .cut.typed { width: 0.5em; height: 0.5em; margin-right: 0.07em; font-style: normal; font-size: inherit; line-height: 0; vertical-align: 0.08em; overflow: hidden; }

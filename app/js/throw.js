@@ -59,6 +59,17 @@ export function whirl(box, count, solid) {
   return () => {}; // the next drawing takes these dice away, and their turning with them
 }
 
+// One die of those on screen hops and turns where it lies, and comes to rest on another value.
+export async function throwAgain(box, i, value, solid) {
+  const AGAIN_MS = 520, die = box.children[i], look = { ...currentLook(), ...wornBy(box) }, rest = die.style.transform, small = smaller(box);
+  die.innerHTML = `${solid ? cube(value, look) : face(value, look)}${strike(i)}`;
+  if (solid) {
+    die.animate([{ transform: `${rest} scale(${small})` }, { offset: 0.4, transform: `translateY(${-LIFT}px) ${rest} scale(${small})` }, { offset: 0.8, transform: `${rest} scale(${small})` }, { transform: rest || 'none' }], { duration: AGAIN_MS, easing: 'ease-in-out' });
+    die.firstChild.animate([{ transform: turned(value, 720, -360) }, { offset: 0.8, transform: turned(value) }, { transform: turned(value) }], { duration: AGAIN_MS, easing: 'ease-out' });
+  } else die.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: FLICKER_MS });
+  await wait(AGAIN_MS);
+}
+
 // `onImpact` is for what only solid dice do, `onLand` for any.
 // Resolves when the dice have come to rest on the given values. After a whirl they drop from where they are.
 export async function throwOnto(box, values, { solid, whirled, onImpact, onLand }) {

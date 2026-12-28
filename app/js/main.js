@@ -3,7 +3,7 @@ import { createBook } from './book.js';
 import { keepAwake } from './awake.js';
 import { whenIdle } from './idle.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
-import { INJURY, MAX_MOD, percent, roll } from './dice.js';
+import { INJURY, MAX_MOD, percent, roll, rollDice } from './dice.js';
 import { createEffects, EFFECTS } from './effects.js';
 import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
 import { COLOURS, DICE, STAIN, currentLook, dress, effectOf, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, skinOf, startLook, wornBy } from './looks.js';
@@ -17,10 +17,10 @@ import { outcome } from './rules.js';
 import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
 import { METALS, PIPS, SIXES } from './symbols.js';
-import { drawDice, face, throwOnto, whirl } from './throw.js';
+import { drawDice, face, throwAgain, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
 import { createUpdate, watchNews } from './update.js';
-import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, withSign } from './words.js';
+import { MANY, NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, singleName, withSign } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
 
@@ -370,7 +370,7 @@ async function throwDice(whirled) {
   $('spoken').textContent = `Total ${total}.${verdict}${lucky} Rolled ${dice.join(', ')}.${keptText}${injuryText}`;
 }
 
-/* A single D6, or the two of a D66: for a charge, a roll-off, the tables of a campaign. It lies over the screen and leaves the next roll and the last one alone. */
+/* A single D6, or several, or the two of a D66: for a charge, a roll-off, the tables of a campaign. It lies over the screen and leaves the next roll and the last one alone. */
 
 let casting = 0; // counts the throws, so that an old one can't write over a new one
 let single = false; // in the air
@@ -378,28 +378,24 @@ const LEARNT = 2; // after so many D66 there is no need to say how to roll one
 let sixties = 0;
 try { sixties = Number(localStorage.getItem(D66_KEY)) || 0; } catch { /* say it */ }
 
-async function throwSingle(die = 'D6') {
+let several = 1; // how many D6 the next throw is made of
+let cast = null; // the last throw, while it is on screen
+
+async function throwSingle(die = 'D6', count = SINGLES[die].base) {
   if (rolling || single) return;
   openPanel(null);
   showOdds(false);
-  const { base, read } = SINGLES[die];
-  const thrown = roll({ base });
-  const total = read(thrown.dice);
-  const result = { ...thrown, total, kind: 'die', die, ...whose() };
+  several = die === 'D6' ? count : 1;
+  const thrown = roll({ base: count });
+  const result = { ...thrown, total: SINGLES[die].read(thrown.dice), kind: 'die', die, ...whose() };
   log.add(result);
   $('warning').hidden = log.saved;
-  const mine = ++casting, box = $('single-die');
-  $('single').hidden = false;
-  sizeSingle();
-  $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
-  $('single-hint').hidden = true;
-  $('single-places').hidden = die !== 'D66';
+  const mine = ++casting, box = laySingle(die, count);
   if (die === 'D66' && sixties < LEARNT) {
     sixties++;
     try { localStorage.setItem(D66_KEY, sixties); } catch { /* lasts until closing */ }
   }
-  const { skin, effect } = currentLook(), shown = result.dice;
-  dress(box, skin, effect);
+  const { skin } = currentLook(), shown = result.dice;
   const land = () => sound.land(skin, shown.length);
   if (calm.matches) {
     drawDice(box, shown, solid());
@@ -410,20 +406,93 @@ async function throwSingle(die = 'D6') {
     if (mine !== casting) return;
     single = false;
   }
-  $('single-total').textContent = result.total;
-  const note = die === 'D6' ? remark(result) : ''; // the two of a D66 have their names under them
+  tellSingle(result);
+}
+
+// Room for the dice, with nothing said yet.
+function laySingle(die, count) {
+  const box = $('single-die'), { skin, effect } = currentLook();
+  cast = null;
+  $('single').hidden = false;
+  $('single').classList.remove('idle');
+  $('single-total').textContent = $('single-half').textContent = $('spoken').textContent = '';
+  $('single-hint').hidden = true;
+  $('pool').hidden = die === 'D66';
+  $('single-places').hidden = die !== 'D66';
+  $('throw').firstElementChild.textContent = `Roll ${count > 1 ? count : ''}D6`;
+  $('fewer').disabled = count === 1;
+  $('further').disabled = count === MANY;
+  sizeSingle(count);
+  dress(box, skin, effect);
+  return box;
+}
+
+function tellSingle(result) {
+  const { die, dice, total } = result, many = die === 'D6' && dice.length > 1;
+  cast = result;
+  $('single-total').textContent = total;
+  // The two of a D66 have their names under them. Some rules want only the best or the worst of several.
+  const note = many ? `Highest ${Math.max(...dice)}, lowest ${Math.min(...dice)}` : die === 'D6' ? remark(result) : '';
   $('single-half').textContent = note;
-  $('single-hint').hidden = die !== 'D6' || sixties >= LEARNT;
-  $('spoken').textContent = [`${die}: ${result.total}`, note].filter(Boolean).join('. ');
+  $('single-hint').textContent = many ? 'Tap a die to roll it again' : 'Hold the D6 button to roll a D66';
+  $('single-hint').hidden = !many && (die !== 'D6' || sixties >= LEARNT);
+  if (many) [...$('single-die').children].forEach((one, i) => {
+    Object.assign(one, { role: 'button', tabIndex: 0, ariaLabel: `Die ${i + 1}: ${dice[i]}. Roll it again` });
+  });
+  $('spoken').textContent = [`${singleName(result)}: ${total}`, note].filter(Boolean).join('. ');
   showLuck();
 }
 
-function sizeSingle() {
-  $('single').style.height = `${$('screen').offsetHeight}px`; // over the controls too, below the bar
+// Another number of dice: they wait, blank, to be thrown.
+function setSeveral(count) {
+  if (rolling || single || count < 1 || count > MANY) return;
+  casting++;
+  several = count;
+  const box = laySingle('D6', count);
+  $('single').classList.add('idle');
+  drawDice(box, Array(count).fill(6), solid());
+  $('single-half').textContent = $('spoken').textContent = `${count > 1 ? count : ''}D6 ready`;
+}
+
+// One of several, thrown again: it is another line of the log, and the first one stays.
+async function throwOne(i) {
+  if (rolling || single || !cast || cast.dice.length < 2 || cast.die !== 'D6') return;
+  const { at, again, ...before } = cast, dice = before.dice.with(i, rollDice(1)[0]);
+  const result = { ...before, dice, total: SINGLES.D6.read(dice), again: i };
+  log.add(result);
+  $('warning').hidden = log.saved;
+  const mine = ++casting, box = $('single-die');
+  single = true;
+  $('single-total').textContent = $('single-half').textContent = '';
+  if (calm.matches) drawDice(box, dice, solid());
+  else await throwAgain(box, i, dice[i], solid());
+  if (mine !== casting) return;
+  sound.land(currentLook().skin, 1);
+  single = false;
+  tellSingle(result);
+}
+$('throw').onclick = () => throwSingle('D6', several);
+$('fewer').onclick = () => setSeveral(several - 1);
+$('further').onclick = () => setSeveral(several + 1);
+const dieAt = (target) => [...$('single-die').children].indexOf(target.closest('.die'));
+$('single-die').addEventListener('pointerup', ({ target, button }) => { if (!button) throwOne(dieAt(target)); });
+$('single-die').addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  throwOne(dieAt(event.target));
+});
+
+// As large as they fit: up to three in a row, then in two rows. On its side the phone has room for one row alone.
+function sizeSingle(count = $('single-die').childElementCount) {
+  const { offsetWidth: width, offsetHeight: height } = $('screen'), wide = width > height;
+  const across = wide || count < 4 ? count : Math.ceil(count / 2), rows = Math.ceil(count / across), apart = count > 2 ? 22 : 32;
+  const one = Math.floor(Math.min(count > 2 ? 108 : 124, (width - 44 - (across - 1) * apart) / across, (height * (wide ? 0.24 : 0.4) - (rows - 1) * apart) / rows));
+  $('single').style.cssText = `height: ${height}px; --one: ${one}px; --apart: ${apart}px; --across: ${across}`; // over the controls too, below the bar
 }
 
 function closeSingle() {
   casting++;
+  cast = null;
   single = false;
   $('single').hidden = true;
 }
@@ -607,7 +676,8 @@ function openPanel(opener) {
 
 let closing = false; // this tap closed a panel
 document.addEventListener('pointerdown', ({ target }) => {
-  if (!single && !target.closest('#d6')) closeSingle(); // a tap anywhere puts the D6 away, once it has been seen
+  // A tap anywhere puts the D6 away, once it has been seen; one on several dice throws them again.
+  if (!single && !target.closest('#d6, #pool') && !(cast?.dice.length > 1 && cast.die === 'D6' && target.closest('#single-die .die'))) closeSingle();
   const outside = !target.closest('.panel') && !target.closest('.bar button');
   closing = outside && Object.values(panels).some((panel) => !$(panel).hidden);
   if (outside) openPanel(null);
@@ -654,7 +724,7 @@ $('d6').onclick = () => {
   heldDown = false;
 };
 $('d6').onkeydown = ({ key }) => { if (key === 'ArrowDown') throwSingle('D66'); };
-addEventListener('resize', sizeSingle);
+addEventListener('resize', () => sizeSingle());
 $('open-menu').onclick = () => openPanel($('menu').hidden ? 'open-menu' : null);
 // Plain switches: one tap on, one tap off, and both can be on. Switching on also offers the injury modifier.
 function toggle(bath, weapon) {

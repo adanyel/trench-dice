@@ -101,18 +101,33 @@
 /* A single D6, or the two of a D66, over everything but the bar: a tap puts it away */
 .single { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: radial-gradient(circle at 50% 46%, rgb(8 4 3 / 0.9), rgb(6 3 2 / 0.95)); }
 .single[hidden] { display: none; }
-.single { --one: 124px; --apart: 32px; }
-.single .dice, .single .dice[data-size] { --die: var(--one) !important; gap: var(--apart); width: auto; height: auto; max-width: none; margin: 0; justify-content: center; }
+:root .single .tray { order: 0; display: flex; justify-content: center; width: 100%; margin: 0; padding: 0; }
+:root .single .tray .dice { --die: var(--one) !important; gap: var(--apart); flex-wrap: wrap; width: calc(var(--across) * (var(--one) + var(--apart)) - var(--apart)); height: auto; max-width: none; margin: 0; justify-content: center; }
 .single .value { min-height: 1em; margin: 12px 0 0; font: 600 5rem/1 var(--title); color: #f0dcb4; text-shadow: 0 2px 3px #000; }
 .single .half { min-height: 1.4em; margin: 0; font-size: 1.25rem; color: #cbbca3; }
 .single .places { display: grid; grid-template-columns: repeat(2, var(--one)); gap: var(--apart); margin: 10px 0 0; font-size: 1.125rem; line-height: 1.2; color: #cbbca3; }
 .single .places[hidden] { display: none; }
-.single .hint { position: absolute; bottom: calc(var(--below) + 20px); margin: 0; padding: 6px 16px; border-radius: 8px; background: #070403; font-size: 1rem; color: #a89981; }
+.single .hint { position: absolute; bottom: calc(var(--below) + 92px); margin: 0; padding: 6px 16px; border-radius: 8px; background: #070403; font-size: 1rem; color: #a89981; }
+.single .die[role] { cursor: pointer; }
+.single.idle .value { visibility: hidden; }
+.single:has(.pool:not([hidden])) { padding-bottom: calc(var(--below) + 100px); }
+.pool { position: absolute; bottom: calc(var(--below) + 16px); display: grid; grid-template-columns: 62px minmax(0, 212px) 62px; justify-content: center; align-items: center; gap: 14px; width: 100%; padding: 0 14px; }
+.pool[hidden] { display: none; }
+.pool button { height: 62px; font-size: 2rem; line-height: 1; color: #dccba9; background: url(pieces/knob.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.75)); }
+.pool button:disabled { opacity: 0.4; }
+.pool #throw { font: 600 1.625rem/1 var(--press); color: #f1e0c0; text-shadow: 0 -1px 1px #000, 0 0 8px #000; background-image: url(pieces/roll.webp); filter: brightness(0.92) saturate(1.69) drop-shadow(0 6px 6px rgb(0 0 0 / 0.75)); }
+.pool button:active { transform: translateY(2px); filter: brightness(0.65); }
+[data-theme="plain"] .pool button { border-radius: 31px; color: #f0dcb4; background: #3a3535; filter: none; }
+[data-theme="plain"] .pool #throw { color: var(--button-ink); background: var(--button-colour); text-shadow: none; }
 main:has(.single:not([hidden])) .sky { z-index: 2; }
 :root main:has(.single:not([hidden])) .stepper { visibility: hidden; } /* in the Dice view it would stand over the D6 */
 @media (orientation: landscape) and (max-height: 500px) {
   .single { gap: 4px; }
-  .single { --one: 92px; }
   .single .value { margin-top: 6px; font-size: 3.75rem; }
+  .single:has(.pool:not([hidden])) { padding-bottom: calc(var(--below) + 62px); }
   .single .hint { bottom: calc(var(--below) + 6px); }
+  .single:has(.pool:not([hidden])) .hint { bottom: calc(var(--below) + 62px); padding: 2px 12px; }
+  .pool { bottom: calc(var(--below) + 4px); }
+  .pool button { height: 52px; }
+  .pool { grid-template-columns: 52px minmax(0, 212px) 52px; }
 }

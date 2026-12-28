@@ -18,12 +18,13 @@ export const ownDice = (roll) => (isBloodbath(roll) ? 'blood' : roll.deadly ? 'd
 // The rulebook reads a D3 on a D6: half of it, rounded up.
 export const half = (value) => Math.ceil(value / 2);
 
-// The rolls of the D6 button: what they add up to is read on the dice, not a sum. A D66 is two dice, tens and units.
+// The rolls of the D6 button. One D6 or several, all added together, as for Exploration; a D66 is two dice, tens and units.
+export const MANY = 8; // the six of a long campaign and two from Exploration Skills
 export const SINGLES = {
-  D6: { base: 1, read: ([die]) => die },
+  D6: { base: 1, read: (dice) => dice.reduce((a, b) => a + b, 0) },
   D66: { base: 2, read: ([tens, units]) => tens * 10 + units },
 };
-export const singleName = ({ die }) => die ?? 'D6'; // the oldest rolls have no name; for a while there was a D3 too, still in the logs
+export const singleName = ({ die, base }) => (base > 1 && die === 'D6' ? `${base}D6` : die ?? 'D6'); // the oldest rolls have no name; for a while there was a D3 too, still in the logs
 
 // A single D6 is neither a success roll nor an injury: it has no luck and is not the last roll on screen.
 export const isSingle = ({ kind }) => kind === 'die';
@@ -38,6 +39,7 @@ export function describe(roll) {
 
 // The small line under a roll in the log: only what the dice don't show already.
 export function remark(roll) {
+  if (isSingle(roll) && roll.die === 'D6' && roll.base > 1) return 'again' in roll ? `Die ${roll.again + 1} rolled again` : '';
   if (isSingle(roll)) return { D6: `D3: ${half(roll.total)}`, D3: roll.dice[0] === roll.total ? '' : 'Half, rounded up', D66: 'Tens, then units' }[singleName(roll)];
   if (roll.kind === 'hit') return 'Action';
   if (roll.base !== NORMAL) return describe({ ...roll, mod: 0 });

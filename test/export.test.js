@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { commaDecimals, day, toCsv } from '../app/js/export.js';
-import { SINGLES } from '../app/js/words.js';
+import { SINGLES, remark } from '../app/js/words.js';
 
 const at = new Date(2026, 11, 24, 21, 5, 9).getTime();
 const miss = { at, base: 2, mod: 2, injury: 0, dice: [1, 2, 3, 2], kept: [1, 2], total: 5, kind: 'hit', deadly: false, player: 2 };
@@ -43,3 +43,11 @@ test('names go beside the side, without breaking the columns', () => {
 });
 
 test('the date is the one on the phone', () => assert.equal(day(at), '2026-12-24'));
+
+test('several D6 are added together, and are neither a Bloodbath nor a DEADLY weapon', () => {
+  const dice = [5, 3, 1, 1], many = { at, base: 4, mod: 0, injury: 0, dice, kept: [0, 1, 2, 3], total: SINGLES.D6.read(dice), kind: 'die', die: 'D6' };
+  const [, first] = toCsv([{ rolls: [many] }]).split('\r\n');
+  assert.equal(first, '1,2026-12-24,21:05:09,,,4D6,no,no,0,0,5 3 1 1,5 3 1 1,10,,');
+  assert.equal(remark(many), '');
+  assert.equal(remark({ ...many, again: 2 }), 'Die 3 rolled again');
+});
