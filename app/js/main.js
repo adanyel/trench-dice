@@ -1160,7 +1160,7 @@ $('roll').onpointerdown = ({ button, pointerId }) => {
 addEventListener('pointerup', ({ pointerId }) => { if (pointerId === finger) letGo(true); });
 addEventListener('pointercancel', ({ pointerId }) => { if (pointerId === finger) letGo(false); });
 addEventListener('blur', () => letGo(false));
-for (const id of ['roll', 'throw']) addTick($(id));
+for (const id of ['roll', 'throw', 'ticking']) addTick($(id));
 $('roll').oncontextmenu = (event) => event.preventDefault();
 $('roll').onclick = () => {
   if (!held) throwDice(false); // the click that ends a long press is not another roll
