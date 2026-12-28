@@ -166,5 +166,6 @@ html.still dialog { filter: brightness(calc(1 - var(--dim))); }
 /* Over a button, to be felt: see tick.js. */
 .tick { position: absolute; z-index: 3; inset: 0; opacity: 0; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .tick input { position: absolute; width: 1px; height: 1px; margin: 0; visibility: hidden; }
-.still .tick { display: none; }
+:root:not(.ticking) .tick { display: none; }
 .pool button:has(.tick) { position: relative; }
+.switch .beta { display: inline-block; margin-left: 4px; padding: 1px 7px 2px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(226 178 108 / 0.45); font-size: 0.75rem; font-weight: 600; line-height: 1.2; vertical-align: 0.1em; color: #e2b26c; }

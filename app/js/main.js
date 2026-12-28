@@ -16,14 +16,14 @@ import { USUAL, askTable, askWho, isSeating } from './seats.js';
 import { outcome } from './rules.js';
 import { createSound } from './sound.js';
 import { neverZoom } from './steady.js';
-import { addTick, allowTick, tick } from './tick.js';
+import { addTick, allowTick, canTick, tick } from './tick.js';
 import { METALS, PIPS, SIXES } from './symbols.js';
 import { closeUp, drawDice, face, throwAgain, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
 import { createUpdate, watchNews } from './update.js';
 import { MANY, NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, singleName, withSign } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', TUNE_KEY = 'trench-dice-tune', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', TICK_KEY = 'trench-dice-tick', TUNE_KEY = 'trench-dice-tune', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -763,7 +763,6 @@ function showLively() {
   document.documentElement.classList.toggle('still', !lively);
   effects.allow(lively);
   setLively(lively);
-  allowTick(lively);
 }
 const sound = createSound();
 let loud = false; // a phone that starts to play by itself would be a nuisance at the table
@@ -811,6 +810,19 @@ function setSound(on) {
   showSound(true);
   try { localStorage.setItem(SOUND_KEY, loud ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 }
+let ticking = false; // on trial: only for who asks for it
+try { ticking = canTick && localStorage.getItem(TICK_KEY) === 'yes'; } catch { /* start without */ }
+function showTicking() {
+  $('ticking').hidden = !canTick;
+  $('ticking').setAttribute('aria-checked', ticking);
+  allowTick(ticking);
+}
+function setTicking(on) {
+  ticking = on;
+  showTicking();
+  tick(25);
+  try { localStorage.setItem(TICK_KEY, ticking ? 'yes' : 'no'); } catch { /* lasts until closing */ }
+}
 // What `Battery saver` has switched off and will switch on again, unless it is picked by hand in the meantime.
 let silenced = [];
 try { silenced = (localStorage.getItem(SILENCED_KEY) ?? '').split(' ').filter(Boolean); } catch { /* nothing */ }
@@ -818,6 +830,7 @@ function silence(list) {
   silenced = list;
   try { localStorage.setItem(SILENCED_KEY, silenced.join(' ')); } catch { /* lasts until closing */ }
 }
+$('ticking').onclick = () => { silence(silenced.filter((one) => one !== 'tick')); setTicking(!ticking); };
 $('clatter').onclick = () => { silence(silenced.filter((one) => one !== 'dice')); setClatter(!clatter); };
 $('sound').onclick = () => { silence(silenced.filter((one) => one !== 'music')); setSound(!loud); };
 
@@ -827,11 +840,13 @@ $('saver').onclick = () => {
   if (lively) {
     if (silenced.includes('music')) setSound(true);
     if (silenced.includes('dice')) setClatter(true);
+    if (silenced.includes('tick')) setTicking(true);
     silence([]);
   } else {
-    silence([loud && 'music', clatter && 'dice'].filter(Boolean));
+    silence([loud && 'music', clatter && 'dice', ticking && 'tick'].filter(Boolean));
     if (loud) setSound(false);
     if (clatter) setClatter(false);
+    if (ticking) setTicking(false);
   }
   try { localStorage.setItem(EFFECTS_KEY, lively ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
@@ -1265,6 +1280,7 @@ try { setTune(localStorage.getItem(TUNE_KEY) === 'battle' ? 'battle' : 'trench')
 showVolume();
 showSound();
 showClatter();
+showTicking();
 keepAwake();
 whenIdle((resting) => {
   document.documentElement.classList.toggle('resting', resting);
