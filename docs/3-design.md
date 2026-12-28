@@ -128,7 +128,7 @@ They all ship with the project along with their licences. Reading the digits fro
 - With the Bloodbath on, four things change together: its half of the switch in red enamel, a red screen, blood-coloured dice with glowing pips, and a `Bloodbath` button in place of `Roll`. `Deadly` does the same in steel and ash.
 - Everything that can be pressed or opened has the worn iron frame of `Roll`, in both modes: bar, menu, switches, panels, dialogs, lists (`iron.css`). Inside the frame the panels keep their smoked glass. The controls at the bottom have no pane, so the trench stays in sight. Plain Colours stays flat. With reduced transparency on the phone the panels are solid.
 - Two quick taps never zoom the page; pinching still does.
-- The music and the dice are made by the app (`sound.js`, `clatter.js`), with no recordings and no melody taken from a game.
+- The music and the dice are made by the app (`sound.js`, `battle.js`, `clatter.js`), with no recordings and no melody taken from a game.
 - The dice sound heavy and dull, never like clean ticks on a table, which did not belong in a trench.
 - The voice was recorded for the app, then lowered and put in a hall, like the announcers of fighting games. It speaks only for a Bloodbath and for Out of Action, or it would tire.
 - On the iPhone's Home Screen the scene fades to black behind the clock, where iOS blurs the page, and the bar starts 12 px lower.

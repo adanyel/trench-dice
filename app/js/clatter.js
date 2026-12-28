@@ -30,8 +30,8 @@ const VOICES = {
   deadly: { low: 80, high: 900, parts: 10, fade: 0.4, tilt: 1.2, dirt: 0.4, dust: 0.05, thump: 1.4, seconds: 2.1, body: [[98, 0.8, 1.2], [147, 0.8, 1], [208, 0.6, 0.8], [311, 0.4, 0.5]], falls: [[0, 1], [0.2, 0.8]], bounces: [] },
   // Close and heavy, polished.
   lapis: { low: 170, high: 1500, parts: 8, fade: 0.035, tilt: 1.2, dirt: 0.15, dust: 0.03, thump: 0.9, seconds: 0.4, body: [[220, 0.06, 1.2], [614, 0.045, 0.7]], falls: ONCE, bounces: [[0.17, 0.5, 1.02], [0.27, 0.25, 1.04]] },
-  // Tiles that come off the wall.
-  sultan: { low: 240, high: 1900, parts: 8, fade: 0.03, tilt: 1, dirt: 0.5, dust: 0.08, thump: 0.6, seconds: 0.8, body: [[290, 0.04, 0.7]], rattle: { many: 9, from: 640, to: 1300, fade: 0.032, loud: 0.8, until: 0.42 }, bounces: [] },
+  // A piece of wall that comes down: stone, then plaster and broken tile. No tones for the pieces: they sounded like a xylophone.
+  sultan: { low: 95, high: 1100, parts: 14, fade: 0.032, tilt: 1.1, dirt: 0.85, dust: 0.13, thump: 1.1, seconds: 0.9, body: [[132, 0.05, 0.8]], falls: [[0, 1], [0.1, 0.55]], grind: 0.3, crackle: 26, gravel: 14, bounces: [] },
   // Scales, and a long breath.
   serpent: { low: 130, high: 1100, parts: 8, fade: 0.05, tilt: 1.3, dirt: 0.15, dust: 0.03, thump: 0.45, seconds: 1.1, body: [[165, 0.07, 0.9]], falls: [[0, 1], [0.05, 0.5]], hiss: 1.5, bounces: [] },
   // A tombstone dragged into place.

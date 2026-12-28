@@ -22,7 +22,7 @@ import { face as turnTo, watchPage } from './turn.js';
 import { createUpdate, watchNews } from './update.js';
 import { MANY, NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, singleName, withSign } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', TUNE_KEY = 'trench-dice-tune', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -767,8 +767,18 @@ let loud = false; // a phone that starts to play by itself would be a nuisance a
 try { loud = localStorage.getItem(SOUND_KEY) === 'yes'; } catch { /* start without */ }
 function showSound(tapped) {
   $('sound').setAttribute('aria-checked', loud);
-  $('volume-row').hidden = !loud;
+  $('volume-row').hidden = $('tunes').hidden = !loud;
   sound.allowMusic(loud, tapped);
+}
+function setTune(tune, tapped) {
+  for (const one of ['trench', 'battle']) $(`tune-${one}`).setAttribute('aria-pressed', one === tune);
+  sound.setTune(tune, tapped);
+}
+for (const one of ['trench', 'battle']) {
+  $(`tune-${one}`).onclick = () => {
+    setTune(one, true);
+    try { localStorage.setItem(TUNE_KEY, one); } catch { /* lasts until closing */ }
+  };
 }
 let volume = 50;
 try { volume = Number(localStorage.getItem(VOLUME_KEY)) || 50; } catch { /* start half way */ }
@@ -1246,6 +1256,7 @@ fetchDice(arrivedDice);
 fetchSymbols(redrawDice);
 showKeep();
 showLively();
+try { setTune(localStorage.getItem(TUNE_KEY) === 'battle' ? 'battle' : 'trench'); } catch { /* the first */ }
 showVolume();
 showSound();
 showClatter();
