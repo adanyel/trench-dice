@@ -451,7 +451,7 @@ function setSeveral(count) {
   const box = laySingle('D6', count);
   $('single').classList.add('idle');
   drawDice(box, Array(count).fill(6), solid());
-  $('single-half').textContent = $('spoken').textContent = `${count > 1 ? count : ''}D6 ready`;
+  $('spoken').textContent = `${count > 1 ? count : ''}D6 ready`; // on screen the button says it
 }
 
 // One of several, thrown again: it is another line of the log, and the first one stays.
