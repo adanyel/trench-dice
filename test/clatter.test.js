@@ -21,6 +21,33 @@ test('every kind of dice has a sound of its own', () => {
   assert.ok(knock('brass', 44100).length > knock('bone', 44100).length);
 });
 
+test('no two kinds of dice sound the same', () => {
+  // 14 bands of pitch by 12 slices of time, in dB, the mean of four knocks.
+  const rate = 22050, bands = Array.from({ length: 14 }, (_, i) => 80 * 55 ** (i / 13)), slices = 12, long = Math.floor(rate * 0.05);
+  const picture = (skin) => {
+    const mean = new Float64Array(bands.length * slices);
+    for (let take = 0; take < 4; take++) {
+      const data = knock(skin, rate), one = new Float64Array(mean.length);
+      bands.forEach((hertz, b) => {
+        const w = (2 * Math.PI * hertz) / rate, alpha = Math.sin(w) / 4;
+        for (let i = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0; i < long * slices; i++) {
+          const x = data[i] ?? 0, y = (alpha * (x - x2) + 2 * Math.cos(w) * y1 - (1 - alpha) * y2) / (1 + alpha);
+          [x2, x1, y2, y1] = [x1, x, y1, y];
+          one[b * slices + Math.floor(i / long)] += (y * y) / long;
+        }
+      });
+      const loud = one.map((x) => 10 * Math.log10(x + 1e-7)), top = Math.max(...loud);
+      loud.forEach((x, i) => { mean[i] += Math.max(-36, x - top) / 4; });
+    }
+    return mean;
+  };
+  const all = VOICED.map((skin) => [skin, picture(skin)]);
+  all.forEach(([a, one], i) => all.slice(i + 1).forEach(([b, other]) => {
+    const apart = Math.sqrt(one.reduce((sum, x, k) => sum + (x - other[k]) ** 2, 0) / one.length);
+    assert.ok(apart > 3, `${a} and ${b}: ${apart.toFixed(1)} dB`); // two knocks of the same dice are about 2 apart
+  }));
+});
+
 test('nothing rings high once it has landed', () => {
   const rate = 44100;
   for (const skin of DICE.map(({ id }) => id)) {
