@@ -46,14 +46,15 @@ export const EFFECTS = [
   { id: 'souls', name: 'Souls' },
   { id: 'light', name: 'Holy light' },
 ];
+// `casts`: the light it throws on the face, as a colour and how strong from the top, from the foot and along the rim.
 const GIVEN = {
   blood: { bleeds: true, liquid: 'worn', burst: { blood: 8 } },
-  poison: { bleeds: true, liquid: 'poison', rest: { bubble: 0.5, smoke: 0.3 }, colour: '#4f7a1c', burst: { blood: 8 } },
-  molten: { bleeds: true, liquid: 'molten', rest: { spark: 0.7, smoke: 0.3 }, colour: '#7a5a48', burst: { blood: 5, spark: 9 } },
+  poison: { bleeds: true, liquid: 'poison', casts: ['150 220 40', 0.2, 0.16, 0.1], rest: { bubble: 0.5, smoke: 0.3 }, colour: '#4f7a1c', burst: { blood: 8 } },
+  molten: { bleeds: true, liquid: 'molten', casts: ['255 104 18', 0.62, 0.5, 0.35], rest: { spark: 0.7, smoke: 0.3 }, colour: '#7a5a48', burst: { blood: 5, spark: 9 } },
   flames: { burns: true, rest: { spark: 1.2, smoke: 0.5 }, colour: '#3a2622', burst: { spark: 9, smoke: 3 } },
   flies: { flies: true, rest: { smoke: 0.25 }, colour: '#6f7436', burst: { smoke: 3 } },
-  souls: { rest: { soul: 0.42, smoke: 0.7 }, colour: '#5f7f88', burst: { smoke: 4 } },
-  light: { beams: true, rest: { mote: 2.2 }, colour: '#d8bd80', burst: { smoke: 3 } },
+  souls: { casts: ['140 214 224', 0.42, 0, 0.4], rest: { soul: 0.42, smoke: 0.7 }, colour: '#5f7f88', burst: { smoke: 4 } },
+  light: { beams: true, casts: ['255 226 158', 0.5, 0, 0.55], rest: { mote: 2.2 }, colour: '#d8bd80', burst: { smoke: 3 } },
 };
 
 // The effect some dice have, once `As made` is told apart: null when it is only what their kind does.
@@ -97,7 +98,7 @@ const CLOTTED = ['#2e0302', '#560604', '#7d0d08', '46 3 2', '70 4 2', '255 205 1
 const LIQUIDS = {
   worn: ['#4a0504', '#790a07', '#a51710', '74 5 3', '84 5 3', '255 205 190'],
   poison: ['#1c3305', '#3d690b', '#74a81c', '30 54 6', '38 66 8', '232 255 190'],
-  molten: ['#a32a05', '#f0760f', '#ffd257', '168 44 6', '220 84 10', '255 250 220'],
+  molten: ['#a32a05', '#f0760f', '#ffb43c', '168 44 6', '220 84 10', '255 250 220'],
 };
 let blood = FRESH;
 
@@ -253,6 +254,23 @@ function scorch(from) {
   light.getContext('2d').putImageData(b, 0, 0);
   return { char, light };
 }
+// The light an effect throws on the face of the die that gives it off, painted once for each.
+const lights = new Map();
+function cast(casts) {
+  const key = casts.join();
+  if (lights.has(key)) return lights.get(key);
+  const [colour, top, bottom, edge] = casts, [red, green, blue] = colour.split(' ').map(Number);
+  const picture = Object.assign(document.createElement('canvas'), { width: BURNT, height: BURNT });
+  const ctx = picture.getContext('2d'), image = ctx.createImageData(BURNT, BURNT), p = image.data;
+  for (let j = 0, k = 0; j < BURNT; j++) for (let i = 0; i < BURNT; i++, k += 4) {
+    const u = (i + 0.5) / BURNT, v = (j + 0.5) / BURNT, deep = inside(u, v), across = 1 - 0.5 * Math.abs(u - 0.5);
+    const strong = top * across * Math.exp(-v / 0.24) + bottom * across * Math.exp(-(1 - v) / 0.1) + edge * Math.exp(-deep / 0.022) * (1 - 0.7 * v);
+    p[k] = red; p[k + 1] = green; p[k + 2] = blue; p[k + 3] = 255 * Math.min(1, deep / 0.01) * Math.min(0.9, strong);
+  }
+  ctx.putImageData(image, 0, 0);
+  lights.set(key, picture);
+  return picture;
+}
 function createFire() {
   if (!churn) kindle();
   const { across, down } = FIRE, canvas = Object.assign(document.createElement('canvas'), { width: across, height: down });
@@ -305,7 +323,8 @@ function beamOfLight() {
     const fill = ctx.createLinearGradient(0, 0, 0, 200);
     fill.addColorStop(0, 'rgb(255 216 140 / 0)');
     fill.addColorStop(0.5, `rgb(255 216 140 / ${strong * 0.75})`);
-    fill.addColorStop(0.8, `rgb(255 224 160 / ${strong})`);
+    fill.addColorStop(0.66, `rgb(255 224 160 / ${strong})`); // it lands on the top of the die, and barely washes over its face
+    fill.addColorStop(0.76, `rgb(255 220 150 / ${strong * 0.36})`);
     fill.addColorStop(1, 'rgb(255 216 140 / 0)');
     ctx.fillStyle = fill;
     ctx.fillRect(x, 0, 1, 200);
@@ -313,24 +332,37 @@ function beamOfLight() {
   return ray;
 }
 
-// The wet rim the drips hang from: a thin line that swells where each of them starts.
+// The wet rim the drips hang from: a bead of liquid that swells and thins along the edge, with its shadow and a glint.
 function rim(ctx, from, to, thick) {
-  const [x0, y0] = from, [x1, y1] = to, steps = 14;
-  const soak = ctx.createLinearGradient(0, Math.min(y0, y1) - thick * 2.4, 0, Math.max(y0, y1));
-  soak.addColorStop(0, `rgb(${blood[3]} / 0)`);
-  soak.addColorStop(1, `rgb(${blood[3]})`);
-  ctx.fillStyle = soak;
+  const [x0, y0] = from, [x1, y1] = to, long = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(12, Math.round(long / 4));
+  const seed = Math.round(x0) * 0.37 + long, line = (much, side) => Array.from({ length: steps + 1 }, (_, i) => {
+    const at = i / steps, ends = Math.sqrt(Math.min(1, at * 7, (1 - at) * 7)), x = at * long;
+    const swell = 0.62 + 0.24 * Math.sin(x * 0.11 + seed) + 0.2 * Math.sin(x * 0.27 + seed * 2.1 + side);
+    return [x, side * thick * ends * Math.max(0.12, swell) * much];
+  });
+  const body = (much) => {
+    ctx.beginPath();
+    [...line(much, -1), ...line(much * 0.8, 1).reverse()].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.fill();
+  };
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
+  ctx.fillStyle = 'rgb(0 0 0 / 0.28)';
+  body(1.5);
+  const depth = ctx.createLinearGradient(0, -thick, 0, thick);
+  depth.addColorStop(0, blood[0]);
+  depth.addColorStop(0.5, blood[1]);
+  depth.addColorStop(1, blood[0]);
+  ctx.fillStyle = depth;
+  body(1);
+  ctx.strokeStyle = `rgb(${blood[5]} / 0.32)`;
+  ctx.lineWidth = Math.max(0.5, thick * 0.16);
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(x0, y0);
-  for (let i = 1; i <= steps; i++) { // it fades in at the ends, with an uneven upper edge
-    const t = i / steps, ends = Math.min(1, t * 5, (1 - t) * 5);
-    ctx.lineTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - thick * ends * (1.7 + 0.7 * Math.sin(i * 1.9 + y0 + x0)));
-  }
-  for (let i = steps; i >= 0; i--) {
-    const t = i / steps, ends = Math.min(1, t * 6, (1 - t) * 6);
-    ctx.lineTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + thick * ends * (0.4 + 0.45 * Math.sin(i * 2.4 + x0)));
-  }
-  ctx.fill();
+  line(0.45, -1).forEach(([x, y], i) => (Math.sin(x * 0.19 + seed) > 0.35 && i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+  ctx.restore();
 }
 
 // One place along an edge where blood gathers, stretches, lets a drop go and starts again.
@@ -383,7 +415,7 @@ export function createEffects(overDice, overButton) {
   let habit = {}, boxes = [], drips = [], runs = [], bits = [], flies = [], beams = [], fires = []; // over the dice
   let spill = [], drops = []; // under the button
   let edgeOfButton = null;
-  let covered = false, off = false, frozen = false, frame = 0, last = 0, busy = 0;
+  let covered = false, off = false, frozen = false, glow = 0, frame = 0, last = 0, busy = 0;
 
   const corner = (box, fx, fy) => { // a point of a die, which lies slightly turned
     const a = (box.tilt * Math.PI) / 180, x = (fx - 0.5) * box.width, y = (fy - 0.5) * box.height;
@@ -480,20 +512,40 @@ export function createEffects(overDice, overButton) {
   };
 
   // A bead of blood sliding down the face of a die between the pips, with the wet line it leaves behind.
+  // Liquid that runs down a face: the trail it leaves is wet, uneven, thicker towards the drop, and dries once this is gone.
   function drawRun(ctx, run) {
-    const [x0, y0] = corner(run.box, run.along, 0.06), [x1, y1] = corner(run.box, run.along + run.lean, run.at);
-    ctx.globalAlpha = Math.min(1, (1.25 - run.at) * 4) * 0.85;
-    ctx.strokeStyle = `rgb(${blood[4]} / 0.7)`;
-    ctx.lineWidth = run.w * 0.7;
+    const at = Math.min(0.97, run.at), steps = 14, [x1, y1] = corner(run.box, run.along + run.lean, at);
+    const strong = Math.min(1, (1.35 - run.at) / 0.38), trail = (much, off) => {
+      const sides = [-1, 1].map((side) => Array.from({ length: steps + 1 }, (_, i) => {
+        const f = i / steps, v = 0.05 + (at - 0.05) * f, [x, y] = corner(run.box, run.along + run.lean * f, v);
+        const wide = run.w * (0.17 + 0.2 * f + 0.07 * Math.sin(v * 31 + run.along * 40) + 0.05 * Math.sin(v * 67 + side));
+        return [x + side * wide * much + off, y + off];
+      }));
+      ctx.beginPath();
+      [...sides[0], ...sides[1].reverse()].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.fill();
+    };
+    ctx.globalAlpha = strong;
+    ctx.fillStyle = 'rgb(0 0 0 / 0.3)';
+    trail(1.25, run.w * 0.12);
+    const [, y0] = corner(run.box, run.along, 0.05), fill = ctx.createLinearGradient(0, y0, 0, y1);
+    fill.addColorStop(0, blood[0]);
+    fill.addColorStop(1, blood[1]);
+    ctx.fillStyle = fill;
+    trail(1, 0);
+    ctx.strokeStyle = `rgb(${blood[5]} / 0.3)`;
+    ctx.lineWidth = Math.max(0.5, run.w * 0.1);
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x1, y1);
+    for (const [a, b] of [[0.3, 0.42], [0.62, 0.86]]) {
+      const from = corner(run.box, run.along + run.lean * a, 0.05 + (at - 0.05) * a), to = corner(run.box, run.along + run.lean * b, 0.05 + (at - 0.05) * b);
+      ctx.moveTo(from[0] - run.w * 0.1, from[1]);
+      ctx.lineTo(to[0] - run.w * 0.1, to[1]);
+    }
     ctx.stroke();
-    fall(ctx, { x: x1, y: y1, r: run.w / 2, speed: 0 }, ctx.globalAlpha);
+    if (run.at < 0.97) fall(ctx, { x: x1, y: y1, r: run.w * 0.5, speed: 0 }, strong);
+    ctx.globalAlpha = 1;
   }
-
-  // Flies: they crawl over a die in fits and starts, then take off, wander about and come down on another.
   const newFly = (i) => ({ box: boxes[i % boxes.length], u: rnd(0.12, 0.88), v: rnd(0.12, 0.88), turn: rnd(0, TAU), walks: rnd(0.4, 2), stays: 0, air: 0, size: Math.max(2.6, Math.min(6, boxes[0].width * rnd(0.042, 0.056))) });
   function moveFly(fly, dt) {
     if (fly.air > 0) {
@@ -576,6 +628,18 @@ export function createEffects(overDice, overButton) {
     const { ctx } = dice;
     dice.clear();
     blood = LIQUIDS[habit.liquid] ?? (habit.clotted ? CLOTTED : FRESH);
+    if (habit.casts) {
+      glow += dt;
+      boxes.forEach((box, i) => {
+        ctx.save();
+        ctx.translate(box.left + box.width / 2, box.top + box.height / 2);
+        ctx.rotate((box.tilt * Math.PI) / 180);
+        ctx.scale(box.full, box.full);
+        ctx.globalAlpha = 0.84 + 0.1 * Math.sin(glow * 1.9 + i * 2) + 0.06 * Math.sin(glow * 4.7 + i);
+        ctx.drawImage(cast(habit.casts), -box.width / 2, -box.height / 2, box.width, box.height);
+        ctx.restore();
+      });
+    }
     for (const beam of beams) drawBeam(ctx, beam, dt);
     for (const { box, fire } of fires) {
       fire.burn(dt);
@@ -594,10 +658,10 @@ export function createEffects(overDice, overButton) {
       run.wait -= dt;
       if (run.wait > 0) continue;
       run.at += dt * run.pace * (0.35 + Math.abs(Math.sin(run.at * 9))); // it sticks, then slips
-      if (run.at < 0.94) drawRun(ctx, run);
+      if (run.at < 1.35) drawRun(ctx, run);
       else Object.assign(run, newRun(run.box), { wait: rnd(0.6, 3.5) });
     }
-    if (drips.length) for (const box of boxes) rim(ctx, corner(box, 0.09, 0.985), corner(box, 0.91, 0.985), box.width * 0.045);
+    if (drips.length) for (const box of boxes) rim(ctx, corner(box, 0.09, 0.985), corner(box, 0.91, 0.985), box.width * 0.034);
     for (const drip of drips) {
       const [x, y] = corner(drip.edge, drip.along, 0.985);
       const drop = flow(drip, dt);
@@ -638,7 +702,7 @@ export function createEffects(overDice, overButton) {
     }
   }
 
-  const alive = () => boxes.length > 0 && (habit.rest || habit.bleeds || habit.flies || habit.beams || habit.burns) || bits.length > 0 || spill.length > 0 || drops.length > 0;
+  const alive = () => boxes.length > 0 && (habit.rest || habit.bleeds || habit.flies || habit.beams || habit.burns || habit.casts) || bits.length > 0 || spill.length > 0 || drops.length > 0;
 
   function tick(now) {
     frame = requestAnimationFrame(tick);
