@@ -19,7 +19,7 @@ import { neverZoom } from './steady.js';
 import { METALS, PIPS, SIXES } from './symbols.js';
 import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
-import { createUpdate } from './update.js';
+import { createUpdate, watchNews } from './update.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, withSign } from './words.js';
 
 const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
@@ -1203,9 +1203,10 @@ const NEWS = {
   offline: 'No network: try again later',
   failed: 'It did not work: try again',
 };
-const installed = $('version').textContent; // shown again a while after the news
-let newsLeft = 0;
-// Only at a tap: the app never looks for a new version by itself.
+const installed = $('version').textContent;
+let newer = false, newsLeft = 0;
+const showVersion = () => { $('version').textContent = newer ? `${installed} · update` : installed; };
+// Only at a tap: the app never downloads a new version by itself.
 const update = createUpdate({
   caches: window.caches,
   fetch: (...request) => fetch(...request),
@@ -1213,13 +1214,15 @@ const update = createUpdate({
   tell(state, part) {
     $('version').textContent = NEWS[state] + (part ? ` ${Math.floor(part * 100)}%` : '');
     clearTimeout(newsLeft);
-    if (!['checking', 'loading'].includes(state)) newsLeft = setTimeout(() => { $('version').textContent = installed; }, 4000);
+    if (state === 'latest') newer = false;
+    if (!['checking', 'loading'].includes(state)) newsLeft = setTimeout(showVersion, 4000);
   },
   reload: () => location.reload(),
 });
 $('version').onclick = update;
 if (offline) {
   // Registering asks the network once more: only when there is no copy yet. Without one the app still works online.
-  navigator.serviceWorker.getRegistration().then((found) => found ?? navigator.serviceWorker.register('sw.js')).catch(() => {});
+  navigator.serviceWorker.getRegistration().then((found) => found ?? navigator.serviceWorker.register('sw.js'))
+    .then((copy) => watchNews({ caches: window.caches, copy, there(is) { newer = is; if (!update.busy()) showVersion(); } })).catch(() => {});
   navigator.serviceWorker.ready.then(() => { $('offline').textContent = 'The copy on this device is ready: rolls, log and themes work without a network.'; });
 }

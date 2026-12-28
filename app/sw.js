@@ -1,7 +1,8 @@
 // Keeps a full copy of the app on the device, and always serves that one: offline and online it is the same.
 // It never replaces the copy by itself. A new version is put in place by js/update.js, when somebody asks for it.
-// Leave this file as it is if at all possible: browsers read it again each time the app is opened, and only a change here
-// makes them do more than that.
+// Browsers read this file again each time the app is opened. As it holds the version, a new one is noticed without asking
+// the network for anything else: its name is written down, and the menu mentions it.
+const VERSION = 'dev';
 const PREFIX = 'trench-dice-', CURRENT = `${PREFIX}current`;
 
 // The version in use, null before the first copy is complete.
@@ -9,7 +10,10 @@ const inUse = async () => (await (await caches.open(CURRENT)).match('version'))?
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    if (await inUse()) return; // there is a copy already: not a word to the network
+    if (await inUse()) { // there is a copy already: nothing is downloaded
+      await (await caches.open(CURRENT)).put('newest', new Response(VERSION));
+      return;
+    }
     const list = await fetch('files.json', { cache: 'reload' });
     const { version, files } = await list.clone().json(), copy = await caches.open(PREFIX + version);
     await copy.addAll(Object.keys(files).map((file) => new Request(file, { cache: 'reload' })));

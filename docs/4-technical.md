@@ -169,9 +169,9 @@ A new kind of dice needs its material in `faces.py`, its name in `make.sh` and `
 
 `sw.js` saves every file on the first visit and then always serves them from that copy, online too. An update is only ever done by hand, with a tap on the version in the menu: `update.js` reads `files.json`, downloads the files whose hash has changed into a new copy, checks them, and only then makes it the one in use and opens the page again. If anything goes wrong the old copy stays.
 
-Each time the app is opened, browsers ask for `sw.js` (2 kB) on their own; no page can stop that. As its content does not change from one version to the next, nothing follows. If `sw.js` itself has to change, the new one keeps the copy that is there.
+Each time the app is opened, browsers ask for `sw.js` (2 kB) on their own; no page can stop that. Publishing writes the version in it, so a new one is noticed without any other request: the new `sw.js` keeps the copy that is there and only notes the name of the version, and the menu shows `update` beside the number.
 
-In the repository `files.json` has `dev` as its version and no hashes: publishing writes them with `assets/files.mjs`. A test checks that every file of the app is in it.
+In the repository `files.json` has `dev` as its version and no hashes: publishing writes them with `assets/files.mjs`, and the same version in `sw.js`. A test checks that every file of the app is in it.
 
 The offline copy is off on localhost, so that it does not hide edits. To try it, open the address with `?offline`.
 

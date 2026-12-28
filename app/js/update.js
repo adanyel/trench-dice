@@ -1,4 +1,5 @@
-// Puts a new version in place, only when somebody asks for it with a tap: the app never looks for one by itself.
+// Puts a new version in place, only when somebody asks for it with a tap. By itself the app asks the network for nothing:
+// that there is a new one comes from sw.js, which browsers read each time the app is opened.
 // The copy on the device is a cache named after its version; which one is in use is written in another cache: see sw.js.
 
 const PREFIX = 'trench-dice-', CURRENT = `${PREFIX}current`;
@@ -6,8 +7,22 @@ const PREFIX = 'trench-dice-', CURRENT = `${PREFIX}current`;
 const digest = async (data) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))]
   .map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 16);
 
+// Calls `there(is)` with whether a newer version than the one in use is known, now and whenever sw.js brings news.
+export async function watchNews({ caches, copy, there }) {
+  const look = async () => {
+    const notes = await caches.open(CURRENT);
+    const [now, newest] = await Promise.all(['version', 'newest'].map(async (key) => (await notes.match(key))?.text()));
+    there(!!now && !!newest && now !== newest);
+  };
+  const follow = () => copy.installing?.addEventListener('statechange', look);
+  copy.addEventListener('updatefound', follow);
+  follow(); // it may have begun before this
+  await look();
+}
+
 // `tell(state)` hears `checking`, `loading` with the part done, from 0 to 1, and how it ended: `latest`, `offline` or `failed`.
-// `reload` opens the page again. `ready()` says whether the page runs from a copy. Returns what to do at a tap.
+// `reload` opens the page again. `ready()` says whether the page runs from a copy. Returns what to do at a tap,
+// and `busy()` says whether it is at work.
 export function createUpdate({ caches, fetch, ready, tell, reload }) {
   let busy = false;
 
@@ -35,10 +50,12 @@ export function createUpdate({ caches, fetch, ready, tell, reload }) {
     const bad = ends.find((end) => end.status === 'rejected');
     if (bad) throw bad.reason;
     await fresh.put('files.json', new Response(JSON.stringify({ version, files })));
-    await (await caches.open(CURRENT)).put('version', new Response(version)); // last of all: until here the old copy is in use
+    const notes = await caches.open(CURRENT);
+    await notes.put('newest', new Response(version));
+    await notes.put('version', new Response(version)); // last of all: until here the old copy is in use
   }
 
-  return async () => {
+  const tap = async () => {
     if (busy) return;
     if (!ready()) { reload(); return; } // straight from the network, so already the latest
     busy = true;
@@ -50,8 +67,13 @@ export function createUpdate({ caches, fetch, ready, tell, reload }) {
       next = await got.json();
     } catch { busy = false; tell('offline'); return; }
     try {
-      const now = await (await (await caches.open(CURRENT)).match('version'))?.text();
-      if (now === next.version) { busy = false; tell('latest'); return; }
+      const notes = await caches.open(CURRENT), now = await (await notes.match('version'))?.text();
+      if (now === next.version) {
+        await notes.put('newest', new Response(now));
+        busy = false;
+        tell('latest');
+        return;
+      }
       tell('loading', 0);
       await install(next, now);
     } catch {
@@ -62,4 +84,5 @@ export function createUpdate({ caches, fetch, ready, tell, reload }) {
     }
     reload();
   };
+  return Object.assign(tap, { busy: () => busy });
 }

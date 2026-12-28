@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createUpdate } from '../app/js/update.js';
+import { createUpdate, watchNews } from '../app/js/update.js';
 
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 
@@ -81,4 +81,21 @@ test('a page that comes straight from the network is only opened again', async (
   s.controlled = false;
   await s.tap();
   assert.deepEqual([s.asked, s.reloads], [[], 1]);
+});
+
+test('a new version noticed by sw.js is mentioned, and no longer once it is in place', async () => {
+  const store = new Map([['version', 'v1'], ['newest', 'v1']]), said = [];
+  const caches = { open: async () => ({ match: async (key) => store.has(key) ? new Response(store.get(key)) : undefined }) };
+  const worker = new EventTarget(), copy = Object.assign(new EventTarget(), { installing: null });
+  const later = () => new Promise((done) => setTimeout(done, 5));
+  await watchNews({ caches, copy, there: (is) => said.push(is) });
+  copy.installing = worker;
+  copy.dispatchEvent(new Event('updatefound'));
+  store.set('newest', 'v2');
+  worker.dispatchEvent(new Event('statechange'));
+  await later();
+  store.set('version', 'v2');
+  worker.dispatchEvent(new Event('statechange'));
+  await later();
+  assert.deepEqual(said, [false, true, false]);
 });
