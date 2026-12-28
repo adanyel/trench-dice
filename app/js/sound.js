@@ -273,6 +273,8 @@ export function createSound() {
       if (tapped && dice) clatter?.sample(skin);
     },
     land(skin, count) { if (audible()) clatter.land(skin, count); },
+    // Two dice falling, to hear what they are like before a roll. Nothing while the sounds are off.
+    sample(skin) { if (dice) clatter?.sample(skin); },
     shake: (skin) => (audible() ? clatter.shake(skin) : () => {}),
     // Works out the sound of these dice before they are thrown.
     ready(skin) { wanted = skin; if (clatter && dice) clatter.ready(skin); },

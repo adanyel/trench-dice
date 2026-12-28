@@ -1034,6 +1034,7 @@ function showDice() {
     choice.disabled = rolling;
     choice.onclick = () => {
       setLook({ [{ blood: 'bath', deadly: 'weapon' }[aim] ?? 'skin']: id });
+      sound.sample(id);
       fetchSymbols(redrawDice);
       fetchDice(arrivedDice);
       refreshLook();

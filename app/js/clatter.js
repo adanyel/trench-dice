@@ -260,10 +260,11 @@ export function createClatter(ctx, end) {
   return {
     ready(skin) { ask(voiceOf(skin), KINDS); },
     land(skin, count) { land(voiceOf(skin), count); },
-    // To hear them once when the sounds are switched on.
+    // To hear them once, when the sounds are switched on or these dice are picked.
     sample(skin) {
       const kind = voiceOf(skin);
       ask(kind, KINDS);
+      sampled = ''; // only the last one picked
       if (made[kind].length) land(kind, 2);
       else sampled = kind;
     },
