@@ -6,7 +6,7 @@ import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll, rollDice } from './dice.js';
 import { createEffects, EFFECTS } from './effects.js';
 import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
-import { COLOURS, DICE, STAIN, currentLook, dress, effectOf, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, skinOf, startLook, wornBy } from './looks.js';
+import { COLOURS, DICE, STAIN, bodyOf, currentLook, dress, effectOf, fetchDice, fetchSymbols, resetLook, sampleRow, sixWide, setHolder, setLook, skinOf, startLook, wornBy } from './looks.js';
 import { LETTERS, SIZES, currentLetters, currentSize, setLetters, setSize, startLetters } from './letters.js';
 import { count, fate, fateName, luck } from './luck.js';
 import { BACKDROPS, currentBackdrop, THEMES, coverScene, currentTheme, fit, impact, refreshLook, resetTheme, setAdvanced, setBackdrop, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
@@ -110,10 +110,10 @@ const skinNow = () => ($('dice').classList.contains('bloody') ? 'blood' : $('dic
 
 function found() {
   const sky = place($('sky'));
-  const full = $('dice').classList.contains('modelled') ? 1.07 : 1.03; // those modelled in 3D reach a little beyond their place
+  const full = bodyOf(skinNow());
   return [...$('dice').children].filter((die) => !die.classList.contains('out')).map((die) => {
     const { left, top, width, height } = place(die), large = parseFloat(die.style.scale) || 1;
-    return { left: left - sky.left + (parseFloat(die.style.translate) || 0) - width * (large - 1) / 2, top: top - sky.top - height * (large - 1) / 2, width: width * large, height: height * large, full, tilt: parseFloat(die.style.transform.split('rotate(')[1]) || 0 };
+    return { left: left - sky.left + (parseFloat(die.style.translate) || 0) - width * (large - 1) / 2, six: die.dataset.value === '6' && $('dice').dataset.six, wide: sixWide($('dice')), top: top - sky.top - height * (large - 1) / 2, width: width * large, height: height * large, full, tilt: parseFloat(die.style.transform.split('rotate(')[1]) || 0 };
   });
 }
 const spread = () => [$('sky').offsetWidth, $('sky').offsetHeight + FALL];
@@ -1035,7 +1035,7 @@ function playEffects() {
   for (const layer of playing) {
     layer.allow(lively && seen);
     // As in dice.css: the picture goes 10 px beyond the sample at the sides, 46 above and 24 below.
-    layer.rest(layer.skin, seen ? [{ left: 10, top: 46, width: 52, height: 52, tilt: 0 }] : [], [72, 122], layer.id);
+    layer.rest(layer.skin, seen ? [{ left: 10, top: 46, width: 52, height: 52, full: bodyOf(layer.skin), tilt: 0 }] : [], [72, 122], layer.id);
   }
 }
 $('themes').addEventListener('close', playEffects);

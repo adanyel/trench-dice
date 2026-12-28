@@ -1,6 +1,6 @@
 // What the player picks beyond the theme: the dice, and the colours of the plain theme.
 
-import { EFFECTS, coatFor } from './effects.js';
+import { EFFECTS, coatFor, glowFor } from './effects.js';
 import { METALS, PIPS, SIXES, dye, inkOn, keepDyes, picture } from './symbols.js';
 
 const KEY = 'trench-dice-look';
@@ -268,11 +268,20 @@ export function wornBy(box) {
   };
 }
 
+// The side of the picture on a six, in sizes of the face.
+export const sixWide = (box) => 1.05 * ((box.classList.contains('modelled') && { flesh: 0.8, plate: 0.74, small: 0.7 }[LIGHT[box.dataset.skin]]) || 0.86) / 0.86;
+
+// The body of a die, in sizes of its place: those modelled in 3D reach a little beyond it, but where the spikes take up the rim.
+export const bodyOf = (skin) => (LIGHT[skin] === 'small' ? 0.87 : isModelled(skin) ? 1.07 : 1.03);
+
 // Dresses a box of dice, or a sample in the list, in the given skin, with what runs down it.
 export function dress(box, skin, effect) {
   const coat = coatFor(skin, effect);
   if (coat === null) delete box.dataset.coat;
   else box.dataset.coat = coat;
+  const glow = glowFor(skin, effect);
+  box.classList.toggle('glows', !!glow);
+  if (glow) box.style.setProperty('--glow', glow);
   box.classList.toggle('bloody', skin === 'blood');
   box.classList.toggle('modelled', isModelled(skin));
   if (skin === 'bone' || skin === 'blood') delete box.dataset.skin; // both are drawn in the style sheets

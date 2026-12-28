@@ -24,7 +24,8 @@ const size = (count) => (count <= 3 ? 'large' : count <= 5 ? 'medium' : count <=
 export function drawDice(box, values, solid) {
   box.dataset.size = size(values.length);
   const look = { ...currentLook(), ...wornBy(box) };
-  box.innerHTML = values.map((v, i) => `<div class="die">${solid ? cube(v, look) : face(v, look)}${strike(i)}</div>`).join('');
+  box.dataset.six = look.six === 'normal' ? '' : look.six ?? ''; // the picture that stands for it, for the effects
+  box.innerHTML = values.map((v, i) => `<div class="die" data-value="${v}">${solid ? cube(v, look) : face(v, look)}${strike(i)}</div>`).join('');
 }
 
 const CLOSER = 1.28, AWAY = 0.7; // how much larger the dice that count come to be, and how much smaller the others
@@ -86,6 +87,7 @@ export function whirl(box, count, solid) {
 // One die of those on screen hops and turns where it lies, and comes to rest on another value.
 export async function throwAgain(box, i, value, solid) {
   const AGAIN_MS = 520, die = box.children[i], look = { ...currentLook(), ...wornBy(box) }, rest = die.style.transform, small = smaller(box);
+  die.dataset.value = value;
   die.innerHTML = `${solid ? cube(value, look) : face(value, look)}${strike(i)}`;
   if (solid) {
     die.animate([{ transform: `${rest} scale(${small})` }, { offset: 0.4, transform: `translateY(${-LIFT}px) ${rest} scale(${small})` }, { offset: 0.8, transform: `${rest} scale(${small})` }, { transform: rest || 'none' }], { duration: AGAIN_MS, easing: 'ease-in-out' });

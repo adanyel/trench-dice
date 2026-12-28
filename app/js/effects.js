@@ -1,6 +1,9 @@
 // What the dice and the Bloodbath button give off: running blood, smoke, sparks, flames, flies, souls and light.
 // Drawn on two transparent canvases, one over the dice and one over the button. Nothing here changes a roll.
 
+import { GRID, cutOut, seams, signOf } from './sign.js';
+import { picture } from './symbols.js';
+
 const rnd = (low, high) => low + Math.random() * (high - low);
 const TAU = Math.PI * 2;
 
@@ -50,15 +53,18 @@ export const EFFECTS = [
 const GIVEN = {
   blood: { bleeds: true, liquid: 'worn', burst: { blood: 8 } },
   poison: { bleeds: true, liquid: 'poison', casts: ['150 220 40', 0.2, 0.16, 0.1], rest: { bubble: 0.5, smoke: 0.3 }, colour: '#4f7a1c', burst: { blood: 8 } },
-  molten: { bleeds: true, liquid: 'molten', casts: ['255 104 18', 0.62, 0.5, 0.35], rest: { spark: 0.7, smoke: 0.3 }, colour: '#7a5a48', burst: { blood: 5, spark: 9 } },
+  molten: { bleeds: true, liquid: 'molten', casts: ['255 104 18', 0.62, 0.5, 0.35], seam: '255 120 20', rest: { spark: 0.7, smoke: 0.3 }, colour: '#7a5a48', burst: { blood: 5, spark: 9 } },
   flames: { burns: true, rest: { spark: 1.2, smoke: 0.5 }, colour: '#3a2622', burst: { spark: 9, smoke: 3 } },
   flies: { flies: true, rest: { smoke: 0.25 }, colour: '#6f7436', burst: { smoke: 3 } },
-  souls: { casts: ['140 214 224', 0.42, 0, 0.4], rest: { soul: 0.42, smoke: 0.7 }, colour: '#5f7f88', burst: { smoke: 4 } },
-  light: { beams: true, casts: ['255 226 158', 0.5, 0, 0.55], rest: { mote: 2.2 }, colour: '#d8bd80', burst: { smoke: 3 } },
+  souls: { casts: ['140 214 224', 0.42, 0, 0.4], seam: '130 220 236', rest: { soul: 0.42, smoke: 0.7 }, colour: '#5f7f88', burst: { smoke: 4 } },
+  light: { beams: true, casts: ['255 226 158', 0.5, 0, 0.55], seam: '255 214 120', rest: { mote: 2.2 }, colour: '#d8bd80', burst: { smoke: 3 } },
 };
 
 // The effect some dice have, once `As made` is told apart: null when it is only what their kind does.
 export const effectFor = (skin, effect = 'own') => (effect === 'own' ? HABITS[skin]?.nature ?? null : effect);
+// The colour of the light behind the picture on a six; null when it keeps its own.
+const GLOWS = { blood: '#ff2a12', poison: '#8fd81f', molten: '#ff8a1e', flames: '#ff7416', flies: '#a9b23a', souls: '#8fe2f2', light: '#ffdc86' };
+export const glowFor = (skin, effect) => GLOWS[effectFor(skin, effect)] ?? null;
 // Which liquid to paint on the dice, by its row in the picture: not on those that are already wet with it.
 export const coatFor = (skin, effect) => {
   const given = effectFor(skin, effect), habit = HABITS[skin];
@@ -254,6 +260,71 @@ function scorch(from) {
   light.getContext('2d').putImageData(b, 0, 0);
   return { char, light };
 }
+// The fire behind the picture on a six: it climbs from every upper edge of it, and out of its eyes.
+function createSignFire(sign) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: GRID, height: GRID });
+  const ctx = canvas.getContext('2d'), image = ctx.createImageData(GRID, GRID), p = image.data, from = rnd(0, GRAIN);
+  let age = 0, strong = 0;
+  return {
+    sign,
+    canvas,
+    burn(dt) {
+      if (!sign.ready) return;
+      age += dt;
+      strong += (1 - strong) * Math.min(1, dt * 1.8);
+      const slow = age * 40, mid = age * 70, fast = age * 118;
+      const at = (x, y) => churn[((y & 255) << 8) | (x & 255)];
+      for (let j = 0, n = 0; j < GRID; j++) for (let i = 0; i < GRID; i++, n++) {
+        const k = n * 4;
+        p[k + 3] = 0;
+        if (sign.hides[n]) continue;
+        const bend = (at(i * 1.5 + from, j * 1.1 + slow) - 0.5) * 9 | 0;
+        const far = Math.min(sign.far[n] + 0.12, sign.far[j * GRID + Math.max(0, Math.min(GRID - 1, i + bend))]);
+        if (far > 1.5) continue;
+        const heat = (at((i + bend) * 2.4 + from, j * 1.3 + mid) * 0.7 + at(i * 5 + 90, j * 2.6 + fast) * 0.42) * 1.42 * strong + 0.12 - far * 0.56 - 0.24;
+        const c = heat <= 0 ? 0 : heat >= 0.85 ? 1020 : ((heat * 300) | 0) * 4;
+        p[k] = glowing[c]; p[k + 1] = glowing[c + 1]; p[k + 2] = glowing[c + 2]; p[k + 3] = glowing[c + 3];
+      }
+      ctx.putImageData(image, 0, 0);
+    },
+  };
+}
+
+// Rays that turn slowly behind the picture on a six, over the whole face.
+let rays = null;
+function halo() {
+  if (rays) return rays;
+  rays = Object.assign(document.createElement('canvas'), { width: 192, height: 192 });
+  const ctx = rays.getContext('2d');
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * TAU + rnd(-0.07, 0.07), wide = rnd(0.03, 0.085), long = i % 2 ? rnd(56, 72) : rnd(76, 95);
+    const fill = ctx.createRadialGradient(96, 96, 6, 96, 96, long);
+    fill.addColorStop(0, 'rgb(255 244 206 / 1)');
+    fill.addColorStop(0.55, 'rgb(255 220 130 / 0.72)');
+    fill.addColorStop(1, 'rgb(255 200 90 / 0)');
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(96, 96);
+    ctx.arc(96, 96, long, a - wide, a + wide);
+    ctx.fill();
+  }
+  return rays;
+}
+const board = { canvas: null };
+function drawHalo(on, sign, turn, wide, tall) {
+  board.canvas ??= Object.assign(document.createElement('canvas'), { width: 192, height: 192 });
+  const ctx = board.canvas.getContext('2d');
+  ctx.globalCompositeOperation = 'copy';
+  ctx.save();
+  ctx.translate(96, 96);
+  ctx.rotate(turn);
+  ctx.drawImage(halo(), -96, -96);
+  ctx.restore();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.drawImage(cutOut(sign), 0, 0, 192, 192);
+  on.drawImage(board.canvas, -wide / 2, -tall / 2, wide, tall);
+}
+
 // The light an effect throws on the face of the die that gives it off, painted once for each.
 const lights = new Map();
 function cast(casts) {
@@ -288,10 +359,10 @@ function createFire() {
       on.drawImage(light, -wide / 2, -tall / 2, wide, tall);
       on.globalAlpha = 1;
     },
-    burn(dt) {
+    burn(dt, more) {
       age += dt * pace;
       strong += (1 - strong) * Math.min(1, dt * 2.6); // it catches little by little
-      const slow = age * 44, mid = age * 84, fast = age * 142, breath = 1.2 + 0.07 * Math.sin(age * 2.1) + 0.05 * Math.sin(age * 5.3);
+      const slow = age * 44, mid = age * 84, fast = age * 142, breath = 1.2 + more + 0.07 * Math.sin(age * 2.1) + 0.05 * Math.sin(age * 5.3);
       const at = (x, y) => churn[((y & 255) << 8) | (x & 255)];
       for (let j = 0, n = 0; j < down; j++) for (let i = 0; i < across; i++, n++) {
         const k = n * 4;
@@ -412,7 +483,7 @@ function createLayer(canvas) {
 export function createEffects(overDice, overButton) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const dice = createLayer(overDice), button = overButton ? createLayer(overButton) : null;
-  let habit = {}, boxes = [], drips = [], runs = [], bits = [], flies = [], beams = [], fires = []; // over the dice
+  let habit = {}, boxes = [], drips = [], runs = [], bits = [], flies = [], beams = [], fires = [], sixes = []; // over the dice
   let spill = [], drops = []; // under the button
   let edgeOfButton = null;
   let covered = false, off = false, frozen = false, glow = 0, frame = 0, last = 0, busy = 0;
@@ -421,6 +492,8 @@ export function createEffects(overDice, overButton) {
     const a = (box.tilt * Math.PI) / 180, x = (fx - 0.5) * box.width, y = (fy - 0.5) * box.height;
     return [box.left + box.width / 2 + x * Math.cos(a) - y * Math.sin(a), box.top + box.height / 2 + x * Math.sin(a) + y * Math.cos(a)];
   };
+
+  const foot = (box) => Math.min(0.985, 0.5 + 0.485 * box.full); // where the body of a die ends, and what is wet hangs from
 
   // The part of the screen the effects can reach, given the dice.
   function frameDice(found, [width, height]) {
@@ -444,13 +517,17 @@ export function createEffects(overDice, overButton) {
       const a = strong ? rnd(-2.8, -0.34) : rnd(-2, -1.1), speed = strong ? rnd(120, 300) : rnd(22, 60);
       bits.push({ kind: 'spark', x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, pull: strong ? 520 : -12, life: strong ? rnd(0.3, 0.7) : rnd(0.8, 1.7), age: 0, size: rnd(0.9, 1.9) });
     },
-    bubble(box) {
-      const [x, y] = corner(box, rnd(0.1, 0.9), 0.03);
+    bubble(box, u = rnd(0.1, 0.9), v = 0.03) {
+      const [x, y] = corner(box, u, v);
       bits.push({ kind: 'bubble', x, y, vx: rnd(-4, 4), vy: rnd(-20, -10), life: rnd(0.8, 1.6), age: 0, size: rnd(1.6, 3.6) });
     },
-    soul(box) {
+    breath(box, colour, u, v) { // out of the picture on a six
+      const [x, y] = corner(box, u, v);
+      bits.push({ kind: 'smoke', x, y, vx: rnd(-5, 5), vy: rnd(-26, -14), life: rnd(1.2, 2), age: 0, size: box.width * 0.1, grow: box.width * rnd(0.14, 0.24), spin: rnd(-0.7, 0.7), colour, strength: 0.95 });
+    },
+    soul(box, u = rnd(0.15, 0.85), v = rnd(0.02, 0.2)) {
       if (bits.filter((b) => b.kind === 'soul').length > 5) return;
-      const [x, y] = corner(box, rnd(0.15, 0.85), rnd(0.02, 0.2));
+      const [x, y] = corner(box, u, v);
       bits.push({ kind: 'soul', x, y, vx: 0, vy: -box.width * rnd(0.16, 0.26), life: rnd(3, 4.4), age: 0, size: box.width * rnd(0.3, 0.46), sway: rnd(0, TAU), face: Math.floor(rnd(0, 3)) });
     },
     mote(box) {
@@ -513,12 +590,43 @@ export function createEffects(overDice, overButton) {
 
   // A bead of blood sliding down the face of a die between the pips, with the wet line it leaves behind.
   // Liquid that runs down a face: the trail it leaves is wet, uneven, thicker towards the drop, and dries once this is gone.
+  // What a picture on a six does with the effect, under all the rest.
+  function drawSix(ctx, { box, sign, fire }, i, dt) {
+    if (!sign.ready) return;
+    ctx.save();
+    ctx.translate(box.left + box.width / 2, box.top + box.height / 2);
+    ctx.rotate((box.tilt * Math.PI) / 180);
+    if (habit.beams) {
+      ctx.globalAlpha = 0.88 + 0.12 * Math.sin(glow * 1.7 + i);
+      drawHalo(ctx, sign, glow * 0.1 + i, box.width * 0.97, box.height * 0.97);
+    }
+    if (habit.seam) {
+      const beat = Math.sin(glow * 1.6 + i * 2);
+      seams(sign, habit.seam, (x, y) => churn[((y & 255) << 8) | (x & 255)]).forEach((seam, turn) => {
+        ctx.globalAlpha = 0.6 + (turn ? -0.36 : 0.36) * beat;
+        ctx.drawImage(seam, -box.width / 2, -box.height / 2, box.width, box.height);
+      });
+    }
+    if (fire) {
+      fire.burn(dt);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(fire.canvas, -box.width / 2, -box.height / 2, box.width, box.height);
+    }
+    ctx.restore();
+    const [u, v] = sign.eyes.length && Math.random() < 0.6 ? sign.eyes[Math.floor(rnd(0, sign.eyes.length))] : sign.mouth;
+    if (habit.liquid === 'poison') {
+      if (Math.random() < 1.7 * dt) make.bubble(box, u + rnd(-0.03, 0.03), v);
+      if (Math.random() < 0.7 * dt) make.breath(box, habit.colour, u, v);
+    }
+    if (habit.rest?.soul && Math.random() < 0.5 * dt) make.soul(box, ...sign.mouth);
+  }
+
   function drawRun(ctx, run) {
-    const at = Math.min(0.97, run.at), steps = 14, [x1, y1] = corner(run.box, run.along + run.lean, at);
+    const at = Math.min(foot(run.box) - 0.015, run.at), steps = 14, [x1, y1] = corner(run.box, run.along + run.lean, at);
     const strong = Math.min(1, (1.35 - run.at) / 0.38), trail = (much, off) => {
       const sides = [-1, 1].map((side) => Array.from({ length: steps + 1 }, (_, i) => {
-        const f = i / steps, v = 0.05 + (at - 0.05) * f, [x, y] = corner(run.box, run.along + run.lean * f, v);
-        const wide = run.w * (0.17 + 0.2 * f + 0.07 * Math.sin(v * 31 + run.along * 40) + 0.05 * Math.sin(v * 67 + side));
+        const f = i / steps, v = run.from + (at - run.from) * f, [x, y] = corner(run.box, run.along + run.lean * f, v);
+        const wide = Math.min(1, 0.15 + f * 5) * run.w * (0.17 + 0.2 * f + 0.07 * Math.sin(v * 31 + run.along * 40) + 0.05 * Math.sin(v * 67 + side));
         return [x + side * wide * much + off, y + off];
       }));
       ctx.beginPath();
@@ -528,7 +636,7 @@ export function createEffects(overDice, overButton) {
     ctx.globalAlpha = strong;
     ctx.fillStyle = 'rgb(0 0 0 / 0.3)';
     trail(1.25, run.w * 0.12);
-    const [, y0] = corner(run.box, run.along, 0.05), fill = ctx.createLinearGradient(0, y0, 0, y1);
+    const [, y0] = corner(run.box, run.along, run.from), fill = ctx.createLinearGradient(0, y0, 0, y1);
     fill.addColorStop(0, blood[0]);
     fill.addColorStop(1, blood[1]);
     ctx.fillStyle = fill;
@@ -538,7 +646,7 @@ export function createEffects(overDice, overButton) {
     ctx.lineCap = 'round';
     ctx.beginPath();
     for (const [a, b] of [[0.3, 0.42], [0.62, 0.86]]) {
-      const from = corner(run.box, run.along + run.lean * a, 0.05 + (at - 0.05) * a), to = corner(run.box, run.along + run.lean * b, 0.05 + (at - 0.05) * b);
+      const from = corner(run.box, run.along + run.lean * a, run.from + (at - run.from) * a), to = corner(run.box, run.along + run.lean * b, run.from + (at - run.from) * b);
       ctx.moveTo(from[0] - run.w * 0.1, from[1]);
       ctx.lineTo(to[0] - run.w * 0.1, to[1]);
     }
@@ -567,7 +675,7 @@ export function createEffects(overDice, overButton) {
       if (fly.walks <= 0) {
         fly.walks = rnd(0.2, 1.2);
         fly.stays = rnd(0.2, 1.8);
-        if (Math.random() < 0.22) Object.assign(fly, { box: boxes[Math.floor(rnd(0, boxes.length))], u: rnd(0.12, 0.88), v: rnd(0.12, 0.88), air: rnd(1.1, 2.6), vx: rnd(-160, 160), vy: rnd(-220, -60) });
+        if (Math.random() < 0.22) Object.assign(fly, { box: sixes.length && Math.random() < 0.7 ? sixes[Math.floor(rnd(0, sixes.length))].box : boxes[Math.floor(rnd(0, boxes.length))], u: rnd(0.12, 0.88), v: rnd(0.12, 0.88), air: rnd(1.1, 2.6), vx: rnd(-160, 160), vy: rnd(-220, -60) });
       }
     }
     if (fly.air <= 0) [fly.x, fly.y] = corner(fly.box, fly.u, fly.v);
@@ -640,9 +748,10 @@ export function createEffects(overDice, overButton) {
         ctx.restore();
       });
     }
+    sixes.forEach((six, i) => drawSix(ctx, six, i, dt));
     for (const beam of beams) drawBeam(ctx, beam, dt);
     for (const { box, fire } of fires) {
-      fire.burn(dt);
+      fire.burn(dt, box.six ? 0.1 : 0); // taller on a six with a picture
       ctx.save();
       ctx.translate(box.left + box.width / 2, box.top + box.height / 2);
       ctx.rotate((box.tilt * Math.PI) / 180);
@@ -657,13 +766,17 @@ export function createEffects(overDice, overButton) {
     for (const run of runs) {
       run.wait -= dt;
       if (run.wait > 0) continue;
+      if (run.sign && !run.placed) { // out of an eye, or from the lowest edges of the picture
+        const [u, v] = run.sign.sources[run.turn++ % run.sign.sources.length] ?? [run.along, 0.05];
+        Object.assign(run, { placed: true, along: u, from: v, at: v + 0.03 });
+      }
       run.at += dt * run.pace * (0.35 + Math.abs(Math.sin(run.at * 9))); // it sticks, then slips
       if (run.at < 1.35) drawRun(ctx, run);
-      else Object.assign(run, newRun(run.box), { wait: rnd(0.6, 3.5) });
+      else Object.assign(run, newRun(run.box), { placed: false, wait: run.sign ? rnd(0.3, 1.6) : rnd(0.6, 3.5) });
     }
-    if (drips.length) for (const box of boxes) rim(ctx, corner(box, 0.09, 0.985), corner(box, 0.91, 0.985), box.width * 0.034);
+    if (drips.length) for (const box of boxes) rim(ctx, corner(box, 0.09, foot(box)), corner(box, 0.91, foot(box)), box.width * 0.034);
     for (const drip of drips) {
-      const [x, y] = corner(drip.edge, drip.along, 0.985);
+      const [x, y] = corner(drip.edge, drip.along, foot(drip.edge));
       const drop = flow(drip, dt);
       if (drop) bits.push({ kind: 'drop', x, y: y + drip.long, vx: 0, vy: drop.speed, pull: 620, life: rnd(0.5, 0.75), age: 0, size: drop.r });
       hang(ctx, { x, y, w: drip.w, long: drip.long });
@@ -734,19 +847,32 @@ export function createEffects(overDice, overButton) {
   calm.addEventListener('change', wake);
   if (button) setTimeout(() => { if (!churn) kindle(); }, 1500); // ahead of time, or the first dice to burn would stumble
 
-  const newRun = (box) => ({ box, along: [0.12, 0.39, 0.61, 0.88][Math.floor(rnd(0, 4))] + rnd(-0.015, 0.015), lean: rnd(-0.015, 0.015), at: 0.06, pace: rnd(0.14, 0.34), w: Math.max(2.4, box.width * rnd(0.045, 0.075)), wait: rnd(0, 2.5) });
+  const newRun = (box) => ({ box, along: [0.12, 0.39, 0.61, 0.88][Math.floor(rnd(0, 4))] + rnd(-0.015, 0.015), lean: rnd(-0.015, 0.015), from: 0.05, at: 0.06, pace: rnd(0.14, 0.34), w: Math.max(2.4, box.width * rnd(0.045, 0.075)), wait: rnd(0, 2.5) });
 
   return {
     // The dice lying on screen that still count. An empty list lets the last effects fade away.
     rest(skin, found, size, effect) {
       habit = habitOf(skin, effect);
-      boxes = found;
+      boxes = found.map((box) => ({ full: 1.05, ...box }));
       frameDice(found, size);
       const scale = (box) => Math.max(0.6, Math.min(1.1, box.width / 80));
       drips = habit.bleeds ? boxes.flatMap((box) => [rnd(0.16, 0.34), rnd(0.42, 0.6), rnd(0.68, 0.84)].slice(box.width < 50 ? 1 : 0)
         .map((along) => createDrip(box, along, scale(box)))) : [];
-      runs = habit.bleeds ? boxes.map(newRun) : [];
+      const were = sixes;
+      sixes = boxes.filter((box) => box.six).map((box) => {
+        const sign = signOf(box.six, box.wide, picture(box.six, 'pale'));
+        const fire = habit.burns && (were.find((six) => six.fire?.sign === sign && !six.gone)?.fire ?? createSignFire(sign));
+        const old = were.find((six) => six.fire === fire);
+        if (old) old.gone = true; // each goes on in one die only
+        return { box, sign, fire };
+      });
+      if (sixes.length && !churn) kindle();
+      runs = habit.bleeds ? boxes.flatMap((box) => {
+        const sign = sixes.find((six) => six.box === box)?.sign;
+        return sign ? [0, 1].map((turn) => ({ ...newRun(box), sign, turn, wait: rnd(0.2, 1.4) })) : [newRun(box)];
+      }) : [];
       flies = habit.flies && boxes.length ? Array.from({ length: Math.min(9, 2 + boxes.length * 2) }, (_, i) => newFly(i)) : [];
+      if (sixes.length) flies.forEach((fly, i) => { if (i % 3) fly.box = sixes[i % sixes.length].box; }); // they gather on a six
       const lit = fires.map(({ fire }) => fire); // those already burning go on
       fires = habit.burns ? boxes.map((box, i) => ({ box, fire: lit[i] ?? createFire() })) : [];
       beams = habit.beams ? boxes.map((box) => ({ box, age: rnd(0, 6) })) : [];

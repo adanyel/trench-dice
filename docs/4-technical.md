@@ -20,6 +20,7 @@ app/                      everything that gets published
   outcome.css             colours of a result and the halves to tap in the `Dice` view
   js/dice.js              works out the roll, never touches the screen
   js/effects.js           blood, poison, flames, flies, souls, light, smoke and sparks
+  js/sign.js              the picture on a six as the effects see it: outline, eyes, where it drips
   js/steady.js            stops the zoom of two quick taps
   js/export.js            the log as a CSV file
   js/log.js               games and saving
