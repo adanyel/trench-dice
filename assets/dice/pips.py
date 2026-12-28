@@ -93,6 +93,16 @@ for name, six in {**BONE, **FLAT}.items():
         Image.fromarray((np.clip(out, 0, 1) * 255).round().astype('uint8')).resize((SIDE, SIDE), Image.LANCZOS).save(f'{folder}/{ink}-{name}.webp', quality=86, method=6)
 
 
+def dot():  # for dots in a colour of the player's own: the app dyes the pale pictures
+    y, x = np.mgrid[0:BIG, 0:BIG] - BIG / 2
+    far = np.hypot(x, y) + 9 * (cloud(3, 5) - .5)
+    out = np.dstack(worked(np.clip((BIG / 2 - EDGE * 4 - 5 - far) / 3 + .5, 0, 1), 'pale', 11))
+    Image.fromarray((np.clip(out, 0, 1) * 255).round().astype('uint8')).resize((SIDE, SIDE), Image.LANCZOS).save(f'{folder}/pale-dots.webp', quality=86, method=6)
+
+
+dot()
+
+
 def large_dark(six):  # the picture for the six on a light die
     a = np.asarray(Image.open(f'{folder}/pale-{six}.webp').convert('RGBA')).astype(float) / 255
     side = a.shape[0]

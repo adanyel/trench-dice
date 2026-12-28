@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COLOURS, DICE, hue, ink, secondDice, secondLight, skinOf } from '../app/js/looks.js';
+import { COLOURS, DICE, currentLook, effectOf, hue, ink, secondDice, secondLight, skinOf } from '../app/js/looks.js';
 
 const light = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -55,4 +55,9 @@ test('dice of similar colours still give two lights that differ', () => {
 
 test('a Bloodbath and a DEADLY weapon have dice of their own', () => {
   assert.deepEqual([skinOf(null), skinOf('blood'), skinOf('deadly')], ['marble', 'gore', 'deadly']);
+});
+
+test('normal rolls, a Bloodbath and a DEADLY weapon each have an effect of their own', () => {
+  assert.deepEqual([null, 'blood', 'deadly'].map(effectOf), ['own', 'own', 'own']);
+  assert.equal(currentLook().stain, 'own');
 });

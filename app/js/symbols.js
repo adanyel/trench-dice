@@ -37,7 +37,7 @@ export const SIXES = [
 ];
 
 // Which ink stands out on which dice; on the others, dark.
-const ON = { flesh: 'pale', iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', spikes: 'pale', fangs: 'pale', blood: 'gold', gore: 'gold', hide: 'gold', altar: 'gold', brimstone: 'gold', lapis: 'gold', trench: 'gold', sultan: 'gold', serpent: 'gold' };
+const ON = { flesh: 'pale', iron: 'pale', deadly: 'pale', obsidian: 'pale', ember: 'pale', spikes: 'pale', fangs: 'pale', blood: 'gold', gore: 'gold', hide: 'gold', altar: 'gold', brimstone: 'gold', poison: 'pale', fire: 'pale', lapis: 'gold', trench: 'gold', sultan: 'gold', serpent: 'gold' };
 export const inkOn = (skin, light) => (skin === 'plain' ? (light ? 'dark' : 'pale') : ON[skin] ?? 'dark');
 
 const PLACES = {
@@ -50,7 +50,46 @@ const PLACES = {
 };
 
 export const picture = (id, ink) => `pieces/carved/${ink}-${id}.webp`;
-const mark = (id, ink, x, y, half) => `<image href="${picture(id, ink)}" x="${x - half}" y="${y - half}" width="${2 * half}" height="${2 * half}"/>`;
+
+// In a colour of the player's own, `#rrggbb` in place of an ink, the pale pictures are dyed here, once each.
+export const isDye = (ink) => ink[0] === '#';
+const dyed = new Map(); // from `#rrggbb-id` to the address of the picture
+const source = (id, ink) => (isDye(ink) ? dyed.get(`${ink}-${id}`) ?? picture(id, 'pale') : picture(id, ink));
+
+export async function dye(id, ink) {
+  const key = `${ink}-${id}`;
+  if (dyed.has(key)) return;
+  dyed.set(key, undefined);
+  const image = new Image();
+  image.src = picture(id, 'pale');
+  try { await image.decode(); } catch { dyed.delete(key); return; }
+  const canvas = Object.assign(document.createElement('canvas'), { width: image.naturalWidth, height: image.naturalHeight });
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height), p = data.data;
+  const tone = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16));
+  for (let i = 0; i < p.length; i += 4) {
+    const light = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) / 255, shine = Math.max(0, light - 0.86) * 300;
+    for (let c = 0; c < 3; c++) p[i + c] = tone[c] * light * 1.16 + shine;
+  }
+  ctx.putImageData(data, 0, 0);
+  const blob = await new Promise((done) => canvas.toBlob(done));
+  if (!blob || !dyed.has(key)) return; // another colour was picked in the meantime
+  const url = URL.createObjectURL(blob);
+  dyed.set(key, url);
+  for (const drawn of document.querySelectorAll(`image[data-dye="${key}"]`)) drawn.setAttribute('href', url);
+}
+
+// Lets go of the colours nobody uses any more.
+export function keepDyes(inks) {
+  for (const [key, url] of dyed) {
+    if (inks.has(key.slice(0, 7))) continue;
+    dyed.delete(key);
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+}
+
+const mark = (id, ink, x, y, half) => `<image ${isDye(ink) ? `data-dye="${ink}-${id}" ` : ''}href="${source(id, ink)}" x="${x - half}" y="${y - half}" width="${2 * half}" height="${2 * half}"/>`;
 
 // Where a face is in the picture of its dice, 5 x 5: 1 to 6 with dots, the pictures for the six, a blank one.
 const BLANK = 6 + SIXES.length - 1;
@@ -59,15 +98,21 @@ const model = (cell) => `<div class="model" style="--column:${cell % 5};--row:${
 // The light that leaks out of the picture on a six: two that take turns, and the eyes.
 const embers = (picked) => `<div class="embers" style="--six:${picked}"><i></i><i></i><i></i></div>`;
 
-// `modelled`: these dice are photographs.
-export function faceArt(value, { pips = 'dots', six = 'normal', ink = 'dark', modelled = false } = {}) {
+// What runs down a face: `liquid` is the row in its picture, the column the face it goes around.
+const coated = (liquid, column) => (liquid === null ? '' : `<div class="coat" style="--liquid:${liquid};--on:${column}"></div>`);
+
+// `modelled`: these dice are photographs. `fill`: how much of the face their pictures for the six take.
+export function faceArt(value, { pips = 'dots', six = 'normal', ink = 'dark', modelled = false, coat = null, fill = 0.86 } = {}) {
   const symbol = PIPS.find((p) => p.id === pips) ?? PIPS[0];
   const picked = value === 6 ? SIXES.findIndex((s) => s.id === six) - 1 : -1;
-  if (modelled && picked >= 0) return model(6 + picked) + embers(picked);
-  if (modelled && !symbol.half) return model(value - 1);
+  const wet = coated(coat, picked >= 0 ? 6 : value - 1), painted = isDye(ink);
+  if (modelled && !painted && picked >= 0) return model(6 + picked) + wet + embers(picked);
+  if (modelled && !painted && !symbol.half) return model(value - 1) + wet;
+  const under = `${modelled ? model(BLANK) : ''}${wet}`;
   let art;
-  if (picked >= 0) return `${embers(picked)}<svg viewBox="0 0 100 100">${mark(six, ink, 50, 50, 52.5)}</svg>`;
+  if (picked >= 0) return `${under}${embers(picked)}<svg viewBox="0 0 100 100">${mark(six, ink, 50, 50, (52.5 * (modelled ? fill : 0.86)) / 0.86)}</svg>`;
   if (symbol.half) art = PLACES[value].map(([x, y]) => mark(symbol.id, ink, x, y, value === 6 ? symbol.half * 0.8 : symbol.half)).join('');
+  else if (painted) art = PLACES[value].map(([x, y]) => mark('dots', ink, x, y, 11)).join('');
   else art = PLACES[value].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5"/>`).join('');
-  return `${modelled ? model(BLANK) : ''}<svg viewBox="0 0 100 100">${art}</svg>`;
+  return `${under}<svg viewBox="0 0 100 100">${art}</svg>`;
 }

@@ -20,7 +20,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
 | Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), then `Game` (`Players`, `View`, `Keep dice after roll`) and `App` (`Visual effects`, `Background music`, `Dice and voice sounds`), `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready). In small letters at the bottom, the installed version: its number, date and commit |
 | Changing dice | Holding a die for 4 seconds opens `Style` on the dice; there a tap on an empty part of the page closes it, like `Close` |
-| Look | Six illustrated themes and one in solid colours chosen by the player; 24 kinds of dice, usable with any theme, and dice of their own for `Bloodbath` and `Deadly` |
+| Look | Six illustrated themes and one in solid colours chosen by the player; 26 kinds of dice, usable with any theme, each with a choice of effects and a colour for its symbols, and dice of their own for `Bloodbath` and `Deadly` |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
 | Language | English, for the app and for everything in this repository |
 | Distribution | Web app on GitHub Pages, public repository with the code only |
@@ -106,6 +106,8 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: shield, burning heart, crescent, horned sword, fly and serpents. That picture glows, like embers for hell and like candles for heaven, unless `Visual effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
+`Colour`, above them, gives dots and symbols one of seven colours or any other; `As made` leaves the one that suits each kind of dice. The colour goes on a relief, not on a flat shape.
+
 ## Lettering
 
 `Lettering`, under the dice in the menu, picks the letters of the whole app: Rebel (the first), Trench, Gothic, Soldier, Old Bible, Dispatch, Cathedral, Psalter, Barbed Wire, Gore, Stencil and Mud. Under them `Text size` goes back to the main screen, where − and + in place of `Roll` change it from 50% to 140% and show it at once, until `Done`. It counts for the whole app, the list of letterings included. Both are remembered, and shared by all players.
@@ -155,22 +157,26 @@ The dice give something off, a little while they lie still and more when they la
 | Dice | At rest | Landing |
 |---|---|---|
 | Demon, Gore, Hide, Altar, Brimstone | Blood runs down the faces and drips from the lower edge | Drops fly |
+| Poison | Green slime does the same, with vapour and bubbles | Green drops fly |
+| Fire | Flames, sparks and smoke | Sparks |
 | Gunmetal, Brass | Nothing | Sparks |
-| Obsidian | Dark smoke | Dark smoke |
+| Obsidian | Faces in the smoke: souls | Dark smoke |
 | Marble | Nothing | White dust |
 | Lapis | Nothing | A little smoke |
-| Plague | Green vapour and bubbles | Green cloud |
-| Embers | Smoke and sparks | Sparks and smoke |
+| Plague | Flies that crawl and take off | A little smoke |
+| Embers | Flames, smoke and sparks | Sparks and smoke |
 | Ivory | A faint band of light | Dust |
 | Bones | Nothing | Dust |
-| Flesh | A dark stain under it | Drops of blood |
+| Flesh, Fangs | Blood | Drops of blood |
 | Trench | Nothing | Dust |
-| Relic | A thread of smoke, as from a candle | Smoke |
+| Relic | A ray of light from above, with dust in it | Smoke |
 | Mosaic | Nothing | A little smoke |
 | Spikes | A little smoke | Sparks |
-| Serpent | Green vapour | Green cloud |
-| Thorns, Fangs | Nothing | Drops of blood |
+| Serpent | Venom | Green drops |
+| Thorns | Nothing | Drops of blood |
 | Plain | A faint band of light | Nothing |
+
+The table is what each does `As made`. `Effects` in `Style` gives any dice another one: None, Blood, Poison, Molten, Flames, Flies, Souls or Holy light, with one choice for normal rolls, one for a Bloodbath and one for `Deadly`, each shown moving. The three that drip also run down the faces, around the dots, so that these stay readable. With more players, each picks their own for normal rolls. Remembered.
 
 With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Visual effects` in the menu, on at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects.
 

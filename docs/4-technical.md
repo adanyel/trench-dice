@@ -19,7 +19,7 @@ app/                      everything that gets published
   turn.css                the turned page, the players and their sides
   outcome.css             colours of a result and the halves to tap in the `Dice` view
   js/dice.js              works out the roll, never touches the screen
-  js/effects.js           blood, smoke and sparks
+  js/effects.js           blood, poison, flames, flies, souls, light, smoke and sparks
   js/steady.js            stops the zoom of two quick taps
   js/export.js            the log as a CSV file
   js/log.js               games and saving
@@ -74,6 +74,10 @@ docs/                     these documents
 
 `effects.js` draws on two transparent canvases, one over the dice and one over the button. It gets the position of the dice that count and their kind, and never knows the values. It draws every frame while the dice land, about 30 per second at rest, and stops when nothing moves, when a full-screen list is open or with reduced motion.
 
+`EFFECTS` lists what can be given to any dice. The liquid on the faces is a picture, `pieces/coat.webp` (assets/dice/coat.py), with a column for each value, open around the dots. The list in `Style` uses the same code, one small canvas for each effect, only while it is in sight.
+
+Symbols in a colour of the player's own are the pale pictures dyed on a canvas (`dye` in `symbols.js`) and drawn over a blank face, dots included.
+
 No CSS `filter` on the faces or on the cube of a die: some browsers then flatten the cube and the die vanishes.
 
 ## CSV
@@ -102,7 +106,7 @@ The phone doesn't move, so the browser knows nothing of the turn. For the player
 - Rolls of the simple mode have no `kind` and no `deadly`. A single D6 has `kind: 'die'` and `base: 1`; `die` says whether it was a `D6`, a `D66` (`base: 2`) or, in games of December 2026, a `D3`, and is missing in older rolls. `total` is the value read on the dice, not their sum.
 - Rolls have a `player` only when more than one shares the phone, and a `side` only with two; without it they count as player 1. `side` is what that player was called then, so swapping sides later doesn't rename old games.
 - `names` belong to the game, not to the phone, and a new game starts without them.
-- Mode, number of players, where they sit, their sides of the war, theme, dice with their colours, `Keep dice after roll`, `Visual effects`, `Background music` with its volume and `Dice and voice sounds` have entries of their own.
+- Mode, number of players, where they sit, their sides of the war, theme, dice with their colours, effects and symbols, `Keep dice after roll`, `Visual effects`, `Background music` with its volume and `Dice and voice sounds` have entries of their own.
 - If saving fails the app keeps rolling and shows the warning.
 - The data stays on the phone. Safari and the app on the Home Screen have separate storage: always use the icon.
 - Deleting the icon from the Home Screen can erase the log.

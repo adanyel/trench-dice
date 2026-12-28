@@ -381,7 +381,7 @@ dialog { border: 0; color: var(--bone); background: var(--sheet, var(--earth)); 
 .plain-preview .sample { --die: 30px; width: 30px; height: 30px; margin: 0; }
 .plain-preview i { width: 62%; height: 9%; border-radius: 99px; background: var(--button-colour); }
 
-/* Style: what is worn stays at the top, the choices are on four shelves */
+/* Style: what is worn stays at the top, the choices are on five shelves */
 
 .worn { display: flex; align-items: center; gap: 10px; margin-right: 12px; }
 .worn .sample { --die: 46px; width: 46px; height: 46px; margin: 0; }
@@ -389,6 +389,7 @@ dialog { border: 0; color: var(--bone); background: var(--sheet, var(--earth)); 
 .shelves { width: calc(100% - 2 * var(--side)); max-width: 520px; margin: 8px auto 12px; }
 :root :is(.shelves, .aims) button { flex: 1 1 auto; min-width: 0; padding: 0 4px; }
 .aims { margin: 2px 0 16px; }
+:root .shelves button { padding: 0 2px; }
 @media (max-width: 359px) { :is(.shelves, .aims) button { font-size: 1.0625rem; } }
 .pages > div > .choices { margin-top: 8px; }
 .pages > div > :is(.skins, .colours) { margin-top: 18px; }

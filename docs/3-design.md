@@ -20,7 +20,7 @@ Everything is drawn in code or modelled in 3D for this project. No logo, illustr
 
 The theme is chosen from the menu, under `Style`, with previews, and is remembered. The advanced mode has four dim backdrops instead, and the page says why.
 
-`Style` has four shelves: Theme, Dice, Symbols and Letters. Two dice and a total, as they are worn now, stay at the top while choosing. Dice of one kind stand together in the list.
+`Style` has five shelves: Theme, Dice, Effects, Symbols and Letters. Two dice and a total, as they are worn now, stay at the top while choosing. Dice of one kind stand together in the list.
 
 The dots must stand out from the face by at least 3 to 1 in brightness, on every kind of dice: with eight dice each is only about 49 px wide.
 
@@ -55,13 +55,13 @@ The player picks the background and the `Roll` button, from seven ready colours 
 
 ## Dice
 
-Marble (the first choice), Ivory (flat, in cream), Bones, Flesh, Demon, Gore, Hide, Altar, Brimstone, Iron, Gunmetal, Brass, Obsidian, Plague, Lapis, Embers, Trench, Relic, Mosaic, Spikes, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
+Marble (the first choice), Ivory (flat, in cream), Bones, Flesh, Demon, Gore, Hide, Altar, Brimstone, Poison, Fire, Iron, Gunmetal, Brass, Obsidian, Plague, Lapis, Embers, Trench, Relic, Mosaic, Spikes, Serpent, Thorns, Fangs and Plain, whose colour is up to the player. They work in every theme.
 
 - The scene takes on the light of the chosen dice: blue for Lapis, green for Plague, brass for Brass, and the chosen colour for Plain. The buttons stay red whatever the dice; only the one that passes the phone has the colour of the other player. Marble, Ivory and Bones leave the original colours; Plain Colours never changes its background.
 - The tint covers at most 72% of the colour, the red of the Bloodbath 82%: the Bloodbath can always be told apart.
 - To keep the dice from blending into a scene of the same colour they get more light, a pale edge and a dark shadow behind.
 - A Bloodbath and a `Deadly` roll have dice of their own, Gore and Iron until the player picks others at the top of the `Dice` shelf. The choice is the same for every player: the red or the cold light says what is being rolled, whatever the dice.
-- Gore, Hide, Altar and Brimstone are Demon in 3D: wet blood over stone, scales, an altar and burning slag, with dots and pictures that glow from inside. Their blood is darker than the one on the button.
+- Gore, Hide, Altar and Brimstone are Demon in 3D: wet blood over stone, scales, an altar and burning slag, with dots and pictures that glow from inside. Their blood is darker than the one on the button. Poison is the same family in green, Fire is burning coal.
 - In Front Line, Poison Fog, Hellfire and Plain Colours the total stands clear of the bar and the dice fill the width: up to four in a row, then two rows, in a tray of fixed height so that nothing moves.
 - Discarded dice are darker, struck through **and** smaller. The stroke is the cut of a blade, dark inside with a broken bright edge, three of them in turn; a plain line looked drawn on top. All three signs are needed: on dark materials the shade alone would not be enough.
 

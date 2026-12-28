@@ -52,6 +52,10 @@ const VOICES = {
   brimstone: { low: 95, high: 1000, parts: 10, fade: 0.06, tilt: 1.2, dirt: 0.7, dust: 0.1, thump: 1.2, seconds: 1, body: [[124, 0.07, 0.8]], falls: [[0, 1], [0.15, 0.45]], crackle: 24, growl: 0.4, bounces: [] },
   // Pus: bubbles.
   plague: { low: 90, high: 500, parts: 5, fade: 0.04, tilt: 1.4, dirt: 0.15, dust: 0.03, thump: 0.8, seconds: 1, body: [], falls: ONCE, wet: 0.9, bubbles: 9, bounces: [] },
+  // The same slime as Gore on hollow, eaten stone.
+  poison: { low: 85, high: 620, parts: 7, fade: 0.05, tilt: 1.4, dirt: 0.3, dust: 0.04, thump: 1.2, seconds: 0.9, body: [[98, 0.07, 0.8]], falls: [[0, 1], [0.1, 0.55]], wet: 2.2, bubbles: 5, bounces: [] },
+  // Burning coal: it catches again as it falls.
+  fire: { low: 100, high: 900, parts: 9, fade: 0.05, tilt: 1.25, dirt: 0.6, dust: 0.2, thump: 1.3, seconds: 0.9, body: [[108, 0.06, 0.8]], falls: [[0, 1], [0.12, 0.4]], crackle: 34, bounces: [] },
 };
 const DEEP = 0.42; // every tone is lowered to this
 const DULL = 0.3; // how little of the treble of the dirt is left

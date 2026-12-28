@@ -236,6 +236,7 @@
     <div class="tabs shelves" id="shelves" role="group" aria-label="Style">
       <button type="button" data-shelf="theme">Theme</button>
       <button type="button" data-shelf="dice">Dice</button>
+      <button type="button" data-shelf="effects">Effects</button>
       <button type="button" data-shelf="symbols">Symbols</button>
       <button type="button" data-shelf="letters">Letters</button>
     </div>
@@ -246,18 +247,26 @@
         <div class="choices advanced-only" id="backdrops"></div>
         <p class="aside advanced-only">Dim, so that the chart and the result stand out. The seven full themes are for the Simple view.</p>
       </div>
-      <div data-shelf="dice">
+      <div data-shelf="dice effects">
         <div class="tabs aims" id="aims" role="group" aria-label="Which dice to pick">
           <button type="button" id="aim-rolls">Normal</button>
           <button type="button" id="aim-blood">Bloodbath</button>
           <button type="button" id="aim-deadly">Deadly</button>
         </div>
+      </div>
+      <div data-shelf="dice">
         <h2 id="whose">Dice</h2>
         <div class="skins" id="skins"></div>
         <div class="colours" id="dice-colours"></div>
       </div>
+      <div data-shelf="effects">
+        <h2 id="whose-effect">Effect</h2>
+        <p class="aside" id="effects-off" hidden>Nothing moves while Visual effects is off in the menu.</p>
+        <div class="skins" id="effects"></div>
+      </div>
       <div data-shelf="symbols">
-        <h2>Symbols</h2>
+        <div class="colours" id="stain"></div>
+        <h2 class="past">Symbols</h2>
         <div class="skins" id="pips"></div>
         <h2 class="past">The six</h2>
         <div class="skins" id="sixes"></div>
@@ -280,7 +289,7 @@
         <p>An unofficial dice roller, made by a player for the table.</p>
         <p>This project is an independent production and is not affiliated with or sponsored by Factory Fortress Inc or Trench Crusade.</p>
         <h2 class="past">The menu</h2>
-        <p><strong>Style</strong> has the background, the dice, their symbols, the lettering and the size of the text. Hold a die for 4 seconds to go straight to the dice, tap an empty part of the page to close it.</p>
+        <p><strong>Style</strong> has the background, the dice, what they give off, their symbols and the colour of these, the lettering and the size of the text. Hold a die for 4 seconds to go straight to the dice, tap an empty part of the page to close it.</p>
         <p><strong>View</strong>: <strong>Simple</strong> has only the dice and the total. <strong>Chart</strong> and <strong>Dice</strong> have Action and Injury, with the odds: one gives the most room to the chart, the other to the dice. With more players, everyone has a view of their own.</p>
         <p>In the Chart view, <strong>▲</strong> and <strong>▼</strong> beside a percentage say how many points out of 100 your dice and modifiers add or take away, against a plain roll. Green is good for you, red is bad.</p>
         <p><strong>Players</strong>: up to 4 can share the phone. A button at the top turns the screen to who rolls next, on whichever side of the table they sit. Tap the number again to change names and sides. Leave the phone lying the same way.</p>

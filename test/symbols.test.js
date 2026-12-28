@@ -17,6 +17,19 @@ test('every face shows its value, whatever the symbol', () => {
   }
 });
 
+test('a colour of the player\'s own goes on dots and symbols alike, photographs included', () => {
+  for (const modelled of [true, false]) for (const { id } of PIPS) for (let value = 1; value <= 6; value++) {
+    const art = faceArt(value, { pips: id, ink: '#c8281a', modelled });
+    assert.equal(used(art).length, value);
+    used(art).forEach(exists); // the pale ones, until they are dyed
+  }
+});
+
+test('what runs down a face goes around its dots', () => {
+  for (let value = 1; value <= 6; value++) assert.match(faceArt(value, { coat: 1 }), new RegExp(`--liquid:1;--on:${value - 1}"`));
+  assert.match(faceArt(6, { six: 'goat', coat: 0 }), /--on:6"/);
+});
+
 test('only the six gets a picture of its own', () => {
   for (const ink of inks) for (const { id } of SIXES.slice(1)) {
     assert.deepEqual(used(faceArt(6, { pips: 'skulls', six: id, ink })), [`pieces/carved/${ink}-${id}.webp`]);

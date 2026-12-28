@@ -142,13 +142,14 @@ def symbol(name,u,v):
     return (np.maximum(hit*(1-hol),out) if METAL else cut),H,cut,dark
 
 PL={1:[(50,50)],2:[(28,28),(72,72)],3:[(26,26),(50,50),(74,74)],4:[(28,28),(72,28),(28,72),(72,72)],5:[(27,27),(73,27),(50,50),(27,73),(73,73)],6:[(28,25),(72,25),(28,50),(72,50),(28,75),(72,75)]}
+COAT=OUT.endswith('coat.png') # only what runs down, for any other dice
 TILES=only or ['1','2','3','4','5','6','skull','goat','nails','pentagram','sigil','cross','invert','keys','grail',*FACTIONS]
 CFG=dict( # dents, chips, cracks, frame, studs, pit depth
  bone=dict(d=.035,c=.16,k=.035,f=0,pit=.15), iron=dict(d=.022,c=.05,k=0,f=1,pit=-.09,rivet=1), brass=dict(d=.028,c=.05,k=0,f=1,pit=.13),
  obsidian=dict(d=.012,c=.2,k=0,f=0,pit=.13), marble=dict(d=.012,c=.13,k=.02,f=0,pit=.14), plague=dict(d=.05,c=.05,k=0,f=0,pit=.15,boil=1),
  lapis=dict(d=.014,c=.03,k=0,f=1,pit=-.05), flesh=dict(d=.085,c=0,k=0,f=0,pit=.17),
  blood=dict(d=.05,c=.1,k=.03,f=0,pit=-.06),
- gore=dict(d=.05,c=.12,k=.03,f=0,pit=.13), hide=dict(d=.06,c=.1,k=0,f=0,pit=.15), brimstone=dict(d=.06,c=.12,k=0,f=0,pit=.15), altar=dict(d=.03,c=.2,k=.05,f=0,pit=.14),
+ gore=dict(d=.05,c=.12,k=.03,f=0,pit=.13), hide=dict(d=.06,c=.1,k=0,f=0,pit=.15), brimstone=dict(d=.06,c=.12,k=0,f=0,pit=.15), altar=dict(d=.03,c=.2,k=.05,f=0,pit=.14), fire=dict(d=.05,c=.16,k=.05,f=0,pit=.14), poison=dict(d=.05,c=.14,k=.04,f=0,pit=.14),
  ember=dict(d=.05,c=.16,k=.06,f=0,pit=.13),
  spikes=dict(d=.03,c=.06,k=0,f=1,pit=-.08), thorns=dict(d=.04,c=.1,k=.03,f=0,pit=.14), fangs=dict(d=.05,c=.03,k=0,f=1,pit=-.09),
  serpent=dict(d=.03,c=.03,k=0,f=0,pit=-.07), relic=dict(d=.045,c=.13,k=0,f=0,pit=-.06), trench=dict(d=.02,c=.1,k=0,f=0,pit=-.045), sultan=dict(d=.014,c=.07,k=0,f=0,pit=-.06))[SKIN]
@@ -255,6 +256,7 @@ def face(i,tile,mat,n=300):
         rg=np.random.default_rng(seed*3+i); pts=np.stack(np.meshgrid(np.arange(-5,6),np.arange(-5,6)),-1).reshape(-1,2)*.24+rg.uniform(-.1,.1,(121,2)); f1=f2=9+0*u
         for a_,b_ in pts: dd=np.hypot(wx-a_,wy-b_); f2=np.where(dd<f1,f1,np.minimum(f2,dd)); f1=np.minimum(f1,dd)
         gap=f2-f1; fold=soft(.05,.0,gap); z=z+.06*np.sqrt(np.clip(gap/.2,0,1))+.02*hills(P,7,seed+53,3)-.03*soft(.07,0,np.abs(hills(q,3.4,seed+54,2))); crk=fold; fr=soft(0,.16,gap)
+    if SKIN=='poison': z=z+.03*hills(P,5,seed+50,4)-.11*soft(.12,.6,hills(P,3.4,seed+51,3)) # eaten by acid
     if SKIN=='altar': z=z+.03*hills(P,5,seed+50,4)-.05*soft(.1,.5,hills(P,2.4,seed+51,3))
     ink=0*u; lip=0*u; dark=0*u; calm=0*u
     if tile.isdigit():
@@ -279,23 +281,34 @@ def face(i,tile,mat,n=300):
     z=z+dz*(1-FL)
     if CUBE: calm=np.maximum(calm,.93)
     rng=np.random.default_rng(seed*7+i); d=(1-v)-.07-.07*hills(P,2.2,seed+22,2); wav=u+.022*hills(P,2.6,seed+23,2)
-    DEMON=SKIN in('gore','hide','altar','brimstone'); 
-    if DEMON: d=(1-v)-(.3 if SKIN=='gore' else .16)-.16*hills(P,1.7,seed+22,2)
+    DEMON=SKIN in('gore','hide','altar','brimstone','poison','fire')
+    if DEMON: d=(1-v)-(.12 if COAT else .3 if SKIN=='gore' else .26 if SKIN=='poison' else .16)-.16*hills(P,1.7,seed+22,2)
     for n_ in range(9 if DEMON else 6):
         x0,L,w=rng.uniform(-.88,.88),rng.uniform(.25,1.)**1.6*1.25,rng.uniform(.018,.04); top=1-v
         if DEMON and n_==0: wav=u+.06*hills(P,1.4,seed+23,2)+.02*hills(P,4,seed+24,2)
-        if DEMON: x0=(n_+.5)/9*1.9-.95+rng.uniform(-.09,.09); L=rng.uniform(.3,1.)**1.5*1.75; w=rng.uniform(.022,.055)
+        if DEMON: x0=(n_+.5)/9*1.9-.95+rng.uniform(-.09,.09); L=rng.uniform(.3,1.)**1.5*(1.05 if COAT else 1.75); w=rng.uniform(.022,.055)
         wide=w*(1+.55*np.exp(-((top-L)/.08)**2)+1.6*np.exp(-top/.09))
         q=np.where(top>L,np.hypot(wav-x0,top-L),np.abs(wav-x0))-wide
         k=.05; h=np.maximum(k-np.abs(d-q),0)/k; d=np.minimum(d,q)-h*h*k*.25
-    drip=soft(.012,-.014,d)
+    if SKIN=='fire': # tongues that rise from the lower edge
+        up_=1+v; d=9+0*u
+        for n_ in range(13):
+            x0=(n_+.5)/13*2-1+rng.uniform(-.07,.07); L=rng.uniform(.45,1.)**1.2*1.2*(1-.25*abs(x0)); w=rng.uniform(.09,.17); ph=rng.uniform(0,6.3)
+            t_=np.clip(up_/L,0,1); mid=x0+(.05+.05*t_)*np.sin(up_*5.2+ph)*t_+.05*(hills(P,2.4,seed+n_,2)-.5)
+            d=np.minimum(d,np.abs(u-mid)-w*(1-t_)**.75*(1+.25*np.sin(up_*7+ph*2))+np.where(up_>L,1,0))
+    drip=soft(.012,-.014,d) if SKIN!='fire' else soft(.03,-.05,d)
     if DEMON: crk=crk*(1-drip); stud=np.clip(-d/.06,0,1); chip=chip*(1-drip)
     if not tile.isdigit() and tile!='blank': away=1-.95*soft(SIZE+.06,SIZE-.1,np.hypot(u,v)); drip=drip*away; stud=stud*away if DEMON else stud
     if FULL: drip=drip if SKIN=='blood' else drip*0
     if SKIN=='relic': drip=drip*0
     z=z+(.085*np.sqrt(np.clip(-d/.075,0,1))*(1-ink)*drip if DEMON else .02*drip*(1-ink))
+    if SKIN=='fire': vee=np.clip((1+v)/1.5,0,1)
+    if SKIN=='poison': # it boils
+        for n_ in range(26):
+            bx,by,br=rng.uniform(-.9,.9),1-rng.uniform(.02,1.)**1.7*1.1,rng.uniform(.018,.06); q=np.hypot(u-bx,v-by)/br; z=z+br*.95*np.sqrt(np.clip(1-q*q,0,1))*drip*(1-ink)
     tip=vine=0*u
     if MORE: tip,vine=det,pat
+    if SKIN=='fire': vine=np.clip((1-vee)**1.1*(.55+.6*np.clip(-d/.11,0,1)),0,1)
     if DEMON and tile!='blank': tip=core if tile.isdigit() else ink*(.34+.34*hills(P,4.5,seed+62,4))
     if SPIKY:
         Z,tip,vine=border(i,u,v,P); Z=Z+.012*hills(P,9,seed+90,3); z=np.where(ins>0,z,-9); up=Z>z; tip,vine=tip*up,vine*up; grown=up&(Z>-1); z=np.maximum(z,Z)
@@ -388,18 +401,26 @@ elif SKIN=='lapis':
     c=m.ramp(m.noise(1.9,10,.68,1.2),(.3,(.003,.008,.06)),(.56,(.007,.026,.17)),(.8,(.05,.1,.27))); fl=m.ramp(m.noise(6.5,9,.75,1),(.62,0.),(.66,1.))
     g=m.ramp(fi,(.34,(.06,.03,.01)),(.68,(.8,.47,.12))); goldy=m.mix(1.,m.mix(1.,A['frame'],A['ink'],'LIGHTEN'),fl,'LIGHTEN'); c=m.mix(goldy,c,g); c=m.mix(m.times(A['drip'],.85),c,(.006,.005,.006)); c=m.mix(A['ink'],c,(.86,.55,.17)); c=m.mix(m.times(A['lip'],.8),c,(.005,.005,.012)); c=m.mix(m.times(A['chip'],.6),c,(.05,.035,.03))
     c=m.mix(A['dark'],c,BLACK); m.set(Base_Color=c,Metallic=m.times(goldy,.95),Roughness=.27); m.bump(fi,.15,.04)
-elif SKIN in('gore','hide','altar','brimstone'):
+elif SKIN in('gore','hide','altar','brimstone','poison','fire'):
     wet=m.mix(.55,m.ramp(A['stud'],(.0,(.018,.0005,.0005)),(.35,(.085,.0015,.001)),(1.,(.17,.003,.002))),m.ramp(bl,(.38,.25),(.62,1.)),'MULTIPLY')
     if SKIN=='gore': c=m.ramp(bl,(.3,(.012,.002,.002)),(.5,(.1,.004,.003)),(.7,(.3,.011,.006))); c=m.mix(.5,c,m.ramp(fi,(.3,.35),(.65,1.)),'MULTIPLY')
     if SKIN=='hide': c=m.mix(A['frame'],(.02,.002,.002),m.ramp(bl,(.3,(.09,.006,.006)),(.52,(.27,.014,.009)),(.72,(.42,.035,.02)))); c=m.mix(.6,c,m.ramp(fi,(.3,.35),(.65,1.)),'MULTIPLY')
     if SKIN=='brimstone': c=m.mix(A['frame'],(.01,.002,.002),m.ramp(bl,(.35,(.02,.008,.007)),(.62,(.1,.012,.008)),(.8,(.2,.014,.008)))); c=m.mix(.6,c,m.ramp(fi,(.3,.35),(.65,1.)),'MULTIPLY')
     if SKIN=='altar': c=m.ramp(fi,(.3,(.012,.01,.01)),(.7,(.05,.042,.04))); c=m.mix(m.ramp(bl,(.45,0.),(.62,.85)),c,(.075,.004,.003))
-    c=m.mix(m.times(A['rim'],.6),c,(.012,.002,.002)); c=m.mix(A['chip'],c,(.02,.004,.004)); c=m.mix(A['drip'],c,wet); c=m.mix(A['crack'],c,(.006,.0,.0)); c=m.mix(m.times(A['lip'],.8),c,(.03,.004,.002)); c=m.mix(A['ink'],c,BLACK); c=m.mix(A['dark'],c,BLACK)
+    if SKIN=='poison':
+        wet=m.mix(.5,m.ramp(A['stud'],(.0,(.006,.022,.001)),(.35,(.034,.085,.003)),(1.,(.105,.205,.008))),m.ramp(bl,(.38,.35),(.62,1.)),'MULTIPLY')
+        c=m.ramp(fi,(.3,(.007,.009,.006)),(.7,(.045,.05,.034))); c=m.mix(m.ramp(bl,(.45,0.),(.64,.8)),c,(.02,.055,.006))
+    if SKIN=='fire': c=m.ramp(fi,(.3,(.006,.004,.003)),(.7,(.05,.036,.03))); wet=(.05,.012,.004)
+    c=m.mix(m.times(A['rim'],.6),c,(.012,.002,.002) if SKIN!='poison' else (.004,.008,.002)); c=m.mix(A['chip'],c,(.02,.004,.004) if SKIN!='poison' else (.006,.012,.003)); c=m.mix(A['drip'],c,wet); c=m.mix(A['crack'],c,(.006,.0,.0)); c=m.mix(m.times(A['lip'],.8),c,(.03,.004,.002) if SKIN!='poison' else (.006,.03,.002)); c=m.mix(A['ink'],c,BLACK); c=m.mix(A['dark'],c,BLACK)
     m.set(Base_Color=c,Roughness=m.mix(A['drip'],(.55,)*3 if SKIN!='gore' else (.34,)*3,(.1,)*3)); m.bump(m.mix(A['drip'],fi,(.5,)*3),.5,.05)
     m.put(m.shader.inputs['Specular IOR Level'],m.mix(A['drip'],(.12,)*3,(.6,)*3))
+    if COAT: m.put(m.shader.inputs['Alpha'],A['drip'])
     hot=m.times(A['ink'],m.times(m.ramp(A['tip'],(.0,.12),(.45,.6),(1.,1.)),m.ramp(m.noise(5,8,.75,.8),(.36,.45),(.56,1.))))
     if SKIN!='gore': hot=m.mix(1.,hot,m.times(m.times(A['crack'],m.mix(A['drip'],(1.,)*3,(0.,)*3)),m.ramp(bl,(.4,.3),(.58,.85)) if SKIN=='brimstone' else m.ramp(bl,(.5,.0),(.64,.42 if SKIN=='hide' else .75))),'LIGHTEN')
-    glow=(hot,m.ramp(hot,(.1,(.6,.01,.002)),(.55,(1,.11,.012)),(1.,(1,.42,.1))),1.45)
+    if SKIN=='fire':
+        fl=m.times(A['drip'],m.times(m.mix(A['ink'],m.ramp(A['vine'],(.0,.1),(.35,.27),(1.,.66)),(0.,)*3),m.ramp(fi,(.3,.62),(.62,1.)))); hot=m.mix(1.,hot,fl,'LIGHTEN')
+        glow=(hot,m.ramp(hot,(.08,(.35,.008,.001)),(.3,(1,.09,.006)),(.6,(1,.33,.03)),(1.,(1,.78,.3))),1.5)
+    else: glow=(hot,m.ramp(hot,(.1,(.6,.01,.002)),(.55,(1,.11,.012)),(1.,(1,.42,.1))),1.45) if SKIN!='poison' else (hot,m.ramp(hot,(.1,(.02,.16,.002)),(.55,(.13,.62,.01)),(1.,(.5,1,.13))),1.35)
 elif SKIN=='ember':
     c=m.ramp(fi,(.3,(.006,.005,.005)),(.7,(.06,.05,.045))); hot=m.times(m.times(m.cracks(1.5,.05),m.ramp(A['calm'],(.0,1.),(1.,.0))),m.ramp(bl,(.4,.0),(.55,1.))); hot=m.mix(1.,hot,m.times(A['ink'],m.ramp(m.noise(4,8,.7,.6),(.32,.3),(.64,1.))),'LIGHTEN'); hot=m.mix(1.,hot,A['crack'],'LIGHTEN')
     c=m.mix(A['dark'],c,BLACK); m.set(Base_Color=c,Roughness=.8); glow=(hot,None,1.7); m.bump(m.mix(.4,fi,bl),.9,.08)
@@ -415,7 +436,7 @@ def lamp(en,col,off,size):
     d=bpy.data.lights.new('l','SUN'); d.energy=en; d.color=col; d.angle=size; o=bpy.data.objects.new('l',d)
     from mathutils import Vector
     o.rotation_euler=Vector(off).to_track_quat('Z','Y').to_euler(); scene.collection.objects.link(o)
-lamp(3.4,(1,.86,.68),(-1.1,1.5,1.5),.25); lamp(.7,(1,.95,.9),(.5,.7,2),.9); lamp(1.0,(1,.2,.05),(1.3,-1.7,.7),.3)
+lamp(3.4,(1,.86,.68),(-1.1,1.5,1.5),.25); lamp(.7,(1,.95,.9),(.5,.7,2),.9); lamp(1.0,(1,.2,.05) if SKIN!='poison' else (.35,1,.08),(1.3,-1.7,.7),.3)
 w=bpy.data.worlds.new('w'); w.use_nodes=True; t=w.node_tree; bg=next(n for n in t.nodes if n.type=='BACKGROUND')
 co=t.nodes.new('ShaderNodeTexCoord'); no=t.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=2.2; ra=t.nodes.new('ShaderNodeValToRGB'); ra.color_ramp.elements[0].position=.42; ra.color_ramp.elements[0].color=(.015,.01,.01,1); ra.color_ramp.elements[1].position=.66; ra.color_ramp.elements[1].color=(.75,.6,.48,1)
 t.links.new(co.outputs['Generated'],no.inputs['Vector']); t.links.new(no.outputs[0],ra.inputs[0]); t.links.new(ra.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.55; scene.world=w

@@ -1,6 +1,7 @@
 // What the player picks beyond the theme: the dice, and the colours of the plain theme.
 
-import { PIPS, SIXES, inkOn, picture } from './symbols.js';
+import { EFFECTS, coatFor } from './effects.js';
+import { PIPS, SIXES, dye, inkOn, keepDyes, picture } from './symbols.js';
 
 const KEY = 'trench-dice-look';
 
@@ -15,6 +16,8 @@ export const DICE = [
   { id: 'hide', name: 'Hide', tint: '#c2381e', strength: 0.4 },
   { id: 'altar', name: 'Altar', tint: '#a8402c', strength: 0.4 },
   { id: 'brimstone', name: 'Brimstone', tint: '#e8501c', strength: 0.4 },
+  { id: 'poison', name: 'Poison', tint: '#6f9c2a', strength: 0.45 },
+  { id: 'fire', name: 'Fire', tint: '#ff7a1a', strength: 0.4 },
   { id: 'bones', name: 'Bones' },
   { id: 'thorns', name: 'Thorns', tint: '#b8764a', strength: 0.4 },
   { id: 'relic', name: 'Relic', tint: '#d9a45a', strength: 0.4 },
@@ -39,11 +42,14 @@ export const COLOURS = {
   dice: { name: 'Dice colour', swatches: ['#e8dcc2', '#a3191a', '#c98f2b', '#4e7a35', '#2b5fae', '#7a3f9c', '#1c1b20'] },
 };
 
+// The colour of the symbols and the dots; `own` leaves the one that suits each kind of dice.
+export const STAIN = { name: 'Colour', swatches: ['#efe6cf', '#e0a53a', '#c8281a', '#74b024', '#4a86d0', '#9a55c4', '#3d3733'] };
+
 // `bath` and `weapon` are the dice of a Bloodbath and of a DEADLY weapon, the same for every player.
-const FIRST = { skin: 'marble', bath: 'gore', weapon: 'deadly', pips: 'dots', six: 'normal', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
+const FIRST = { skin: 'marble', bath: 'gore', weapon: 'deadly', effect: 'own', bathEffect: 'own', weaponEffect: 'own', pips: 'dots', six: 'normal', stain: 'own', screen: '#17161a', button: '#8e1b14', dice: '#a3191a' };
 const look = { ...FIRST };
 // The dice of the second player, who shares everything else. Until they choose, they get dice unlike the first player's.
-const FIRST_OTHER = { skin: null, pips: null, six: null, dice: '#2b5fae' };
+const FIRST_OTHER = { skin: null, effect: null, pips: null, six: null, stain: null, dice: '#2b5fae' };
 const other = { ...FIRST_OTHER };
 // The third and the fourth always have a light of their own, the colour they have in the log.
 const FIRST_MORE = { 3: { ...FIRST_OTHER, skin: 'fangs' }, 4: { ...FIRST_OTHER, skin: 'serpent' } };
@@ -53,6 +59,7 @@ const NOBODY = '#a67c45'; // the button that asks who is next
 
 let holder = 1, sharing = 1; // who has the phone, among how many
 
+const isEffect = (value) => EFFECTS.some(({ id }) => id === value);
 const isColour = (value) => /^#[0-9a-f]{6}$/i.test(value);
 
 // Dark letters on light colours and light letters on dark ones.
@@ -94,8 +101,8 @@ export function secondLight(first, own) {
   return { colour: isCold(before) ? '#c98a2e' : '#3f7fc0', strength: 0.72 };
 }
 
-const filled = (own) => ({ ...own, pips: own.pips ?? look.pips, six: own.six ?? look.six });
-const diceOf = (n) => (n === 1 ? { skin: look.skin, dice: look.dice, pips: look.pips, six: look.six } : filled(n === 2 ? secondDice(look, other) : more[n]));
+const filled = (own) => ({ ...own, pips: own.pips ?? look.pips, six: own.six ?? look.six, stain: own.stain ?? look.stain, effect: own.effect ?? look.effect });
+const diceOf = (n) => (n === 1 ? { skin: look.skin, dice: look.dice, pips: look.pips, six: look.six, stain: look.stain, effect: look.effect } : filled(n === 2 ? secondDice(look, other) : more[n]));
 const dice = () => diceOf(holder);
 
 export const currentTint = () => LIGHTS[holder] ?? (holder === 2 ? secondLight(look, dice()) : lightFrom(look));
@@ -144,11 +151,14 @@ export function startLook() {
     const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
     if (DICE.some((d) => d.id === saved.skin)) look.skin = saved.skin === 'bone' && !saved.marble ? FIRST.skin : saved.skin; // the flat dice were called Default until Marble took their place
     for (const part of ['bath', 'weapon']) if (DICE.some((d) => d.id === saved[part])) look[part] = saved[part];
+    for (const part of ['bathEffect', 'weaponEffect']) if (isEffect(saved[part])) look[part] = saved[part];
     for (const part of Object.keys(COLOURS)) if (isColour(saved[part])) look[part] = saved[part];
     const { second, third, fourth } = saved;
     for (const [mine, from] of [[look, saved], [other, second], [more[3], third], [more[4], fourth]]) {
       if (PIPS.some((p) => p.id === from?.pips)) mine.pips = from.pips;
       if (SIXES.some((s) => s.id === from?.six)) mine.six = from.six;
+      if (isEffect(from?.effect)) mine.effect = from.effect;
+      if (from?.stain === 'own' || isColour(from?.stain)) mine.stain = from.stain;
     }
     for (const [mine, from] of [[other, second], [more[3], third], [more[4], fourth]]) {
       if (DICE.some((d) => d.id === from?.skin)) mine.skin = from.skin;
@@ -163,13 +173,17 @@ export const currentLook = () => ({ ...look, ...dice() });
 
 // The dice of a roll that has its own, given what `ownDice` says of it: 'blood' for a Bloodbath, 'deadly' for a DEADLY weapon.
 export const skinOf = (own) => (own === 'blood' ? look.bath : own === 'deadly' ? look.weapon : dice().skin);
+// The effect they have been given, `own` for what their kind does by itself.
+export const effectOf = (own) => (own === 'blood' ? look.bathEffect : own === 'deadly' ? look.weaponEffect : dice().effect);
 
 // The dice go to whoever has the phone; the background and the button are the same for all.
-export function setLook({ skin, dice: colour, pips, six, ...shared }) {
+export function setLook({ skin, dice: colour, effect, pips, six, stain, ...shared }) {
   Object.assign(look, shared);
   const own = holder === 1 ? look : holder === 2 ? other : more[holder];
   if (skin) own.skin = skin;
   if (colour) own.dice = colour;
+  if (effect) own.effect = effect;
+  if (stain) own.stain = stain;
   if (pips) own.pips = pips;
   if (six) own.six = six;
   save();
@@ -210,17 +224,22 @@ export function fetchDice(arrived) {
 export const sampleRow = (skin) => DICE.filter(({ id }) => isModelled(id)).findIndex(({ id }) => id === skin);
 
 // The light of a six comes in the size of its picture: see dice.css.
-const LIGHT = { flesh: 'flesh', iron: 'plate', deadly: 'plate', brass: 'plate', lapis: 'plate', spikes: 'small', thorns: 'small', fangs: 'small' };
+const LIGHT = { poison: 'venom', flesh: 'flesh', iron: 'plate', deadly: 'plate', brass: 'plate', lapis: 'plate', spikes: 'small', thorns: 'small', fangs: 'small' };
 
 // The same for the symbols: those in use, for every player and with the dice of a Bloodbath and of a DEADLY weapon; or
 // all of them, for the lists where they are picked, in the ink of the dice being worn.
 const kept = [];
 const carved = new Set();
 export function fetchSymbols(arrived, all = false) {
-  const wanted = inUse().flatMap(({ skin, dice, pips, six }) => [skin, look.bath, look.weapon].map((one) => inkOn(one, isLight(dice)))
+  const wanted = inUse().filter(({ stain }) => stain === 'own').flatMap(({ skin, dice, pips, six }) => [skin, look.bath, look.weapon].map((one) => inkOn(one, isLight(dice)))
     .flatMap((ink) => [pips !== 'dots' && picture(pips, ink), six !== 'normal' && picture(six, ink)]));
-  if (all) {
-    const { skin, dice: colour } = currentLook(), ink = inkOn(skin, isLight(colour));
+  const dyes = inUse().filter(({ stain }) => stain !== 'own').flatMap(({ pips, six, stain }) => [[pips, stain], ...(six === 'normal' ? [] : [[six, stain]])]);
+  const { skin, dice: colour, stain } = currentLook();
+  if (all && stain !== 'own') dyes.push(...[...PIPS, ...SIXES].filter(({ id }) => id !== 'normal').map(({ id }) => [id, stain]));
+  keepDyes(new Set(dyes.map(([, one]) => one)));
+  for (const [id, one] of dyes) dye(id, one);
+  if (all && stain === 'own') {
+    const ink = inkOn(skin, isLight(colour));
     wanted.push(...[...PIPS, ...SIXES].filter(({ id }) => id !== 'dots' && id !== 'normal').map(({ id }) => picture(id, ink)));
   }
   for (const src of new Set(wanted.filter(Boolean))) {
@@ -239,13 +258,21 @@ const isModelled = (skin) => !['bone', 'blood', 'plain'].includes(skin);
 const isLight = (colour) => ink(colour) === '#15100e';
 
 // The ink for the symbols, and whether the dice are photographs, on a box of dice, or on a sample, already dressed.
-export const wornBy = (box) => ({
-  ink: inkOn(box.classList.contains('bloody') ? 'blood' : box.dataset.skin, isLight(currentLook().dice)),
-  modelled: box.classList.contains('modelled'),
-});
+export function wornBy(box) {
+  const skin = box.classList.contains('bloody') ? 'blood' : box.dataset.skin, { dice: colour, stain } = currentLook();
+  return {
+    ink: stain === 'own' ? inkOn(skin, isLight(colour)) : stain,
+    modelled: box.classList.contains('modelled'),
+    fill: { flesh: 0.8, plate: 0.74, small: 0.7 }[LIGHT[skin]],
+    coat: box.dataset.coat ? +box.dataset.coat : null,
+  };
+}
 
-// Dresses a box of dice, or a sample in the list, in the given skin.
-export function dress(box, skin) {
+// Dresses a box of dice, or a sample in the list, in the given skin, with what runs down it.
+export function dress(box, skin, effect) {
+  const coat = coatFor(skin, effect);
+  if (coat === null) delete box.dataset.coat;
+  else box.dataset.coat = coat;
   box.classList.toggle('bloody', skin === 'blood');
   box.classList.toggle('modelled', isModelled(skin));
   if (skin === 'bone' || skin === 'blood') delete box.dataset.skin; // both are drawn in the style sheets

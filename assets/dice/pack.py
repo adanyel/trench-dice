@@ -12,12 +12,12 @@ R, APP = sys.argv[1] + '/', sys.argv[2] + '/'
 W = 220
 SIX = 'skull goat nails pentagram sigil cross invert keys grail antioch pilgrims sultan legion fly serpent'.split()
 HOLY = {'nails', 'cross', 'keys', 'grail', 'antioch', 'pilgrims', 'sultan'}
-SKINS = 'flesh bone iron brass obsidian marble plague lapis ember trench relic sultan serpent spikes thorns fangs gore hide altar brimstone'.split()
+SKINS = 'flesh bone iron brass obsidian marble plague lapis ember trench relic sultan serpent spikes thorns fangs gore hide altar brimstone poison fire'.split()
 ONLY = sys.argv[3:]
 DOTS = [[(50, 50)], [(28, 28), (72, 72)], [(26, 26), (50, 50), (74, 74)], [(28, 28), (72, 28), (28, 72), (72, 72)],
         [(27, 27), (73, 27), (50, 50), (27, 73), (73, 73)], [(28, 25), (72, 25), (28, 50), (72, 50), (28, 75), (72, 75)]]
 SPIKY = {'spikes', 'thorns', 'fangs'}  # their tiles show a little more, for the spikes
-DEMONIC = {'gore', 'hide', 'altar', 'brimstone'}  # lit from inside
+DEMONIC = {'gore', 'hide', 'altar', 'brimstone', 'poison', 'fire'}  # lit from inside
 INLAID = DEMONIC | {'trench', 'relic', 'sultan', 'serpent', 'spikes', 'fangs'}  # what is cut in is filled with gold, wax, iron or tooth
 WIDE = lambda skin: 1.12 if skin in SPIKY else 1.05
 SIZE = {'iron': .74, 'brass': .74, 'lapis': .74, 'flesh': .8, 'spikes': .7, 'thorns': .7, 'fangs': .7}  # how much of the face a picture takes; the others .86
@@ -85,6 +85,9 @@ for name, skin in () if ONLY else (('wide', 'bone'), ('plate', 'iron'), ('flesh'
         rows[0].append(ember(u, i * 7 + 1, holy)); rows[1].append(ember(u, i * 7 + 4, holy))
         rows[2].append(np.dstack([np.full((W, W, 3), np.array((232, 192, 106) if holy else (240, 78, 18)) / 255), eyes]))
     save(np.concatenate([np.concatenate(r, 1) for r in rows]), f'pieces/embers/{name}.webp', quality=62, alpha_quality=80)
+
+if not ONLY:  # the light of Poison is the same, in green
+    save(np.asarray(Image.open(APP + 'pieces/embers/wide.webp').convert('RGBA'))[..., [1, 0, 2, 3]] / 255., 'pieces/embers/venom.webp', quality=62, alpha_quality=80)
 
 for skin in ONLY or SKINS + ['deadly']:
     of = 'iron' if skin == 'deadly' else skin

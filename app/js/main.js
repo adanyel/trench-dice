@@ -4,9 +4,9 @@ import { keepAwake } from './awake.js';
 import { whenIdle } from './idle.js';
 import { commaDecimals, day as isoDay, saveFile, toCsv } from './export.js';
 import { INJURY, MAX_MOD, percent, roll } from './dice.js';
-import { createEffects } from './effects.js';
+import { createEffects, EFFECTS } from './effects.js';
 import { SIDES, createLog, playerCalled, rollsOf, sideOf } from './log.js';
-import { COLOURS, DICE, currentLook, dress, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, skinOf, startLook, wornBy } from './looks.js';
+import { COLOURS, DICE, STAIN, currentLook, dress, effectOf, fetchDice, fetchSymbols, resetLook, sampleRow, setHolder, setLook, skinOf, startLook, wornBy } from './looks.js';
 import { LETTERS, SIZES, currentLetters, currentSize, setLetters, setSize, startLetters } from './letters.js';
 import { count, fate, fateName, luck } from './luck.js';
 import { BACKDROPS, currentBackdrop, THEMES, coverScene, currentTheme, fit, impact, refreshLook, resetTheme, setAdvanced, setBackdrop, setHeat, setLively, setResting, setMood, setOutcome, setTheme, startThemes } from './themes.js';
@@ -79,7 +79,7 @@ let waiting = false; // something was set since the last roll: the dice on scree
 let worn = null; // what `ownDice` says of the dice on screen: a Bloodbath and a DEADLY weapon have dice of their own
 function wear(own) {
   worn = own ?? null;
-  dress($('dice'), skinOf(own));
+  dress($('dice'), skinOf(own), effectOf(own));
 }
 function draw(values, own) {
   wear(own);
@@ -116,7 +116,7 @@ function found() {
 const spread = () => [$('sky').offsetWidth, $('sky').offsetHeight + FALL];
 
 function giveOff() {
-  if (!rolling) effects.rest(skinNow(), found(), spread());
+  if (!rolling) effects.rest(skinNow(), found(), spread(), effectOf(worn));
 }
 
 function bleedButton(bloodbath) {
@@ -345,7 +345,7 @@ async function throwDice(whirled) {
       whirled,
       onImpact() {
         impact();
-        effects.burst(skinNow(), found(), spread());
+        effects.burst(skinNow(), found(), spread(), effectOf(worn));
       },
       onLand: () => sound.land(skinNow(), result.dice.length),
     });
@@ -397,8 +397,8 @@ async function throwSingle(die = 'D6') {
     sixties++;
     try { localStorage.setItem(D66_KEY, sixties); } catch { /* lasts until closing */ }
   }
-  const { skin } = currentLook(), shown = result.dice;
-  dress(box, skin);
+  const { skin, effect } = currentLook(), shown = result.dice;
+  dress(box, skin, effect);
   const land = () => sound.land(skin, shown.length);
   if (calm.matches) {
     drawDice(box, shown, solid());
@@ -771,9 +771,10 @@ for (const name of VIEWS) $(`view-${name}`).onclick = () => setView(name);
 let shelf = null;
 function showShelf(name) {
   shelf = name;
-  for (const part of $('themes').querySelectorAll('.pages > [data-shelf]')) part.hidden = part.dataset.shelf !== name;
+  for (const part of $('themes').querySelectorAll('.pages > [data-shelf]')) part.hidden = !part.dataset.shelf.split(' ').includes(name);
   for (const button of $('shelves').children) button.setAttribute('aria-pressed', button.dataset.shelf === name);
   if (name === 'symbols') fetchSymbols(redrawDice, true);
+  playEffects();
 }
 for (const button of $('shelves').children) {
   button.onclick = () => {
@@ -788,13 +789,14 @@ const AIMS = { 'aim-rolls': null, 'aim-blood': 'blood', 'aim-deadly': 'deadly' }
 function showAim() {
   for (const [id, own] of Object.entries(AIMS)) $(id).setAttribute('aria-pressed', own === aim);
   $('whose').textContent = aim ? { blood: 'Bloodbath dice', deadly: 'Deadly dice' }[aim] : sharing > 1 ? `Dice for ${playerName(player)}` : 'Dice';
+  $('whose-effect').textContent = aim ? { blood: 'Bloodbath effect', deadly: 'Deadly effect' }[aim] : sharing > 1 ? `Effect for ${playerName(player)}` : 'Effect';
 }
 for (const [id, own] of Object.entries(AIMS)) $(id).onclick = () => { aim = own; showSkins(); };
 
 // The dice and the lettering as they are now, always in sight while choosing.
 function sampleOf(value) {
   const sample = el('div', { className: 'sample' });
-  dress(sample, skinOf(aim));
+  dress(sample, skinOf(aim), effectOf(aim));
   sample.innerHTML = face(value, { ...currentLook(), ...wornBy(sample) });
   return sample;
 }
@@ -877,8 +879,46 @@ function showSkins() {
   showWorn();
   showDice();
   $('dice-colours').replaceChildren(...(skinOf(aim) === 'plain' ? [colourRow('dice')] : []));
+  $('stain').replaceChildren(colourRow('stain'));
   showSymbols();
+  showEffects();
 }
+
+// Every effect on the dice it is for, moving as it will.
+let playing = [];
+function showEffects() {
+  const now = effectOf(aim), skin = skinOf(aim);
+  for (const layer of playing) layer.rest('', [], [0, 0]);
+  playing = [];
+  $('effects').replaceChildren(...EFFECTS.map(({ id, name }) => {
+    const sample = el('div', { className: 'sample' }), canvas = el('canvas', { className: 'gives' });
+    dress(sample, skin, id);
+    sample.innerHTML = face(5, { ...currentLook(), ...wornBy(sample) });
+    sample.append(canvas);
+    playing.push(Object.assign(createEffects(canvas), { skin, id }));
+    const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
+    choice.setAttribute('aria-pressed', id === now);
+    choice.disabled = rolling;
+    choice.onclick = () => {
+      setLook({ [{ blood: 'bathEffect', deadly: 'weaponEffect' }[aim] ?? 'effect']: id });
+      redraw();
+      showSkins();
+    };
+    return choice;
+  }));
+  playEffects();
+}
+// They only move while they are in sight.
+function playEffects() {
+  const seen = shelf === 'effects' && $('themes').open;
+  $('effects-off').hidden = lively;
+  for (const layer of playing) {
+    layer.allow(lively && seen);
+    // As in dice.css: the picture goes 10 px beyond the sample at the sides, 46 above and 24 below.
+    layer.rest(layer.skin, seen ? [{ left: 10, top: 46, width: 52, height: 52, tilt: 0 }] : [], [72, 122], layer.id);
+  }
+}
+$('themes').addEventListener('close', playEffects);
 
 // All the dice, each with the symbols picked below.
 function showDice() {
@@ -908,7 +948,7 @@ function showSymbols() {
   const look = currentLook();
   const list = (all, part, value) => all.map(({ id, name }) => {
     const sample = el('div', { className: 'sample' });
-    dress(sample, skinOf(aim));
+    dress(sample, skinOf(aim), 'none');
     sample.innerHTML = face(value, { ...look, [part]: id, ...wornBy(sample) });
     const choice = el('button', { type: 'button', className: 'skin' }, sample, el('span', { textContent: name }));
     choice.setAttribute('aria-pressed', id === look[part]);
@@ -929,8 +969,8 @@ function showSymbols() {
 
 // Ready colours plus the phone's own colour picker.
 function colourRow(part) {
-  const { name, swatches } = COLOURS[part];
-  const input = el('input', { type: 'color', value: currentLook()[part] });
+  const { name, swatches } = part === 'stain' ? STAIN : COLOURS[part], was = currentLook()[part];
+  const input = el('input', { type: 'color', value: was === 'own' ? swatches[0] : was });
   input.setAttribute('aria-label', `${name}: any colour`);
   const custom = el('label', { className: 'custom' }, input);
   const buttons = swatches.map((colour) => {
@@ -939,26 +979,29 @@ function colourRow(part) {
     swatch.setAttribute('aria-label', `${name} ${colour}`);
     return swatch;
   });
+  const own = part === 'stain' && el('button', { type: 'button', className: 'as-made', textContent: 'As made', onclick: () => pick('own') });
   const mark = () => {
     const now = currentLook()[part];
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', swatches[i] === now));
-    custom.classList.toggle('on', !swatches.includes(now));
+    if (own) own.setAttribute('aria-pressed', now === 'own');
+    custom.classList.toggle('on', now !== 'own' && !swatches.includes(now));
   };
   const pick = (colour) => {
     setLook({ [part]: colour });
-    input.value = colour;
+    if (colour !== 'own') input.value = colour;
     refreshLook();
     mark();
-    if (part !== 'dice') return;
+    if (part !== 'dice' && part !== 'stain') return;
     showDice();
     showWorn();
     showSymbols(); // light symbols on a dark colour and the other way round
-    fetchSymbols(redrawDice);
+    showEffects();
+    fetchSymbols(redrawDice, part === 'stain');
     if (!rolling) redraw();
   };
   input.oninput = () => pick(input.value);
   mark();
-  return el('fieldset', {}, el('legend', { textContent: name }), el('div', { className: 'swatches' }, ...buttons, custom));
+  return el('fieldset', {}, el('legend', { textContent: name }), el('div', { className: 'swatches' }, ...(own ? [own] : []), ...buttons, custom));
 }
 
 $('yes').onclick = () => $('confirm').close('yes');
@@ -1010,7 +1053,7 @@ $('luck').onclick = ({ isTrusted, detail }) => {
 $('open-odds').onclick = () => { openPanel(null); showOdds(true); };
 $('close-odds').onclick = () => { showOdds(false); $('open-menu').focus(); };
 $('close-log').onclick = () => $('log').close();
-const openThemes = (name, own = null) => { openPanel(null); aim = own; showThemes(); showShelf(name); openSheet('themes'); };
+const openThemes = (name, own = null) => { openPanel(null); aim = own; showThemes(); openSheet('themes'); showShelf(name); };
 $('open-themes').onclick = () => openThemes(shelf ?? 'theme');
 $('open-about').onclick = () => { openPanel(null); openSheet('about'); };
 $('close-about').onclick = () => $('about').close();
