@@ -179,7 +179,7 @@ function ghost(n) {
 // sides and stands over its top, torn by three layers of noise that rise at different speeds.
 const FIRE = { across: 80, down: 116, left: -0.32, top: -1.02, width: 1.64, height: 2.378 }; // the grid, and what it covers in sizes of the die
 const GRAIN = 256;
-let churn = null, glowing = null, reach = null;
+let churn = null, glowing = null, reach = null, depth = null, foot = null;
 function kindle() {
   // Clouds that join up with themselves at the edges, so that they can scroll for ever.
   churn = new Float32Array(GRAIN * GRAIN);
@@ -203,11 +203,14 @@ function kindle() {
     for (let c = 0; c < 4; c++) glowing[i * 4 + c] = (a[c + 1] + (b[c + 1] - a[c + 1]) * f) * (c === 3 ? 255 : 1);
   }
   reaches();
+  for (let i = 0; i < 4; i++) scorched.push(scorch((rnd(0, 1) + i) * GRAIN / 4 | 0));
 }
 // How far each point is from what burns: it takes this much away from the heat. The same for every die.
 function reaches() {
   const { across, down, left, top, width, height } = FIRE;
   reach = new Float32Array(across * down);
+  depth = new Float32Array(across * down);
+  foot = new Float32Array(across * down);
   for (let j = 0; j < down; j++) for (let i = 0; i < across; i++) {
     const u = left + ((i + 0.5) / across) * width, v = top + ((j + 0.5) / down) * height;
     const side = Math.abs(u - 0.5) * 2, out = Math.max(0, side - 0.9); // 1 at the edges of the die
@@ -216,7 +219,39 @@ function reaches() {
     const edge = Math.max(0, 1.06 - v) / 1.25 + Math.abs(side - 1.0) * 3.4; // up along the sides
     const below = v > 0.96 ? (v - 0.96) * 4.2 + Math.max(0, side - 0.7) * 0.9 : 0; // and a little under its base
     reach[j * across + i] = Math.min(above, Math.max(0, Math.min(face, edge)) + below);
+    // The die hides the flames that rise behind it: only a few lick over its rim, and those at its foot stand in front.
+    depth[j * across + i] = inside(u, v);
+    foot[j * across + i] = Math.max(0, Math.min(1, (v - 0.74) / 0.24)) ** 2 * 0.8;
   }
+}
+// How deep a point lies inside a die with rounded corners, in sizes of the die; 0 at its rim and outside.
+function inside(u, v) {
+  const round = 0.13, x = Math.abs(u - 0.5) - 0.485 + round, y = Math.abs(v - 0.5) - 0.485 + round;
+  return Math.max(0, round - Math.hypot(Math.max(0, x), Math.max(0, y)) - Math.min(0, Math.max(x, y)));
+}
+// What the fire does to the die itself: the rim it has charred, and the light it throws on the face, with the embers still
+// eating their way in. Painted once, in a few kinds for the dice to share.
+const BURNT = 112, scorched = [];
+let next = 0;
+function scorch(from) {
+  const [char, light] = [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: BURNT, height: BURNT }));
+  const [a, b] = [char, light].map((canvas) => canvas.getContext('2d').createImageData(BURNT, BURNT));
+  const at = (x, y) => churn[((y & 255) << 8) | (x & 255)];
+  for (let j = 0, k = 0; j < BURNT; j++) for (let i = 0; i < BURNT; i++, k += 4) {
+    const u = (i + 0.5) / BURNT, v = (j + 0.5) / BURNT, deep = inside(u, v);
+    if (!deep) continue;
+    const soft = Math.min(1, deep / 0.008), rough = at(i * 1.7 + from, j * 1.7) * 0.7 + at(i * 4.3, j * 4.3 + from) * 0.3;
+    const patch = Math.max(0, Math.min(1, (at(i * 0.55 + from * 3, j * 0.55 + 31) - 0.4) * 4)); // deep here, hardly there
+    const most = 0.35 * Math.max(0, rough - 0.2) * (0.12 + patch) * (1 - 0.35 * Math.min(1, v * 1.4)); // deepest at the top
+    const eaten = (most - deep) / 0.03, black = Math.max(0, Math.min(1, eaten * 0.34 + 0.42)), soot = 0.3 * Math.exp(-Math.max(0, deep - most) / 0.05) * patch;
+    a.data[k] = 14; a.data[k + 1] = 7; a.data[k + 2] = 5; a.data[k + 3] = 255 * soft * Math.max(soot, black * (0.62 + 0.3 * rough));
+    const ember = Math.exp(-((eaten + 0.15) ** 2) * 2.6) * Math.max(0, Math.min(1, (at(i * 2.6 + 70, j * 2.6 + from) - 0.42) * 4));
+    const warm = 0.58 * Math.exp(-deep / 0.14) * (0.75 + 0.5 * rough) * (1 - black * 0.6);
+    b.data[k] = 255; b.data[k + 1] = 84 + 92 * ember; b.data[k + 2] = 14 + 50 * ember; b.data[k + 3] = 255 * soft * Math.min(1, warm + ember * 0.95);
+  }
+  char.getContext('2d').putImageData(a, 0, 0);
+  light.getContext('2d').putImageData(b, 0, 0);
+  return { char, light };
 }
 function createFire() {
   if (!churn) kindle();
@@ -224,8 +259,17 @@ function createFire() {
   const ctx = canvas.getContext('2d'), picture = ctx.createImageData(across, down), p = picture.data;
   const from = rnd(0, GRAIN), pace = rnd(0.92, 1.08);
   let age = 0, strong = 0;
+  const { char, light } = scorched[next++ % scorched.length];
   return {
     canvas,
+    // What lies under the flames: the light trembles with them.
+    warm(on, wide, tall) {
+      on.globalAlpha = strong;
+      on.drawImage(char, -wide / 2, -tall / 2, wide, tall);
+      on.globalAlpha = strong * (0.78 + 0.13 * Math.sin(age * 7.3) + 0.09 * Math.sin(age * 12.7 + 1));
+      on.drawImage(light, -wide / 2, -tall / 2, wide, tall);
+      on.globalAlpha = 1;
+    },
     burn(dt) {
       age += dt * pace;
       strong += (1 - strong) * Math.min(1, dt * 2.6); // it catches little by little
@@ -233,14 +277,15 @@ function createFire() {
       const at = (x, y) => churn[((y & 255) << 8) | (x & 255)];
       for (let j = 0, n = 0; j < down; j++) for (let i = 0; i < across; i++, n++) {
         const k = n * 4;
-        if (reach[n] > 1.9) { p[k + 3] = 0; continue; }
+        if (reach[n] > 1.9 || (depth[n] > 0.17 && !foot[n])) { p[k + 3] = 0; continue; }
         const row = Math.max(0, Math.min(down - 1, j + (((at(i * 3.3 + 40, j * 1.6 + mid) - 0.5) * 17) | 0))); // no edge is ever straight
         const far = reach[row * across + i];
         const bend = (at(i * 1.1 + from, j * 0.7 + slow) - 0.5) * 30 * Math.min(1, 0.25 + far);
         const body = at((i + bend) * 2.1 + from, j * 0.95 + mid), torn = at((i + bend * 1.4) * 4.6 + 90, j * 2.2 + fast);
         const heat = (body * 0.72 + torn * 0.42) * breath * strong + 0.12 - far * 0.78 - 0.3;
         const c = heat <= 0 ? 0 : heat >= 0.85 ? 1020 : ((heat * 300) | 0) * 4;
-        p[k] = glowing[c]; p[k + 1] = glowing[c + 1]; p[k + 2] = glowing[c + 2]; p[k + 3] = glowing[c + 3];
+        const shown = depth[n] ? Math.max(foot[n], 1 - depth[n] / (0.025 + 0.32 * Math.max(0, torn - 0.42)), 0) : 1;
+        p[k] = glowing[c]; p[k + 1] = glowing[c + 1]; p[k + 2] = glowing[c + 2]; p[k + 3] = glowing[c + 3] * shown;
       }
       ctx.putImageData(picture, 0, 0);
     },
@@ -537,6 +582,8 @@ export function createEffects(overDice, overButton) {
       ctx.save();
       ctx.translate(box.left + box.width / 2, box.top + box.height / 2);
       ctx.rotate((box.tilt * Math.PI) / 180);
+      ctx.scale(box.full, box.full);
+      fire.warm(ctx, box.width, box.height);
       ctx.drawImage(fire.canvas, (FIRE.left - 0.5) * box.width, (FIRE.top - 0.5) * box.height, FIRE.width * box.width, FIRE.height * box.height);
       ctx.restore();
     }

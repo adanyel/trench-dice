@@ -110,9 +110,10 @@ const skinNow = () => ($('dice').classList.contains('bloody') ? 'blood' : $('dic
 
 function found() {
   const sky = place($('sky'));
+  const full = $('dice').classList.contains('modelled') ? 1.07 : 1.03; // those modelled in 3D reach a little beyond their place
   return [...$('dice').children].filter((die) => !die.classList.contains('out')).map((die) => {
     const { left, top, width, height } = place(die), large = parseFloat(die.style.scale) || 1;
-    return { left: left - sky.left + (parseFloat(die.style.translate) || 0) - width * (large - 1) / 2, top: top - sky.top - height * (large - 1) / 2, width: width * large, height: height * large, tilt: parseFloat(die.style.transform.split('rotate(')[1]) || 0 };
+    return { left: left - sky.left + (parseFloat(die.style.translate) || 0) - width * (large - 1) / 2, top: top - sky.top - height * (large - 1) / 2, width: width * large, height: height * large, full, tilt: parseFloat(die.style.transform.split('rotate(')[1]) || 0 };
   });
 }
 const spread = () => [$('sky').offsetWidth, $('sky').offsetHeight + FALL];
