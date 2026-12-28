@@ -21,7 +21,7 @@ import { drawDice, face, throwOnto, whirl } from './throw.js';
 import { face as turnTo, watchPage } from './turn.js';
 import { NORMAL, SINGLES, describe, flat, isBloodbath, isSingle, ownDice, plural, remark, signed, withSign } from './words.js';
 
-const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66';
+const KEEP_KEY = 'trench-dice-keep', MODE_KEY = 'trench-dice-mode', PLAYERS_KEY = 'trench-dice-players', EFFECTS_KEY = 'trench-dice-effects', VIEW_KEY = 'trench-dice-view', VIEWS_KEY = 'trench-dice-views', SIDES_KEY = 'trench-dice-sides', SEATS_KEY = 'trench-dice-seats', SOUND_KEY = 'trench-dice-sound', CLATTER_KEY = 'trench-dice-clatter', VOLUME_KEY = 'trench-dice-volume', D66_KEY = 'trench-dice-d66', SILENCED_KEY = 'trench-dice-silenced';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -682,10 +682,10 @@ $('keep').onclick = () => {
   try { localStorage.setItem(KEEP_KEY, keepAfterRoll ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
 
-let lively = true; // everything that moves only to be looked at; the dice tumble either way
+let lively = true; // everything that moves only to be looked at; the dice tumble either way. `Battery saver` stops it
 try { lively = localStorage.getItem(EFFECTS_KEY) !== 'no'; } catch { /* start with them */ }
 function showLively() {
-  $('lively').setAttribute('aria-checked', lively);
+  $('saver').setAttribute('aria-checked', !lively);
   document.documentElement.classList.toggle('still', !lively);
   effects.allow(lively);
   setLively(lively);
@@ -716,20 +716,38 @@ function showClatter(tapped) {
   $('clatter').setAttribute('aria-checked', clatter);
   sound.allowDice(clatter, tapped, skinNow());
 }
-$('clatter').onclick = () => {
-  clatter = !clatter;
+function setClatter(on) {
+  clatter = on;
   showClatter(true);
   try { localStorage.setItem(CLATTER_KEY, clatter ? 'yes' : 'no'); } catch { /* lasts until closing */ }
-};
-$('sound').onclick = () => {
-  loud = !loud;
+}
+function setSound(on) {
+  loud = on;
   showSound(true);
   try { localStorage.setItem(SOUND_KEY, loud ? 'yes' : 'no'); } catch { /* lasts until closing */ }
-};
+}
+// What `Battery saver` has switched off and will switch on again, unless it is picked by hand in the meantime.
+let silenced = [];
+try { silenced = (localStorage.getItem(SILENCED_KEY) ?? '').split(' ').filter(Boolean); } catch { /* nothing */ }
+function silence(list) {
+  silenced = list;
+  try { localStorage.setItem(SILENCED_KEY, silenced.join(' ')); } catch { /* lasts until closing */ }
+}
+$('clatter').onclick = () => { silence(silenced.filter((one) => one !== 'dice')); setClatter(!clatter); };
+$('sound').onclick = () => { silence(silenced.filter((one) => one !== 'music')); setSound(!loud); };
 
-$('lively').onclick = () => {
+$('saver').onclick = () => {
   lively = !lively;
   showLively();
+  if (lively) {
+    if (silenced.includes('music')) setSound(true);
+    if (silenced.includes('dice')) setClatter(true);
+    silence([]);
+  } else {
+    silence([loud && 'music', clatter && 'dice'].filter(Boolean));
+    if (loud) setSound(false);
+    if (clatter) setClatter(false);
+  }
   try { localStorage.setItem(EFFECTS_KEY, lively ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
 

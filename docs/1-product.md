@@ -18,7 +18,7 @@ At the table, with one hand: set the modifier, roll, read the total. After the g
 | Who rolls | From one to four people who share the phone, chosen with `Players` in the menu. The choice is remembered |
 | Bloodbath | Button at the top left: 3 dice, 4 with a DEADLY weapon, plus the injury modifier |
 | Screen | Stays on while the app is open in the foreground; works only from an https address |
-| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), then `Game` (`Players`, `View`, `Keep dice after roll`) and `App` (`Visual effects`, `Background music`, `Dice and voice sounds`), `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready). In small letters at the bottom, the installed version: its number, date and commit |
+| Menu | Top right, one short line for each choice, explained in `About`: log, odds, `Style` (background, dice and lettering), then `Game` (`Players`, `View`, `Keep dice after roll`) and `App` (`Battery saver`, `Background music`, `Dice and voice sounds`), `Buy me a coffee` (Ko-fi page) and `About` (credits, why the dice are fair, privacy and whether the offline copy is ready). In small letters at the bottom, the installed version: its number, date and commit |
 | Changing dice | Holding a die for 4 seconds opens `Style` on the dice; there a tap on an empty part of the page closes it, like `Close` |
 | Look | Six illustrated themes and one in solid colours chosen by the player; 26 kinds of dice, usable with any theme, each with a choice of effects and a colour for its symbols, and dice of their own for `Bloodbath` and `Deadly` |
 | Animation | Under a second with 2 dice, about one with 12; no sounds unless switched on, and no shaking the phone to roll |
@@ -104,7 +104,7 @@ The chart of the odds is the background, always visible, and follows every tap. 
 
 ## Symbols on the dice
 
-Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: shield, burning heart, crescent, horned sword, fly and serpents. That picture glows, like embers for hell and like candles for heaven, unless `Visual effects` is off. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
+Under the dice in the menu, `Symbols` replaces the dots with pentagrams, skulls, goats, crosses, inverted crosses, grails, shields, burning hearts, crescents, horned swords, flies or serpents, and `The six` gives the 6 a picture of its own: skull, goat, nails, pentagram, sigil, cross, inverted cross, papal keys, the Holy Grail, or the sign of a faction: shield, burning heart, crescent, horned sword, fly and serpents. That picture glows, like embers for hell and like candles for heaven, unless `Battery saver` is on. They go with any dice, in both modes, and are remembered. Dots and a normal 6 at the start. With two players each picks their own; until then player 2 has those of player 1.
 
 `Colour`, above them, gives dots and symbols a metal (gold, silver, bronze, copper or iron), one of seven colours or any other; `As made` leaves the one that suits each kind of dice. The colour goes on a relief, not on a flat shape.
 
@@ -178,7 +178,7 @@ The dice give something off, a little while they lie still and more when they la
 
 The table is what each does `As made`. `Effects` in `Style` gives any dice another one: None, Blood, Poison, Molten, Flames, Flies, Souls or Holy light, with one choice for normal rolls, one for a Bloodbath and one for `Deadly`, each shown moving. The three that drip also run down the faces, around the dots, so that these stay readable. With more players, each picks their own for normal rolls. Remembered.
 
-With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Visual effects` in the menu, on at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects.
+With a Bloodbath on, blood also drips from the button. Discarded dice give off nothing. `Battery saver` in the menu, off at first and remembered, switches off everything that moves only to be looked at: all of this, the fire in the background, which stays as a still picture, and the shaking. The dice still tumble. With reduced motion on the phone there are no effects. It also switches off music and sounds, and dims the whole app by 30%, 50% after 30 seconds without a touch, as a web page cannot change the brightness of the phone. Music and sounds can be switched on again one by one while it stays on; when it goes off, those it had silenced come back, unless they were touched in the meantime.
 
 ## Sound
 

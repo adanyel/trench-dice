@@ -110,7 +110,13 @@
 .tray .modelled[data-skin="poison"] .die:not(.out)::before { inset: 5%; border-radius: 16%; background: #0b1502; box-shadow: 0 0 calc(var(--die) * 0.13) calc(var(--die) * 0.03) rgb(122 220 24 / 0.5); }
 .idle .dice .model { --column: 1 !important; --row: 4 !important; } /* blank until thrown */
 [data-theme="glass"] .dice.modelled .face { border: 0; background: none; box-shadow: none; }
-/* `Visual effects` off: see also setLively in themes.js */
+/* `Battery saver`: nothing moves (see also setLively in themes.js) and all of it is darker, which spares the battery on screens
+   that light each point on its own. Darker still when nobody touches it. Dialogs lie above the page and are dimmed apart. */
+html.still { --dim: 0.3; }
+html.still.resting { --dim: 0.5; }
+html.still body::after { content: ""; position: fixed; z-index: 999; inset: -100px 0; background: #000; opacity: var(--dim); transition: opacity 0.6s; pointer-events: none; }
+html.still dialog { filter: brightness(calc(1 - var(--dim))); }
+@media (prefers-contrast: more) { html.still, html.still.resting { --dim: 0; } }
 .still .scene *, .still .roll::after, .still .total, .still .total::before, .still .petal { animation: none !important; }
 :is(.resting, .resting *), .resting *::before, .resting *::after { animation-play-state: paused !important; } /* untouched for a while: see idle.js */
 .still .tray .die::before, .still .tray .face::after { display: none; }
