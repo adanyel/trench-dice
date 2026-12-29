@@ -70,7 +70,7 @@ function paint({ left, right, top, floor, deep }, { kind, chances, plain, ceilin
     const crowded = !(t === picked || t === rolled) && step < 24 && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
     const mark = `${t === picked ? ' picked' : ''}${t === rolled ? ' rolled' : ''}`;
     return (deep && p > 0 ? `<path class="deep ${tone}${mark}" d="M${f(x(t) - bar / 2)} ${f(floor + 24)}h${f(bar)}V${f(deep)}h${f(-bar)}z"/>` : '')
-      + `<path class="${tone}${mark}" d="${shape}"/>`
+      + `<path class="${tone}${mark}" d="${shape}"/>${deep === undefined ? '' : `<path class="worn" d="${shape}"/>`}`
       + (mark || (!crowded && (t - first) % every === 0) ? `<text class="total-label${mark}" x="${f(x(t))}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
   }).join('');
   const line = (list) => curve(list.map(([t, p]) => [x(t), y(p)]));

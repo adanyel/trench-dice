@@ -192,6 +192,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .dice-first #backdrop .grid { display: none; }
 .dice-first #backdrop text { fill: #d8c8ac; }
 .dice-first #backdrop path { opacity: 0.2; }
+.dice-first #backdrop .worn { opacity: 1; } /* the bars are faint: at their own opacity the scratches would be lost */
 .dice-first #backdrop .bell { opacity: 0.32; }
 .dice-first #backdrop .deep { opacity: 0.05 !important; }
 .dice-first main:has(.result:not(.idle)) #backdrop :is(.none, .miss, .good, .best):not(.rolled, .deep, text) { opacity: 0.13; }
