@@ -150,11 +150,11 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 /* The Chances view: the next roll in a frame, among the same roll with other dice. */
 .compared :is(#backdrop, .shares, .chances), :root:not(.compared) .compare { display: none; }
 .compare { flex: none; padding: 0 2px 10px; }
-.compare .headline { margin: 0 0 9px; font-size: 1.1875rem; line-height: 1.1; text-align: center; white-space: nowrap; color: #e6d9bf; }
-.compare .headline b { font-size: 1.47em; font-weight: 600; color: #f0b055; }
-.compare .headline > span { display: block; font-size: 0.9em; color: var(--best-ink); }
-.compare .headline > span b { font-size: 1.2em; color: inherit; }
-.compare .headline abbr { text-decoration: none; }
+/* The second figure is a part of the first: smaller, and set in under its name. */
+.compare .headline { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: baseline; gap: 1px 8px; margin: 0 0 9px; font-size: 1.125rem; line-height: 1.1; white-space: nowrap; color: #e6d9bf; }
+.compare .headline b { font-size: 1.4em; font-weight: 600; color: #f0b055; }
+.compare .headline small { grid-column: 2; font-size: 0.78em; color: var(--best-ink); }
+.compare .headline small b { font-size: 1.1em; color: inherit; }
 .compare ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .compare li { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: center; gap: 10px; }
 .compare li > span:first-child { font-size: 0.9375rem; line-height: 1; text-align: right; color: #b3a48b; }
