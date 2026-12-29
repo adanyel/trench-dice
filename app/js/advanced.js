@@ -102,7 +102,7 @@ export function createAdvanced(onChange) {
       + `<div aria-hidden="true">${strip(parts, now)}</div><span class="spoken">${parts.map(({ name, p }) => `${name} ${percent(p)}`).join(', ')}</span></li>`;
     const { lines, others } = compare({ ...drawn, deadly: (thrown ?? plan()).deadly });
     const { name, good, best } = goals(drawn), hit = drawn.kind === 'hit';
-    $('compare').innerHTML = `<p class="headline"><b>${percent(good)}</b> ${name} <span>(${hit ? '' : '<span class="spoken">Out of Action </span>'}<b>${percent(best)}</b>${hit ? ' critical' : ''})</span></p>`
+    $('compare').innerHTML = `<p class="headline"><b>${percent(good)}</b> ${name}<span>(<b>${percent(best)}</b> ${hit ? 'critical' : '<abbr title="Out of Action">OoA</abbr>'})</span></p>`
       + `<ul>${lines.map(({ base, mod, shares: parts, now }) => line(mod ? signed(mod) : `${base} dice`, parts, now)).join('')}`
       + (others.length ? '<li class="or">Or a Bloodbath: 3 if Down, 6 if not</li>' : '')
       + others.map((o) => line(`${o.mod ? signed(o.mod) : `${o.base} dice`}<small>${o.cost} markers</small>`, o.shares)
