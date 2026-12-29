@@ -96,9 +96,9 @@ test('the Chances view compares this roll with the ones a tap away', () => {
 
 test('the figures over them agree with those under the chart', () => {
   for (const kind of ['hit', 'injury']) for (const mod of [-2, 0, 1, 3]) {
-    const drawn = forecast({ kind, base: 2, mod, shift: 0 }), [good, best] = goals(drawn);
-    assert.ok(Math.abs(good.p - atLeast(drawn.chances, 7)) < 1e-12);
-    assert.ok(Math.abs(best.gain - (gains(drawn)[kind === 'hit' ? 'Critical success' : 'Out of Action'] ?? 0)) < 1e-9);
+    const drawn = forecast({ kind, base: 2, mod, shift: 0 }), { good, best } = goals(drawn);
+    assert.ok(Math.abs(good - atLeast(drawn.chances, 7)) < 1e-12);
+    assert.ok(Math.abs(best - atLeast(drawn.chances, kind === 'hit' ? 12 : 9)) < 1e-12);
   }
 });
 

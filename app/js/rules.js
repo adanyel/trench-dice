@@ -79,12 +79,9 @@ export function compare({ kind, base, mod, shift, deadly = false }) {
   return { lines, others };
 }
 
-// The two figures over them: how often it goes well at all, and how often as well as it can.
-export function goals({ kind, chances, plain }) {
-  const [good, best] = kind === 'hit' ? [['Success', 7], ['of which critical', 12]] : [['Down or OoA', 7], ['Out of Action', 9]];
-  return [[...good, 'good'], [...best, 'best']].map(([name, from, tone]) => ({
-    name, tone, p: atLeast(chances, from), gain: plain ? Math.round((atLeast(chances, from) - atLeast(plain, from)) * 100) : 0,
-  }));
+// Over them: how often it goes well at all, and how often as well as it can.
+export function goals({ kind, chances }) {
+  return { name: kind === 'hit' ? 'Success' : 'Down or OoA', good: atLeast(chances, 7), best: atLeast(chances, kind === 'hit' ? 12 : 9) };
 }
 
 // The lines under the chart: [range, name, probability as text, colour].

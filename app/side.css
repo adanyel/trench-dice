@@ -111,6 +111,7 @@
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 740px) {
   :root { --desk: calc(236px + var(--edge-x) + 10px); }
   .compare li { grid-template-columns: 3.75rem minmax(0, 1fr); gap: 7px; }
+  .compare .headline { font-size: min(1.0625rem, 2.3vw); }
   .compare i { font-size: 0.6875rem; }
   .compare .now i { font-size: 0.875rem; }
   .result { grid-template-columns: 124px minmax(0, 1fr); }

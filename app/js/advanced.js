@@ -101,8 +101,8 @@ export function createAdvanced(onChange) {
     const line = (label, parts, now = false) => `<li${now ? ' class="now" aria-current="true"' : ''}><span>${label}</span>`
       + `<div aria-hidden="true">${strip(parts, now)}</div><span class="spoken">${parts.map(({ name, p }) => `${name} ${percent(p)}`).join(', ')}</span></li>`;
     const { lines, others } = compare({ ...drawn, deadly: (thrown ?? plan()).deadly });
-    $('compare').innerHTML = `<dl>${goals(drawn).map(({ name, tone, p, gain }) =>
-      `<div class="${tone}"><dt>${name}</dt><dd>${percent(p)}${gain ? `<b class="change ${gain > 0 ? 'better' : 'worse'}">${gain > 0 ? '▲' : '▼'}${Math.abs(gain)}</b>` : ''}</dd></div>`).join('')}</dl>`
+    const { name, good, best } = goals(drawn), hit = drawn.kind === 'hit';
+    $('compare').innerHTML = `<p class="headline"><b>${percent(good)}</b> ${name} <span>(${hit ? '' : '<span class="spoken">Out of Action </span>'}<b>${percent(best)}</b>${hit ? ' critical' : ''})</span></p>`
       + `<ul>${lines.map(({ base, mod, shares: parts, now }) => line(mod ? signed(mod) : `${base} dice`, parts, now)).join('')}`
       + (others.length ? '<li class="or">Or a Bloodbath: 3 if Down, 6 if not</li>' : '')
       + others.map((o) => line(`${o.mod ? signed(o.mod) : `${o.base} dice`}<small>${o.cost} markers</small>`, o.shares)
