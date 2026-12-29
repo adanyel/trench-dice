@@ -1,6 +1,6 @@
 // The two rolls of the rulebook: what each total means (pages 13 and 22) and the odds of getting there.
 
-import { INJURY, odds, percent } from './dice.js';
+import { INJURY, MAX_MOD, odds, percent } from './dice.js';
 
 // Best result first. `tone` picks the colour of the bar.
 const RESULTS = {
@@ -64,6 +64,23 @@ export function likeliest({ kind, chances }) {
   }
   const most = Math.max(...parts.map(({ p }) => p));
   return parts.filter(({ p }) => p > most - 1e-9).map(({ name }) => name);
+}
+
+// What the Chances view compares: this roll, one die less and two more, then what one more die that counts would do.
+// A Bloodbath and a DEADLY weapon add the same die, so they share a line, and as in the app they start from no modifier.
+export function compare({ kind, base, mod, shift }) {
+  const first = Math.max(-MAX_MOD, Math.min(MAX_MOD - 3, mod - 1));
+  const line = (dice, by) => ({ base: dice, mod: by, shares: shares(forecast({ kind, base: dice, mod: by, shift })) });
+  const lines = [0, 1, 2, 3].map((i) => ({ ...line(base, first + i), now: first + i === mod }));
+  return { lines, more: kind === 'injury' && base < 4 ? line(base + 1, 0) : null };
+}
+
+// The two figures over them: how often it goes well at all, and how often as well as it can.
+export function goals({ kind, chances, plain }) {
+  const [good, best] = kind === 'hit' ? [['Success', 7], ['of which critical', 12]] : [['Down or worse', 7], ['Out of Action', 9]];
+  return [[...good, 'good'], [...best, 'best']].map(([name, from, tone]) => ({
+    name, tone, p: atLeast(chances, from), gain: plain ? Math.round((atLeast(chances, from) - atLeast(plain, from)) * 100) : 0,
+  }));
 }
 
 // The lines under the chart: [range, name, probability as text, colour].

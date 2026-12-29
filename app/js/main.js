@@ -60,7 +60,7 @@ try {
   for (const n of Object.keys(USUAL)) if (isSeating(saved[n], Number(n))) seating[n] = saved[n];
 } catch { /* start from the usual ones */ }
 // The view of each player; those who never chose have the first player's. MODE_KEY and VIEW_KEY are from when there was one for all.
-const VIEWS = ['simple', 'chart', 'dice'];
+const VIEWS = ['simple', 'chart', 'chances', 'dice'];
 const views = {};
 const viewOf = (n) => views[n] ?? views[1];
 try {
@@ -698,7 +698,7 @@ document.addEventListener('keydown', ({ key }) => {
 // In the advanced mode the background is the chart: a tap on a bar reads its odds.
 $('sky').addEventListener('pointerdown', (event) => {
   const { target } = event;
-  if (!advanced || diceFirst || rolling || !$('menu').hidden || target.closest('button, .panel, .single')) return;
+  if (viewOf(player) !== 'chart' || rolling || !$('menu').hidden || target.closest('button, .panel, .single')) return;
   const idle = !expert.landed;
   $('made').textContent = expert.pick(event) || '';
   if (!$('made').textContent) {
@@ -852,12 +852,13 @@ $('saver').onclick = () => {
   try { localStorage.setItem(EFFECTS_KEY, lively ? 'yes' : 'no'); } catch { /* lasts until closing */ }
 };
 
-// Whoever has the phone picks their view: the simple one, or the advanced mode with the chart first or the dice first.
+// Whoever has the phone picks their view: the simple one, or the advanced mode with the chart, the odds compared or the dice first.
 function wearView() {
   const view = viewOf(player);
   advanced = view !== 'simple';
   diceFirst = view === 'dice';
   document.documentElement.classList.toggle('dice-first', diceFirst);
+  document.documentElement.classList.toggle('compared', view === 'chances');
   for (const name of VIEWS) $(`view-${name}`).setAttribute('aria-pressed', name === view);
   $('view-of').textContent = sharing > 1 ? 'Your view' : 'View';
   setAdvanced(advanced);

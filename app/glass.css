@@ -38,8 +38,9 @@ main.bloodbath { --edge: rgb(255 110 80 / 0.4); }
 .settings { margin: 6px 0; padding: 4px 14px; border-radius: 18px; background: rgb(0 0 0 / 0.32); }
 .settings .switch { min-height: 44px; padding-block: 0; }
 .settings .view { min-height: 46px; padding: 0; white-space: nowrap; }
-.settings #views button { padding: 0 10px; } /* three words beside `Your view` */
-@media (max-width: 359px), (orientation: landscape) and (max-width: 600px) { .settings #sides button { padding: 0 10px; } .settings #views button { padding: 0 8px; font-size: 1.0625rem; } }
+.settings #views button { padding: 0 5px; font-size: 1.0625rem; } /* four words beside `Your view`; in wide or large letters they go under it */
+@media (orientation: portrait), (min-height: 501px) { .settings .view { flex-wrap: wrap; justify-content: flex-end; } .settings .view > span { margin-right: auto; } }
+@media (max-width: 359px), (orientation: landscape) and (max-width: 600px) { .settings #sides button { padding: 0 10px; } .settings #views button { padding: 0 5px; font-size: 0.9375rem; } }
 #menu .volume { padding: 0; }
 /* What belongs to the game, then what belongs to the app */
 #menu .part > p { padding: 6px 0 0; font-size: 0.9375rem; line-height: 1.2; }

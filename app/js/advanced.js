@@ -4,8 +4,8 @@
 import { createChart } from './chart.js';
 import { INJURY, MAX_MOD, percent } from './dice.js';
 import { place } from './place.js';
-import { forecast, gains, likeliest, netInjury, outcome, shares, summary } from './rules.js';
-import { flat, minus, ownDice, withSign } from './words.js';
+import { compare, forecast, gains, goals, likeliest, netInjury, outcome, shares, summary } from './rules.js';
+import { flat, minus, ownDice, signed, withSign } from './words.js';
 
 const MOST_ARMOUR = -INJURY.min;
 const $ = (id) => document.getElementById(id);
@@ -88,7 +88,22 @@ export function createAdvanced(onChange) {
     $('chances').innerHTML = figures.map(([range, name, p, tone]) =>
       `<div class="${tone}${total === null && name === 'Critical success' ? '' : lit(name)}"><dt>${name === 'Critical success' && (total === null || !names.includes(name)) ? 'of which critical' : name}<b>${range}</b></dt><dd>${p}${change(name)}</dd></div>`).join('');
     $('backdrop').setAttribute('aria-label', `Odds of each total. ${rows.map(([range, name, p]) => `${name}, ${range}: ${p}`).join('. ')}`);
+    drawChances(drawn);
     $('every-chance').innerHTML = `<tr><th>Total</th><th>Odds</th></tr>${drawn.chances.map(([t, p]) => `<tr><td>${minus(t)}</td><td>${percent(p)}</td></tr>`).join('')}`;
+  }
+
+  // The Chances view: the same roll with other dice, one line each.
+  function drawChances(drawn) {
+    const came = total === null ? null : outcome(drawn.kind, total).name;
+    const strip = (parts, now) => parts.map(({ name, tone, p }) =>
+      `<i class="${tone}${now && came && name !== came ? ' dim' : ''}" style="flex-grow:${p}">${p > 0.115 ? percent(p) : ''}</i>`).join('');
+    const line = (label, parts, now = false) => `<li${now ? ' class="now" aria-current="true"' : ''}><span>${label}</span>`
+      + `<div aria-hidden="true">${strip(parts, now)}</div><span class="spoken">${parts.map(({ name, p }) => `${name} ${percent(p)}`).join(', ')}</span></li>`;
+    const { lines, more } = compare(drawn);
+    $('compare').innerHTML = `<dl>${goals(drawn).map(({ name, tone, p, gain }) =>
+      `<div class="${tone}"><dt>${name}</dt><dd>${percent(p)}${gain ? `<b class="change ${gain > 0 ? 'better' : 'worse'}">${gain > 0 ? '▲' : '▼'}${Math.abs(gain)}</b>` : ''}</dd></div>`).join('')}</dl>`
+      + `<ul>${lines.map(({ base, mod, shares: parts, now }) => line(mod ? signed(mod) : `${base} dice`, parts, now)).join('')}`
+      + `${more ? line(drawn.base > 2 ? 'Both' : 'Bloodbath<br>or Deadly', more.shares).replace('<li', '<li class="more"') : ''}</ul>`;
   }
 
   function show() {

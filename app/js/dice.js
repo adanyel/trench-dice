@@ -77,6 +77,15 @@ export function percent(p) {
   return `${(n < 10 || n > 99) && n % 1 ? n.toFixed(1) : Math.round(n)}%`;
 }
 
+// The X of "1 in X", short enough to stand over a bar. Below 5 a whole number would be too far off.
+export function rarity(p) {
+  if (p <= 1e-12) return '';
+  const n = 1 / p;
+  if (n < 1.05) return n < 1 + 1e-9 ? '1' : '1.1'; // likely is not certain
+  const short = (x) => String(x < 4.95 ? Math.round(x * 10) / 10 : Math.round(x));
+  return n >= 999500 ? `${short(n / 1e6)}M` : n >= 999.5 ? `${short(n / 1e3)}k` : short(n);
+}
+
 // The same odds as rolls: "1 in 5", "2 in 3", "1 in 1.3k". Rounded, so it goes beside the percentage and never alone.
 export function oneIn(p) {
   if (p <= 1e-12) return 'never';

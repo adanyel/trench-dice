@@ -120,6 +120,36 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances .lit dt b { color: #cbbca3; }
 .chances .lit dd { margin-top: -3px; padding-top: 3px; font-size: 1.5rem; line-height: 1.25rem; color: #fff6e2; }
 
+/* The Chances view: the next roll in a frame, among the same roll with other dice. */
+.compared :is(#backdrop, .shares, .chances), :root:not(.compared) .compare { display: none; }
+.compare { flex: none; padding: 0 2px 10px; }
+.compare dl { display: flex; justify-content: space-between; margin: 0 0 8px; }
+.compare dl div { display: flex; flex-direction: column-reverse; }
+.compare dl .best { text-align: right; }
+.compare dt { font-size: 0.9375rem; line-height: 1.2; color: #cbbca3; }
+.compare dd { margin: 0; font-size: 1.875rem; font-weight: 600; line-height: 1.05; white-space: nowrap; }
+.compare .good dd { color: #f0b055; }
+.compare .best dd { color: #ff6a50; }
+.compare .change { margin-left: 5px; font-size: 0.8125rem; color: #cbbca3; }
+.compare .better { color: #a9c983; }
+.compare .worse { color: #ec8b6c; }
+.compare ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.compare li { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: center; gap: 10px; }
+.compare li > span:first-child { font-size: 0.9375rem; line-height: 1; text-align: right; color: #b3a48b; }
+.compare li > div { display: flex; gap: 2px; height: 24px; border-radius: 5px; overflow: hidden; opacity: 0.68; }
+.compare i { flex: 1 1 0; min-width: 3px; overflow: hidden; display: grid; place-items: center; font-style: normal; font-size: 0.8125rem; font-weight: 600; line-height: 1; color: #fff; transition: flex-grow 240ms ease-out; }
+.compare .none { background: #3d342e; }
+.compare .miss { background: #6a5c50; }
+.compare i.good { background: #dc9a45; color: #1a0f08; }
+.compare i.best { background: #c22a18; }
+.compare .now > span:first-child { font-size: 1.1875rem; font-weight: 600; color: #fff6e2; }
+.compare .now > div { height: 36px; opacity: 1; box-shadow: 0 0 0 2px #0a0605, 0 0 0 4px #dcb070; }
+.compare .now { padding-block: 4px; }
+.compare .now i { font-size: 1.0625rem; }
+.compare .now .dim { opacity: 0.4; }
+.compare .more { margin-top: 2px; padding-top: 8px; border-top: 1px solid rgb(230 217 191 / 0.2); }
+.compare .more > span:first-child { font-size: 0.8125rem; }
+
 [data-theme="advanced"] .ground { padding-top: 6px; }
 [data-theme="advanced"] .next { display: none; }
 [data-theme="advanced"] .roll { margin-top: 10px; }
@@ -209,10 +239,23 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: clamp(50px, 22cqh, 180px); }
   .dice-first .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: 0px; }
   [data-theme="advanced"] .roll { margin-top: 4px; }
+  /* Seven dice or more: thinner lines, and in an injury one less, the farthest from the next roll. */
+  main:has(.result .die:nth-child(7)) .compare { padding-bottom: 6px; }
+  main:has(.result .die:nth-child(7)) .compare dl { margin-bottom: 2px; }
+  main:has(.result .die:nth-child(7)) .compare dd { font-size: 1.25rem; }
+  main:has(.result .die:nth-child(7)) .compare ul { gap: 3px; }
+  main:has(.result .die:nth-child(7)) .compare li > div { height: 18px; }
+  main:has(.result .die:nth-child(7)) .compare .now > div { height: 26px; }
+  main:has(.result .die:nth-child(7)) .compare ul:has(.more) li:is(:nth-child(4):not(.now), :first-child:has(~ .now:nth-child(4))) { display: none; }
 }
 /* The smallest phones, and any phone on its side */
 @media (max-height: 600px) {
   .chances dt b { display: none; }
+  .compare ul { gap: 3px; }
+  .compare li > div { height: 18px; }
+  .compare .now > div { height: 26px; }
+  .compare dl { margin-bottom: 4px; }
+  .compare dd { font-size: 1.375rem; }
   .shares { height: 17px; padding: 3px 4px; }
   .shares::after { border-width: 6px; border-image-width: 6px; }
   [data-theme="advanced"] .dice[data-size="small"], [data-theme="advanced"] .dice[data-size="tiny"] { --die: 8.4cqh; gap: 4px; }

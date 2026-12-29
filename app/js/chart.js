@@ -2,7 +2,7 @@
 
 import { along } from './turn.js';
 import { atLeast, outcome } from './rules.js';
-import { oneIn, percent } from './dice.js';
+import { oneIn, percent, rarity } from './dice.js';
 import { minus } from './words.js';
 
 const GLIDE_MS = 240;
@@ -24,12 +24,11 @@ function curve(points) {
   }).join('');
 }
 
-// The chart of the advanced mode: what each total is worth is written over its bar,
+// The chart of the advanced mode: over each bar is how rare its total is, 1 roll in so many,
 // and with a modifier the outlines show the same dice without it.
 function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked, rolled) {
   const step = (right - left) / chances.length, bar = step - 3;
-  const tight = step < 26.5; // a Bloodbath has many totals: whole percentages, smaller letters
-  const size = Math.min(14, Math.max(8.5, step * 0.46)), over = size + 8;
+  const size = Math.min(17, Math.max(9, step * 0.56)), small = Math.max(10, size * 0.7), over = size + small + 9;
   const highest = Math.max(...chances.map(([, p]) => p), ...(plain ?? []).map(([, p]) => p));
   const y = (p) => floor - (p / highest) * (floor - top - over);
   const crowd = chances.length > 16 || step < 17;
@@ -42,11 +41,11 @@ function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked
     + chances.map(([t, p], i) => {
       const x = left + (i + 0.5) * step, { tone } = outcome(kind, t), usual = plain?.[i][1] ?? 0;
       const mark = `${t === picked ? ' picked' : ''}${t === rolled ? ' rolled' : ''}`;
-      const worth = p < 1e-12 ? '' : !tight ? percent(p) : p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`;
+      const worth = rarity(p);
       const next = !mark && step < 17 && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
       return (p > 0 ? `<path class="${tone}${mark}" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="shine" d="${body(x, Math.max(1, floor - y(p)))}"/>` : '')
         + (usual ? `<path class="usual" d="${body(x, floor - y(usual))}"/>` : '')
-        + (worth && !next && (mark || step >= 15.5) ? `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - 6)}" text-anchor="middle" style="font-size:${f(worth.length > 4 ? size * 0.85 : size)}px">${worth.replace('<', '&lt;')}</text>` : '')
+        + (worth && !next && (mark || step >= 15.5) ? `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - 6 - size * 0.95)}" text-anchor="middle" style="font-size:${f(worth.length > 3 ? size * 0.85 : size)}px"><tspan style="font-size:${f(small)}px">1 in</tspan><tspan x="${f(x)}" dy="${f(size * 0.95)}">${worth}</tspan></text>` : '')
         + (mark || !crowd || i % 2 === 0 ? `<text class="total-label${mark}" x="${f(x)}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
     }).join('');
 }

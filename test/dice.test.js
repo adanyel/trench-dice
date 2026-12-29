@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_MOD, average, keep, odds, percent, roll, rollDice, oneIn } from '../app/js/dice.js';
+import { MAX_MOD, average, keep, odds, percent, rarity, roll, rollDice, oneIn } from '../app/js/dice.js';
 
 const total = (dice, mod, base = 2) => keep(dice, base, mod).reduce((s, i) => s + dice[i], 0);
 
@@ -131,5 +131,13 @@ test('odds as rolls stay close to the odds', () => {
     const [, times, of, unit] = oneIn(p).match(/^(\d+) in ([\d.]+)([kM]?)$/);
     const back = times / (of * ({ k: 1e3, M: 1e6 }[unit] ?? 1));
     assert.ok(Math.abs(back - p) < 0.03 && Math.abs(back / p - 1) < 0.15, `${p} is not ${oneIn(p)}`);
+  }
+});
+
+test('the X of "1 in X" over the bars is close to the odds and never says that likely is certain', () => {
+  for (const [p, text] of [[1 / 216, '216'], [1 / 6, '6'], [0.24, '4.2'], [0.8, '1.3'], [0.99, '1.1'], [1, '1'], [0, ''], [1 / 1296, '1.3k'], [1 / 6 ** 10, '60M']]) assert.equal(rarity(p), text);
+  for (const base of [2, 3, 4]) for (let mod = -MAX_MOD; mod <= MAX_MOD; mod++) for (const [, p] of odds(base, mod)) {
+    const [, x, unit] = rarity(p).match(/^([\d.]+)([kM]?)$/);
+    assert.ok(Math.abs(x * ({ k: 1e3, M: 1e6 }[unit] ?? 1) * p - 1) < 0.11, `${p} is not 1 in ${rarity(p)}`);
   }
 });

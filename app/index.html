@@ -97,6 +97,7 @@
               <div class="tabs" id="views">
                 <button id="view-simple" type="button" aria-pressed="false">Simple</button>
                 <button id="view-chart" type="button" aria-pressed="true">Chart</button>
+                <button id="view-chances" type="button" aria-pressed="false">Chances</button>
                 <button id="view-dice" type="button" aria-pressed="false">Dice</button>
               </div>
             </div>
@@ -154,6 +155,7 @@
       <canvas class="effects" id="over-dice" aria-hidden="true"></canvas>
       <div class="shares advanced-only" id="shares" aria-hidden="true"></div>
       <dl class="chances advanced-only" id="chances"></dl>
+      <section class="compare advanced-only" id="compare" aria-label="Odds with other dice"></section>
       <div class="odds" id="odds" role="region" aria-label="Odds" hidden>
         <header>
           <div class="tabs" role="group" aria-label="Kind of roll">
@@ -306,8 +308,9 @@
         <p>This project is an independent production and is not affiliated with or sponsored by Factory Fortress Inc or Trench Crusade.</p>
         <h2 class="past">The menu</h2>
         <p><strong>Style</strong> has the background, the dice, what they give off, their symbols and the colour of these, the lettering and the size of the text. Hold a die for 4 seconds to go straight to the dice, tap an empty part of the page to close it.</p>
-        <p><strong>View</strong>: <strong>Simple</strong> has only the dice and the total. <strong>Chart</strong> and <strong>Dice</strong> have Action and Injury, with the odds: one gives the most room to the chart, the other to the dice. With more players, everyone has a view of their own.</p>
-        <p>In the Chart view, <strong>▲</strong> and <strong>▼</strong> beside a percentage say how many points out of 100 your dice and modifiers add or take away, against a plain roll. Green is good for you, red is bad.</p>
+        <p><strong>View</strong>: <strong>Simple</strong> has only the dice and the total. The others have Action and Injury, with the odds. <strong>Chart</strong> shows how likely each total is, <strong>Chances</strong> what you would gain with more dice, <strong>Dice</strong> gives the most room to the dice. With more players, everyone has a view of their own.</p>
+        <p>In the Chart view the number over a bar says how rare that total is: <strong>1 in 6</strong> is one roll out of six. Tap a bar for the exact odds. In the Chances view the framed line is your next roll, and the others the same roll with fewer or more dice. <strong>Bloodbath or Deadly</strong> share a line because each adds one die that counts.</p>
+        <p><strong>▲</strong> and <strong>▼</strong> beside a percentage say how many points out of 100 your dice and modifiers add or take away, against a plain roll. Green is good for you, red is bad.</p>
         <p><strong>Players</strong>: up to 4 can share the phone. A button at the top turns the screen to who rolls next, on whichever side of the table they sit. Tap the number again to change names and sides. Leave the phone lying the same way.</p>
         <p><strong>Keep dice after roll</strong> leaves the number of dice as you set it. When off, the next roll starts from 2 dice. Bloodbath and Deadly always last one roll.</p>
         <p><strong>D6</strong> at the top rolls one die. <strong>+</strong> under it adds more, up to 8, all added together, as for Exploration in a campaign: tap one of them to roll it again. Hold <strong>D6</strong> for a D66.</p>

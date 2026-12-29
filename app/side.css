@@ -56,6 +56,7 @@
   [data-theme="advanced"] .shares, [data-theme="advanced"] .result:not(.idle) ~ .shares { grid-area: 3 / 2; --chart: 0px; height: 24px; padding: 5px 6px; margin: 0 calc(var(--desk) - var(--edge-x) + 8px) 0 0; }
   [data-theme="advanced"] .chances { grid-area: 4 / 2; margin-right: calc(var(--desk) - var(--edge-x) + 8px); padding: 0 0 4px; }
   .chances dt b { display: block; }
+  [data-theme="advanced"] .compare { grid-area: 2 / 2 / 5 / 3; align-self: center; margin-right: calc(var(--desk) - var(--edge-x) + 8px); padding: 0; }
   [data-theme="advanced"] #dice[data-size] { --die: min(88px, 26cqh); gap: 12px; }
   [data-theme="advanced"] #dice[data-size="large"]:has(.die:nth-child(3)) { --die: 58px; gap: 10px; }
   [data-theme="advanced"] #dice[data-size="medium"] { --die: 58px; gap: 10px; }
@@ -109,6 +110,9 @@
 /* Older, narrower phones on their side: less room between the parts, and only the names under the percentages */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 740px) {
   :root { --desk: calc(236px + var(--edge-x) + 10px); }
+  .compare li { grid-template-columns: 3.75rem minmax(0, 1fr); gap: 7px; }
+  .compare i { font-size: 0.6875rem; }
+  .compare .now i { font-size: 0.875rem; }
   .result { grid-template-columns: 124px minmax(0, 1fr); }
   .total { font-size: 6rem; }
   .ground { padding-left: 10px !important; }
