@@ -71,10 +71,9 @@ export function likeliest({ kind, chances }) {
 // otherwise +1D: +7D is a Bloodbath with +4D, or with +1D. With fewer dice than that it is `short`, and only shown for its odds.
 const COSTS = [3, 6];
 export function compare({ kind, base, mod, shift, deadly = false }) {
-  const count = kind === 'injury' ? 3 : 4;
-  const first = Math.max(-MAX_MOD, Math.min(MAX_MOD - count + 1, mod - 1));
+  const first = Math.max(-MAX_MOD, Math.min(MAX_MOD - 3, mod - 1));
   const line = (dice, by) => ({ base: dice, mod: by, shares: shares(forecast({ kind, base: dice, mod: by, shift })) });
-  const lines = Array.from({ length: count }, (_, i) => ({ ...line(base, first + i), now: first + i === mod }));
+  const lines = Array.from({ length: 4 }, (_, i) => ({ ...line(base, first + i), now: first + i === mod }));
   if (kind !== 'injury') return { lines, others: [], bloodbath: false };
   const bloodbath = base > (deadly ? 3 : 2); // already chosen: the others are the dice it would have been
   const others = COSTS.map((cost) => ({

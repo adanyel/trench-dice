@@ -181,6 +181,13 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .compare .more > span:first-child { color: #fff6e2; }
 .compare .more small { display: block; margin-top: 1px; font-size: 0.75rem; line-height: 1; color: #b3a48b; }
 .compare .short > :is(span:first-child, div) { opacity: 0.5; } /* not enough dice to trade for it yet */
+/* An injury has two lines more, so all of them are thinner. */
+.compare ul:has(.more) { gap: 5px; }
+.compare ul:has(.more) li > div { height: 19px; }
+.compare ul:has(.more) .now { padding-block: 3px; }
+.compare ul:has(.more) .now > div { height: 30px; }
+.compare .more > span:first-child { font-size: 0.875rem; line-height: 0.9; }
+.compare .more small { margin-top: 0; font-size: 0.6875rem; line-height: 0.95; }
 
 [data-theme="advanced"] .ground { padding-top: 6px; }
 [data-theme="advanced"] .next { display: none; }
@@ -273,13 +280,25 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .dice-first .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: 0px; }
   [data-theme="advanced"] .roll { margin-top: 4px; }
   /* Six dice or more: thinner lines. */
-  .compare ul:has(.more) li:not(.now):has(~ .now) { display: none; } /* one die less: the two Bloodbath lines need its room */
+  .compare ul:has(.more) { gap: 3px; }
+  .compare ul:has(.more) li > div { height: 16px; }
+  .compare ul:has(.more) .now > div { height: 24px; }
+  .compare .or { margin-top: 0; padding-top: 4px; }
   main:has(.result .die:nth-child(6)) .compare { padding-bottom: 6px; }
   main:has(.result .die:nth-child(6)) .compare dl { margin-bottom: 2px; }
   main:has(.result .die:nth-child(6)) .compare dd { font-size: 1.25rem; }
   main:has(.result .die:nth-child(6)) .compare ul { gap: 3px; }
-  main:has(.result .die:nth-child(6)) .compare li > div { height: 18px; }
-  main:has(.result .die:nth-child(6)) .compare .now > div { height: 26px; }
+  main:has(.result .die:nth-child(6)) .compare ul:not(:has(.more)) li > div { height: 18px; }
+  main:has(.result .die:nth-child(6)) .compare ul:not(:has(.more)) .now > div { height: 26px; }
+}
+/* What does not fit there goes: first the lines with fewer dice, then the one with two more. */
+@media (max-height: 700px) and (orientation: portrait) {
+  main:has(.result .die:nth-child(6)) .compare ul:has(.more) li:not(.now):has(~ .now) { display: none; }
+}
+@media (orientation: portrait) {
+  @container (max-height: 35rem) { /* in rem: a large text has the same trouble as a small phone */
+    .compare ul:has(.more) li:not(.now, .or, .more, .now + li) { display: none; }
+  }
 }
 /* The smallest phones, and any phone on its side */
 @media (max-height: 600px) {
