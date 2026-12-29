@@ -28,7 +28,8 @@ export function createAdvanced(onChange) {
     const beside = dice.right <= stats.left; // on its side, the dice are to the left
     if (!diceFirst()) {
       $('backdrop').classList.add('worth');
-      return { worth: true, left: stats.left - 2, right: stats.right + 2, top: beside ? dice.top + 14 : dice.bottom + 2, floor: stats.top - 26 };
+      const { fontSize } = getComputedStyle(document.documentElement), { fontFamily } = getComputedStyle($('backdrop'));
+      return { worth: true, left: stats.left - 2, right: stats.right + 2, top: beside ? dice.top + 6 : dice.bottom + 8, floor: stats.top - 26, font: { rem: parseFloat(fontSize), family: fontFamily } };
     }
     $('backdrop').classList.remove('worth');
     const controls = place($('roll'));
@@ -65,14 +66,10 @@ export function createAdvanced(onChange) {
     // Totals out of reach would only take room from the others.
     const crowd = drawn.chances.length > 16, possible = new Set(drawn.chances.filter(([, p]) => p > 0).map(([t]) => t));
     const reached = ([t]) => (crowd ? possible.has(t) : t >= drawn.base + Math.min(0, drawn.shift));
-    chart.show({ ...drawn, chances: drawn.chances.filter(reached), plain: drawn.plain?.filter(reached) ?? null }, total);
     const gained = gains(drawn);
-    const change = (name) => {
-      const points = gained[name];
-      if (!points) return '';
-      const good = name === 'Down' ? '' : ['Failure', 'Minor Hit', 'No Effect'].includes(name) === points < 0 ? ' better' : ' worse';
-      return `<b class="change${good}">${points > 0 ? '▲' : '▼'}${Math.abs(points)}</b>`;
-    };
+    const points = (name) => (gained[name] ? `${gained[name] > 0 ? '▲' : '▼'}${Math.abs(gained[name])}` : '');
+    const turn = (name) => (name === 'Down' ? '' : ['Failure', 'Minor Hit', 'No Effect'].includes(name) === gained[name] < 0 ? ' better' : ' worse');
+    const change = (name) => (points(name) ? `<b class="change${turn(name)}">${points(name)}</b>` : '');
     const rows = summary(drawn);
     // What came up stands out; before the roll, what is likeliest. A critical success stands out only once rolled.
     const names = total === null ? likeliest(drawn) : [outcome(drawn.kind, total).name];
@@ -83,6 +80,10 @@ export function createAdvanced(onChange) {
     const [worst] = parts;
     const figures = drawn.kind === 'injury' ? [...rows].reverse()
       : [...(worst.name === 'Failure' ? [['2–6', 'Failure', percent(worst.p), 'miss']] : []), ...rows];
+    const results = figures.map(([, name, share, tone]) => ({
+      name: name === 'Critical success' ? 'critical' : name, tone, share, change: points(name), turn: turn(name), lit: !(total === null && name === 'Critical success') && names.includes(name),
+    }));
+    chart.show({ ...drawn, results, chances: drawn.chances.filter(reached), plain: drawn.plain?.filter(reached) ?? null }, total);
     // A critical success is a success too: without saying so the figures would seem to add up to more than 100%.
     // Once it came up it has its full name, as over the dice.
     $('chances').innerHTML = figures.map(([range, name, p, tone]) =>

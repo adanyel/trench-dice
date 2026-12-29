@@ -24,10 +24,54 @@ function curve(points) {
   }).join('');
 }
 
+const pen = document.createElement('canvas').getContext('2d');
+const SHORT = { 'Out of Action': 'OoA', 'No Effect': 'None', 'Minor Hit': 'Minor' };
+
+// Over the bars, how often each result comes up, and under it a thin strip as wide as the bars that give it.
+// A success includes the critical ones, so its figure starts where the successes do and the critical stays at the far end.
+function paintResults({ left, step, top, floor, font }, { kind, chances, results }, landed) {
+  const { rem, family } = font;
+  const wide = (text, size) => { pen.font = `600 ${size}px ${family}`; return pen.measureText(text).width; };
+  const heads = results.map((result) => {
+    const at = chances.flatMap(([t, p], i) => (p > 0 && outcome(kind, t).tone === result.tone ? [i] : []));
+    return { ...result, from: left + at[0] * step + 1.5, to: left + (at.at(-1) + 1) * step - 1.5 };
+  }).filter(({ from }) => from >= 0).sort((a, b) => a.from - b.from);
+  const end = left + chances.length * step;
+  for (const head of heads) {
+    const { tone, to, from, share, change, lit } = head;
+    head.size = rem * (lit ? 1.65 : 1.375);
+    const reach = kind === 'hit' && tone === 'good' ? end - from - wide('100%', rem * 1.375) - rem * 2.5 : to - from;
+    if (kind === 'injury' && wide(head.name, rem * 0.875) > reach + 4) head.name = SHORT[head.name] ?? head.name;
+    head.figure = wide(share, head.size);
+    head.more = change ? wide(change, rem * 0.75) + 4 : 0;
+    if (kind === 'injury' && head.figure + head.more > reach + 4) head.more = 0;
+    head.width = Math.max(head.figure + head.more, wide(head.name, rem * 0.875));
+    head.x = kind === 'injury' ? (from + to - head.width) / 2 : tone === 'best' ? to - head.width : from;
+  }
+  // Results of one or two totals are narrower than their figures: these make room for each other, inside the chart.
+  heads.forEach((head, i) => { head.x = Math.max(head.x, i ? heads[i - 1].x + heads[i - 1].width + 7 : left); });
+  heads.reduceRight((limit, head) => { head.x = Math.min(head.x, limit - head.width); return head.x - 7; }, end);
+  const figures = top + rem * 1.4, names = figures + rem * 1.05, strip = names + rem * 0.45, height = strip + 13 - top;
+  const drawn = heads.map(({ name, tone, share, change, turn, lit, from, to, x, width, size, figure, more }, i) => {
+    const middle = kind === 'injury', right = !middle && tone === 'best';
+    const start = middle ? x + (width - figure - more) / 2 : right ? x + width - figure - more : x;
+    const label = middle ? [x + width / 2, 'middle'] : right ? [x + width, 'end'] : [x, 'start'];
+    return `<g class="head of-${tone}${lit ? ' lit' : landed ? ' past' : ''}">`
+      + (i ? `<path class="limit" d="M${f(from - 1.5)} ${f(strip + 11)}V${f(floor)}"/>` : '')
+      + `<rect x="${f(from)}" y="${f(strip)}" width="${f(to - from)}" height="7" rx="3"/><rect class="worn" x="${f(from)}" y="${f(strip)}" width="${f(to - from)}" height="7" rx="3"/>`
+      + `<text class="share" x="${f(start)}" y="${f(figures)}" style="font-size:${f(size)}px">${share.replace('<', '&lt;').replace('>', '&gt;')}</text>`
+      + (more ? `<text class="change${turn}" x="${f(start + figure + 4)}" y="${f(figures)}" style="font-size:${f(rem * 0.75)}px">${change}</text>` : '')
+      + `<text class="name" x="${f(label[0])}" y="${f(names)}" text-anchor="${label[1]}" style="font-size:${f(rem * 0.875)}px">${name}</text></g>`;
+  }).join('');
+  return { drawn, height };
+}
+
 // The chart of the advanced mode: over each bar is how rare its total is, 1 roll in so many,
 // and with a modifier the outlines show the same dice without it.
-function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked, rolled) {
+function paintBars({ left, right, top: ceiling, floor, font }, { kind, chances, plain, results }, picked, rolled) {
   const step = (right - left) / chances.length, bar = step - 3;
+  const { drawn: heads, height } = paintResults({ left, step, top: ceiling, floor, font }, { kind, chances, results }, rolled !== null);
+  const top = ceiling + height;
   const size = Math.min(17, Math.max(9, step * 0.56)), small = Math.max(10, size * 0.7), over = size + small + 9;
   const highest = Math.max(...chances.map(([, p]) => p), ...(plain ?? []).map(([, p]) => p));
   const y = (p) => floor - (p / highest) * (floor - top - over);
@@ -37,6 +81,7 @@ function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked
     return `M${f(x - bar / 2)} ${f(floor)}v${f(r - tall)}q0 ${f(-r)} ${f(r)} ${f(-r)}h${f(bar - 2 * r)}q${f(r)} 0 ${f(r)} ${f(r)}v${f(tall - r)}z`;
   };
   return '<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.24"/><stop offset="0.35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity="0.5"/></linearGradient></defs>'
+    + heads
     + `<path class="ground-line" d="M${f(left)} ${f(floor + 0.5)}H${f(right)}"/>`
     + chances.map(([t, p], i) => {
       const x = left + (i + 0.5) * step, { tone } = outcome(kind, t), usual = plain?.[i][1] ?? 0;
@@ -45,7 +90,7 @@ function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked
       const next = !mark && step < 17 && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
       return (p > 0 ? `<path class="${tone}${mark}" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="shine" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="worn" d="${body(x, Math.max(1, floor - y(p)))}"/>` : '')
         + (usual ? `<path class="usual" d="${body(x, floor - y(usual))}"/>` : '')
-        + (worth && !next && (mark || step >= 15.5) ? `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - 6 - size * 0.95)}" text-anchor="middle" style="font-size:${f(worth.length > 3 ? size * 0.85 : size)}px"><tspan style="font-size:${f(small)}px">1 in</tspan><tspan x="${f(x)}" dy="${f(size * 0.95)}">${worth}</tspan></text>` : '')
+        + (worth && !next && (mark || (step >= 15.5 && (step >= 21 || p > 0.0095))) ? /* so close together, `1 in 23k` would run over the next */ `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - 6 - size * 0.95)}" text-anchor="middle" style="font-size:${f(worth.length > 3 ? size * 0.85 : size)}px"><tspan style="font-size:${f(small)}px">1 in</tspan><tspan x="${f(x)}" dy="${f(size * 0.95)}">${worth}</tspan></text>` : '')
         + (mark || !crowd || i % 2 === 0 ? `<text class="total-label${mark}" x="${f(x)}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
     }).join('');
 }
@@ -95,7 +140,10 @@ export function createChart(svg, frame) {
   function show(next, landed = null) {
     const same = goal && ['kind', 'base', 'mod', 'shift'].every((k) => goal[k] === next[k]);
     rolled = landed;
-    if (same) return moving ? undefined : draw();
+    if (same) {
+      goal.results = now.results = next.results; // what came up stands out
+      return moving ? undefined : draw();
+    }
     goal = next;
     if (!next.chances.some(([t]) => t === picked)) picked = null;
 

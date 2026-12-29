@@ -859,6 +859,7 @@ function wearView() {
   diceFirst = view === 'dice';
   document.documentElement.classList.toggle('dice-first', diceFirst);
   document.documentElement.classList.toggle('compared', view === 'chances');
+  document.documentElement.classList.toggle('charted', view === 'chart');
   for (const name of VIEWS) $(`view-${name}`).setAttribute('aria-pressed', name === view);
   $('view-of').textContent = sharing > 1 ? 'Your view' : 'View';
   setAdvanced(advanced);

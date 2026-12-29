@@ -122,6 +122,30 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .chances .lit dt b { color: #cbbca3; }
 .chances .lit dd { margin-top: -3px; padding-top: 3px; font-size: 1.5rem; line-height: 1.25rem; color: #fff6e2; }
 
+/* The Chart view: the results stand over the bars, drawn with them in chart.js. The strip under the chart only marks where this ends. */
+:root.charted .chances { display: none; }
+:root.charted .shares { visibility: hidden; height: 0; padding: 0; margin-bottom: 8px; }
+@media (orientation: portrait), (min-height: 501px) { :root.charted .shares { margin-top: calc(var(--chart) + 48px + 3.5rem); } }
+@media (min-height: 780px) { :root.charted .shares { margin-top: calc(var(--chart) + 72px + 3.5rem); } }
+#backdrop.worth .head text { fill: #cbbca3; stroke: #0c0706; stroke-width: 3px; paint-order: stroke; }
+#backdrop.worth .head .name { font-weight: 400; }
+#backdrop.worth .head .better { fill: #a9c983; }
+#backdrop.worth .head .worse { fill: #ec8b6c; }
+#backdrop.worth .of-best .share { fill: #ff6a50; }
+#backdrop.worth .of-good .share { fill: #f0b055; }
+#backdrop.worth .of-miss .share { fill: #c9bdaf; }
+#backdrop.worth .of-none .share { fill: #a59a8d; }
+#backdrop.worth .lit .name { font-weight: 600; fill: #fff6e2; }
+.head rect { stroke: #8d7a62; stroke-width: 1; }
+.head .worn { stroke: none; }
+.head.lit rect:not(.worn) { stroke: #dcb070; }
+.of-best rect { fill: var(--best); }
+.of-good rect { fill: var(--tone); }
+.of-miss rect { fill: var(--miss); }
+.of-none rect { fill: var(--none); }
+#backdrop.worth .limit { fill: none; stroke: #dcb070; opacity: 0.3; }
+#backdrop .past { opacity: 0.5; }
+
 /* The Chances view: the next roll in a frame, among the same roll with other dice. */
 .compared :is(#backdrop, .shares, .chances), :root:not(.compared) .compare { display: none; }
 .compare { flex: none; padding: 0 2px 10px; }
