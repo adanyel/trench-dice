@@ -100,11 +100,14 @@ export function createAdvanced(onChange) {
       `<i class="${tone}${now && came && name !== came ? ' dim' : ''}" style="flex-grow:${p}">${p > 0.115 ? percent(p) : ''}</i>`).join('');
     const line = (label, parts, now = false) => `<li${now ? ' class="now" aria-current="true"' : ''}><span>${label}</span>`
       + `<div aria-hidden="true">${strip(parts, now)}</div><span class="spoken">${parts.map(({ name, p }) => `${name} ${percent(p)}`).join(', ')}</span></li>`;
-    const { lines, other } = compare({ ...drawn, deadly: (thrown ?? plan()).deadly });
+    const { lines, others, bloodbath } = compare({ ...drawn, deadly: (thrown ?? plan()).deadly });
     $('compare').innerHTML = `<dl>${goals(drawn).map(({ name, tone, p, gain }) =>
       `<div class="${tone}"><dt>${name}</dt><dd>${percent(p)}${gain ? `<b class="change ${gain > 0 ? 'better' : 'worse'}">${gain > 0 ? '▲' : '▼'}${Math.abs(gain)}</b>` : ''}</dd></div>`).join('')}</dl>`
       + `<ul>${lines.map(({ base, mod, shares: parts, now }) => line(mod ? signed(mod) : `${base} dice`, parts, now)).join('')}`
-      + `${other ? line(`${other.bloodbath ? 'Bloodbath' : 'Dice only'}${other.mod ? `<b>${signed(other.mod)}</b>` : ''}`, other.shares).replace('<li', '<li class="more"') : ''}</ul>`;
+      + (others.length ? `<li class="or">${bloodbath ? 'Or dice only, for the same markers' : 'Or a Bloodbath: 3 if Down, 6 if not'}</li>` : '')
+      + others.map((o) => line(`${o.mod ? signed(o.mod) : `${o.base} dice`}<small>${o.cost} markers</small>`, o.shares)
+        .replace('<li', `<li class="more${o.short ? ' short' : ''}"`)).join('')
+      + '</ul>';
   }
 
   function show() {

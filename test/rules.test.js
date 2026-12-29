@@ -85,8 +85,8 @@ test('the modifiers are worth the difference from the same dice without them', (
 test('the Chances view compares this roll with the ones a tap away', () => {
   const out = (line) => Math.round(line.shares.find(({ name }) => name === 'Out of Action').p * 1000) / 10;
   const plain = compare({ kind: 'injury', base: 2, mod: 0, shift: 0 });
-  assert.deepEqual(plain.lines.map(({ mod, now }) => [mod, now]), [[-1, false], [0, true], [1, false], [2, false]]);
-  assert.deepEqual(plain.lines.map(out), [10.6, 27.8, 52.3, 69.4]);
+  assert.deepEqual(plain.lines.map(({ mod, now }) => [mod, now]), [[-1, false], [0, true], [1, false]]);
+  assert.deepEqual(plain.lines.map(out), [10.6, 27.8, 52.3]);
   for (const mod of [-8, -7, 6, 7, 8]) {
     const { lines } = compare({ kind: 'hit', base: 2, mod, shift: 0 });
     assert.deepEqual(lines.filter(({ now }) => now).map((line) => line.mod), [mod]);
@@ -102,14 +102,14 @@ test('the figures over them agree with those under the chart', () => {
   }
 });
 
-test('three Blood Markers are +3D or a Bloodbath, on a target that is Down', () => {
-  const other = (roll) => { const { other: o } = compare({ kind: 'injury', shift: 0, ...roll }); return [o.base, o.mod, o.bloodbath]; };
-  for (const [mod, left] of [[-2, -2], [0, 0], [2, 0], [3, 0], [4, 1], [6, 3], [8, 5]]) {
-    assert.deepEqual(other({ base: 2, mod }), [3, left, true]);
-    assert.deepEqual(other({ base: 3, mod, deadly: true }), [4, left, true]); // a DEADLY weapon keeps its own die
+test('a Bloodbath costs three Blood Markers on a target that is Down, six on any other', () => {
+  const others = (roll) => compare({ kind: 'injury', shift: 0, ...roll }).others.map((o) => [o.cost, o.base, o.mod, o.short]);
+  for (const [mod, three, six] of [[-2, -2, -2], [0, 0, 0], [2, 0, 0], [3, 0, 0], [4, 1, 0], [6, 3, 0], [7, 4, 1], [8, 5, 2]]) {
+    assert.deepEqual(others({ base: 2, mod }), [[3, 3, three, mod < 3], [6, 3, six, mod < 6]]);
+    assert.deepEqual(others({ base: 3, mod, deadly: true }), [[3, 4, three, mod < 3], [6, 4, six, mod < 6]]); // a DEADLY weapon keeps its own die
   }
-  assert.deepEqual(other({ base: 3, mod: 1 }), [2, 4, false]);
-  assert.deepEqual(other({ base: 4, mod: 0, deadly: true }), [3, 3, false]);
-  assert.deepEqual(other({ base: 3, mod: 7 }), [2, 8, false]);
-  assert.equal(compare({ kind: 'hit', base: 2, mod: 3, shift: 0 }).other, null);
+  assert.deepEqual(others({ base: 3, mod: 1 }), [[3, 2, 4, false], [6, 2, 7, false]]);
+  assert.deepEqual(others({ base: 4, mod: 0, deadly: true }), [[3, 3, 3, false], [6, 3, 6, false]]);
+  assert.deepEqual(others({ base: 3, mod: 7 }), [[3, 2, 8, false], [6, 2, 8, false]]); // the counter stops at +8D
+  assert.deepEqual(compare({ kind: 'hit', base: 2, mod: 3, shift: 0 }).others, []);
 });

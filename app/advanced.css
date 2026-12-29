@@ -177,9 +177,10 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .compare .now { padding-block: 4px; }
 .compare .now i { font-size: 1.0625rem; }
 .compare .now .dim { opacity: 0.4; }
-.compare .more { margin-top: 2px; padding-top: 8px; border-top: 1px solid rgb(230 217 191 / 0.2); }
-.compare .more > span:first-child { font-size: 0.875rem; }
-.compare .more b { display: block; font-size: 1rem; color: #fff6e2; }
+.compare .or { display: block; margin-top: 1px; padding-top: 7px; border-top: 1px solid rgb(230 217 191 / 0.2); font-size: 0.875rem; line-height: 1.1; color: #cbbca3; }
+.compare .more > span:first-child { color: #fff6e2; }
+.compare .more small { display: block; margin-top: 1px; font-size: 0.75rem; line-height: 1; color: #b3a48b; }
+.compare .short > :is(span:first-child, div) { opacity: 0.5; } /* not enough dice to trade for it yet */
 
 [data-theme="advanced"] .ground { padding-top: 6px; }
 [data-theme="advanced"] .next { display: none; }
@@ -271,14 +272,14 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: clamp(50px, 22cqh, 180px); }
   .dice-first .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: 0px; }
   [data-theme="advanced"] .roll { margin-top: 4px; }
-  /* Six dice or more: thinner lines, and in an injury one less, the farthest from the next roll. */
+  /* Six dice or more: thinner lines. */
+  .compare ul:has(.more) li:not(.now):has(~ .now) { display: none; } /* one die less: the two Bloodbath lines need its room */
   main:has(.result .die:nth-child(6)) .compare { padding-bottom: 6px; }
   main:has(.result .die:nth-child(6)) .compare dl { margin-bottom: 2px; }
   main:has(.result .die:nth-child(6)) .compare dd { font-size: 1.25rem; }
   main:has(.result .die:nth-child(6)) .compare ul { gap: 3px; }
   main:has(.result .die:nth-child(6)) .compare li > div { height: 18px; }
   main:has(.result .die:nth-child(6)) .compare .now > div { height: 26px; }
-  main:has(.result .die:nth-child(6)) .compare ul:has(.more) li:is(:nth-child(4):not(.now), :first-child:has(~ .now:nth-child(4))) { display: none; }
 }
 /* The smallest phones, and any phone on its side */
 @media (max-height: 600px) {

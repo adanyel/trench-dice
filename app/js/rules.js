@@ -66,17 +66,23 @@ export function likeliest({ kind, chances }) {
   return parts.filter(({ p }) => p > most - 1e-9).map(({ name }) => name);
 }
 
-// What the Chances view compares: this roll, one die less and two more, and in an injury the other way to spend the same
-// Blood Markers. On a target that is Down three of them are either +3D or a Bloodbath (page 22): +4D is a Bloodbath with +1D.
-const MARKERS = 3;
+// What the Chances view compares: this roll, one die less and one or two more, and in an injury the other way to spend the
+// same Blood Markers. A Bloodbath costs 3 of them on a target that is Down and 6 on any other (page 22), and each of them is
+// otherwise +1D: +7D is a Bloodbath with +4D, or with +1D. With fewer dice than that it is `short`, and only shown for its odds.
+const COSTS = [3, 6];
 export function compare({ kind, base, mod, shift, deadly = false }) {
-  const first = Math.max(-MAX_MOD, Math.min(MAX_MOD - 3, mod - 1));
+  const count = kind === 'injury' ? 3 : 4;
+  const first = Math.max(-MAX_MOD, Math.min(MAX_MOD - count + 1, mod - 1));
   const line = (dice, by) => ({ base: dice, mod: by, shares: shares(forecast({ kind, base: dice, mod: by, shift })) });
-  const lines = [0, 1, 2, 3].map((i) => ({ ...line(base, first + i), now: first + i === mod }));
-  if (kind !== 'injury') return { lines, other: null };
-  const bloodbath = base > (deadly ? 3 : 2);
-  const other = bloodbath ? line(base - 1, Math.min(MAX_MOD, mod + MARKERS)) : line(base + 1, mod < 0 ? mod : Math.max(0, mod - MARKERS));
-  return { lines, other: { ...other, bloodbath: !bloodbath } };
+  const lines = Array.from({ length: count }, (_, i) => ({ ...line(base, first + i), now: first + i === mod }));
+  if (kind !== 'injury') return { lines, others: [], bloodbath: false };
+  const bloodbath = base > (deadly ? 3 : 2); // already chosen: the others are the dice it would have been
+  const others = COSTS.map((cost) => ({
+    cost,
+    short: !bloodbath && mod < cost,
+    ...(bloodbath ? line(base - 1, Math.min(MAX_MOD, mod + cost)) : line(base + 1, mod < 0 ? mod : Math.max(0, mod - cost))),
+  }));
+  return { lines, others, bloodbath };
 }
 
 // The two figures over them: how often it goes well at all, and how often as well as it can.
