@@ -233,7 +233,7 @@ const carved = new Set();
 export function fetchSymbols(arrived, all = false) {
   const wanted = inUse().filter(({ stain }) => stain === 'own').flatMap(({ skin, dice, pips, six }) => [skin, look.bath, look.weapon].map((one) => inkOn(one, isLight(dice)))
     .flatMap((ink) => [pips !== 'dots' && picture(pips, ink), six !== 'normal' && picture(six, ink)]));
-  const dyes = inUse().filter(({ stain }) => stain !== 'own').flatMap(({ pips, six, stain }) => [[pips, stain], ...(six === 'normal' ? [] : [[six, stain]])]);
+  const dyes = inUse().filter(({ stain }) => stain !== 'own').flatMap(({ pips, six, stain }) => [[pips, stain], ...(six === 'normal' ? [] : [[six, stain], ['dots', stain]])]);
   const { skin, dice: colour, stain } = currentLook();
   if (all && stain !== 'own') dyes.push(...[...PIPS, ...SIXES].filter(({ id }) => id !== 'normal').map(({ id }) => [id, stain]));
   keepDyes(new Set(dyes.map(([, one]) => one)));

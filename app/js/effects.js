@@ -2,7 +2,7 @@
 // Drawn on two transparent canvases, one over the dice and one over the button. Nothing here changes a roll.
 
 import { GRID, cutOut, seams, signOf } from './sign.js';
-import { picture } from './symbols.js';
+import { picture, smallDots } from './symbols.js';
 
 const rnd = (low, high) => low + Math.random() * (high - low);
 const TAU = Math.PI * 2;
@@ -621,6 +621,21 @@ export function createEffects(overDice, overButton) {
     if (habit.rest?.soul && Math.random() < 0.5 * dt) make.soul(box, ...sign.mouth);
   }
 
+  // What is charred never hides the small dots beside a picture, or a six could be taken for a one.
+  function clearDots(ctx, box) {
+    const pull = (box.full < 1 ? 0.8 : 1) / box.full / 100, r = box.width * 0.075;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    for (const [x, y] of smallDots(box.six)) {
+      const cx = (x - 50) * pull * box.width, cy = (y - 50) * pull * box.height, soft = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+      soft.addColorStop(0, 'rgb(0 0 0 / 0.9)');
+      soft.addColorStop(1, 'rgb(0 0 0 / 0)');
+      ctx.fillStyle = soft;
+      ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    }
+    ctx.restore();
+  }
+
   function drawRun(ctx, run) {
     const at = Math.min(foot(run.box) - 0.015, run.at), steps = 14, [x1, y1] = corner(run.box, run.along + run.lean, at);
     const strong = Math.min(1, (1.35 - run.at) / 0.38), trail = (much, off) => {
@@ -757,6 +772,7 @@ export function createEffects(overDice, overButton) {
       ctx.rotate((box.tilt * Math.PI) / 180);
       ctx.scale(box.full, box.full);
       fire.warm(ctx, box.width, box.height);
+      if (box.six) clearDots(ctx, box);
       ctx.drawImage(fire.canvas, (FIRE.left - 0.5) * box.width, (FIRE.top - 0.5) * box.height, FIRE.width * box.width, FIRE.height * box.height);
       ctx.restore();
     }

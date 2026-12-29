@@ -71,6 +71,9 @@ body {
   pointer-events: none;
 }
 .alone[data-theme="plain"] body::after { display: none; } /* one flat colour looks the same blurred */
+/* A long press never selects the words: nothing here is meant to be copied but what is typed in. */
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input[type="text"] { -webkit-user-select: text; user-select: text; }
 button {
   border: 0;
   padding: 0;

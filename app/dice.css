@@ -40,6 +40,12 @@
 .face:has(.coat) svg { position: relative; }
 .idle .dice .coat { --on: 6 !important; }
 
+/* Beside the picture on a six */
+.besides { position: absolute !important; z-index: 2; inset: 0; width: 100%; height: 100%; }
+.besides i { position: absolute; left: calc(50% + var(--x) * var(--pull, 1) * 1%); top: calc(50% + var(--y) * var(--pull, 1) * 1%); width: 12%; height: 12%; margin: -6% 0 0 -6%; background: var(--model) 7.806% 7.806% / 1923% 1923%; -webkit-mask: radial-gradient(closest-side, #000 80%, transparent); mask: radial-gradient(closest-side, #000 80%, transparent); }
+:is([data-skin="spikes"], [data-skin="thorns"], [data-skin="fangs"]) { --pull: 0.8; }
+.idle .dice .besides { display: none; }
+
 /* Light that leaks out of the picture on a six: embers for hell, candles for heaven. Two that take turns, so it never repeats. */
 .embers, .embers i { position: absolute; inset: 0; }
 .embers { inset: var(--beyond, -2.5%); }

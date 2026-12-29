@@ -49,6 +49,17 @@ const PLACES = {
   6: [[28, 25], [72, 25], [28, 50], [72, 50], [28, 75], [72, 75]],
 };
 
+// Six small dots beside the picture on a six, or it could be taken for a one. They keep clear of the picture: `[middle row, step]`.
+const ROWS = { goat: [68, 18], cross: [54, 18], sultan: [40, 24], pentagram: [58, 24], sigil: [58, 24], fly: [52, 25], serpent: [42, 24] };
+export const smallDots = (six) => {
+  const [middle, step] = ROWS[six] ?? [50, 25];
+  return [9, 91].flatMap((x) => [-1, 0, 1].map((k) => [x, middle + k * step]));
+};
+// `real`: cut out of the dice themselves, from the face with a one.
+const beside = (six, ink, real) => (real
+  ? `<div class="besides">${smallDots(six).map(([x, y]) => `<i style="--x:${x - 50};--y:${y - 50}"></i>`).join('')}</div>`
+  : `<svg class="besides" viewBox="0 0 100 100">${smallDots(six).map(([x, y]) => (isDye(ink) ? mark('dots', ink, x, y, 5) : `<circle cx="${x}" cy="${y}" r="4.2"/>`)).join('')}</svg>`);
+
 export const picture = (id, ink) => `pieces/carved/${ink}-${id}.webp`;
 
 // In a colour of the player's own, `#rrggbb` or one of these metals in place of an ink, the pale pictures are dyed here, once each.
@@ -118,11 +129,11 @@ export function faceArt(value, { pips = 'dots', six = 'normal', ink = 'dark', mo
   const symbol = PIPS.find((p) => p.id === pips) ?? PIPS[0];
   const picked = value === 6 ? SIXES.findIndex((s) => s.id === six) - 1 : -1;
   const wet = coated(coat, picked >= 0 ? 6 : value - 1), painted = isDye(ink);
-  if (modelled && !painted && picked >= 0) return model(6 + picked) + wet + embers(picked);
+  if (modelled && !painted && picked >= 0) return model(6 + picked) + wet + embers(picked) + beside(six, ink, true);
   if (modelled && !painted && !symbol.half) return model(value - 1) + wet;
   const under = `${modelled ? model(BLANK) : ''}${wet}`;
   let art;
-  if (picked >= 0) return `${under}${embers(picked)}<svg viewBox="0 0 100 100">${mark(six, ink, 50, 50, (52.5 * (modelled ? fill : 0.86)) / 0.86)}</svg>`;
+  if (picked >= 0) return `${under}${embers(picked)}<svg viewBox="0 0 100 100">${mark(six, ink, 50, 50, (52.5 * (modelled ? fill : 0.86)) / 0.86)}</svg>${beside(six, ink, false)}`;
   if (symbol.half) art = PLACES[value].map(([x, y]) => mark(symbol.id, ink, x, y, value === 6 ? symbol.half * 0.8 : symbol.half)).join('');
   else if (painted) art = PLACES[value].map(([x, y]) => mark('dots', ink, x, y, 11)).join('');
   else art = PLACES[value].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5"/>`).join('');
