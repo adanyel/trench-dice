@@ -34,6 +34,8 @@
 /* The Chart view: every bar says what it is worth. */
 #backdrop.worth path { opacity: 0.95; }
 #backdrop .shine { fill: url(#shade); }
+#backdrop .worn { fill: url(#scratch); } /* the scratched enamel of the buttons, over any colour */
+.patterns { position: absolute; }
 #backdrop.worth .ground-line { fill: none; stroke: rgb(230 217 191 / 0.28); }
 #backdrop.worth .usual { fill: none; stroke: #fff3d6; stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.42; }
 #backdrop.worth text { font-weight: 600; fill: #cbbca3; }
@@ -136,19 +138,24 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .compare ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .compare li { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: center; gap: 10px; }
 .compare li > span:first-child { font-size: 0.9375rem; line-height: 1; text-align: right; color: #b3a48b; }
-.compare li > div { display: flex; gap: 2px; height: 24px; border-radius: 5px; overflow: hidden; opacity: 0.68; }
+.compare li > div { display: flex; gap: 2px; height: 24px; border-radius: 5px; overflow: hidden; }
 .compare i { flex: 1 1 0; min-width: 3px; overflow: hidden; display: grid; place-items: center; font-style: normal; font-size: 0.8125rem; font-weight: 600; line-height: 1; color: #fff; transition: flex-grow 240ms ease-out; }
-.compare .none { background: #3d342e; }
-.compare .miss { background: #6a5c50; }
-.compare i.good { background: #dc9a45; color: #1a0f08; }
-.compare i.best { background: #c22a18; }
+/* The same scratched enamel as the strip of the Chart view, under the figures so that these stay clean. */
+.compare i { position: relative; isolation: isolate; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 2px #000; }
+.compare i::before { content: ""; position: absolute; z-index: -1; inset: 0; background: url(pieces/roll.webp) 45% 50% / 330px; box-shadow: inset 0 1px rgb(255 230 190 / 0.35), inset 0 -2px 3px rgb(0 0 0 / 0.55); }
+.compare .none::before { filter: grayscale(1) brightness(0.5); }
+.compare .miss::before { filter: grayscale(0.85) brightness(1.3); }
+.compare .good::before { filter: hue-rotate(34deg) brightness(2.1) saturate(0.85); }
+.compare .best::before { filter: brightness(1.8) saturate(1.25); }
 .compare .now > span:first-child { font-size: 1.1875rem; font-weight: 600; color: #fff6e2; }
-.compare .now > div { height: 36px; opacity: 1; box-shadow: 0 0 0 2px #0a0605, 0 0 0 4px #dcb070; }
+.compare li:not(.now) i::before { opacity: 0.66; } /* the figures keep their full light */
+.compare .now > div { height: 36px; box-shadow: 0 0 0 2px #0a0605, 0 0 0 4px #dcb070; }
 .compare .now { padding-block: 4px; }
 .compare .now i { font-size: 1.0625rem; }
 .compare .now .dim { opacity: 0.4; }
 .compare .more { margin-top: 2px; padding-top: 8px; border-top: 1px solid rgb(230 217 191 / 0.2); }
-.compare .more > span:first-child { font-size: 0.8125rem; }
+.compare .more > span:first-child { font-size: 0.875rem; }
+.compare .more b { display: block; font-size: 1rem; color: #fff6e2; }
 
 [data-theme="advanced"] .ground { padding-top: 6px; }
 [data-theme="advanced"] .next { display: none; }
@@ -239,14 +246,14 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
   .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: clamp(50px, 22cqh, 180px); }
   .dice-first .bar:has(.harm:not([hidden])) ~ .result.idle ~ .shares { --chart: 0px; }
   [data-theme="advanced"] .roll { margin-top: 4px; }
-  /* Seven dice or more: thinner lines, and in an injury one less, the farthest from the next roll. */
-  main:has(.result .die:nth-child(7)) .compare { padding-bottom: 6px; }
-  main:has(.result .die:nth-child(7)) .compare dl { margin-bottom: 2px; }
-  main:has(.result .die:nth-child(7)) .compare dd { font-size: 1.25rem; }
-  main:has(.result .die:nth-child(7)) .compare ul { gap: 3px; }
-  main:has(.result .die:nth-child(7)) .compare li > div { height: 18px; }
-  main:has(.result .die:nth-child(7)) .compare .now > div { height: 26px; }
-  main:has(.result .die:nth-child(7)) .compare ul:has(.more) li:is(:nth-child(4):not(.now), :first-child:has(~ .now:nth-child(4))) { display: none; }
+  /* Six dice or more: thinner lines, and in an injury one less, the farthest from the next roll. */
+  main:has(.result .die:nth-child(6)) .compare { padding-bottom: 6px; }
+  main:has(.result .die:nth-child(6)) .compare dl { margin-bottom: 2px; }
+  main:has(.result .die:nth-child(6)) .compare dd { font-size: 1.25rem; }
+  main:has(.result .die:nth-child(6)) .compare ul { gap: 3px; }
+  main:has(.result .die:nth-child(6)) .compare li > div { height: 18px; }
+  main:has(.result .die:nth-child(6)) .compare .now > div { height: 26px; }
+  main:has(.result .die:nth-child(6)) .compare ul:has(.more) li:is(:nth-child(4):not(.now), :first-child:has(~ .now:nth-child(4))) { display: none; }
 }
 /* The smallest phones, and any phone on its side */
 @media (max-height: 600px) {

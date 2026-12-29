@@ -63,6 +63,7 @@ assets/trench.py          3D model of the trench, for Blender
 assets/voice.py           makes the recorded voice deep
 assets/pieces.py          models of the buttons, for Blender
 assets/frame.py           empties the iron plate into the frame that goes over what is picked
+assets/scratch.py         the scratches over the bars of the chart, taken from the enamel of `Roll`
 assets/pack-pieces.sh     prepares those images for the app
 assets/pack.sh            prepares the trench images for the app
 test/                     tests for dice, rules, log, luck, statistics, export, looks, offline list and syntax

@@ -87,10 +87,6 @@ test('the Chances view compares this roll with the ones a tap away', () => {
   const plain = compare({ kind: 'injury', base: 2, mod: 0, shift: 0 });
   assert.deepEqual(plain.lines.map(({ mod, now }) => [mod, now]), [[-1, false], [0, true], [1, false], [2, false]]);
   assert.deepEqual(plain.lines.map(out), [10.6, 27.8, 52.3, 69.4]);
-  assert.equal(out(plain.more), 74.1);
-  assert.equal(out(compare({ kind: 'injury', base: 2, mod: 3, shift: -2 }).more), 50); // from no modifier, but against the same armour
-  assert.equal(compare({ kind: 'injury', base: 4, mod: 0, shift: 0 }).more, null);
-  assert.equal(compare({ kind: 'hit', base: 2, mod: 0, shift: 0 }).more, null);
   for (const mod of [-8, -7, 6, 7, 8]) {
     const { lines } = compare({ kind: 'hit', base: 2, mod, shift: 0 });
     assert.deepEqual(lines.filter(({ now }) => now).map((line) => line.mod), [mod]);
@@ -104,4 +100,16 @@ test('the figures over them agree with those under the chart', () => {
     assert.ok(Math.abs(good.p - atLeast(drawn.chances, 7)) < 1e-12);
     assert.ok(Math.abs(best.gain - (gains(drawn)[kind === 'hit' ? 'Critical success' : 'Out of Action'] ?? 0)) < 1e-9);
   }
+});
+
+test('three Blood Markers are +3D or a Bloodbath, on a target that is Down', () => {
+  const other = (roll) => { const { other: o } = compare({ kind: 'injury', shift: 0, ...roll }); return [o.base, o.mod, o.bloodbath]; };
+  for (const [mod, left] of [[-2, -2], [0, 0], [2, 0], [3, 0], [4, 1], [6, 3], [8, 5]]) {
+    assert.deepEqual(other({ base: 2, mod }), [3, left, true]);
+    assert.deepEqual(other({ base: 3, mod, deadly: true }), [4, left, true]); // a DEADLY weapon keeps its own die
+  }
+  assert.deepEqual(other({ base: 3, mod: 1 }), [2, 4, false]);
+  assert.deepEqual(other({ base: 4, mod: 0, deadly: true }), [3, 3, false]);
+  assert.deepEqual(other({ base: 3, mod: 7 }), [2, 8, false]);
+  assert.equal(compare({ kind: 'hit', base: 2, mod: 3, shift: 0 }).other, null);
 });

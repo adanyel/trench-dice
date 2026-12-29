@@ -66,18 +66,22 @@ export function likeliest({ kind, chances }) {
   return parts.filter(({ p }) => p > most - 1e-9).map(({ name }) => name);
 }
 
-// What the Chances view compares: this roll, one die less and two more, then what one more die that counts would do.
-// A Bloodbath and a DEADLY weapon add the same die, so they share a line, and as in the app they start from no modifier.
-export function compare({ kind, base, mod, shift }) {
+// What the Chances view compares: this roll, one die less and two more, and in an injury the other way to spend the same
+// Blood Markers. On a target that is Down three of them are either +3D or a Bloodbath (page 22): +4D is a Bloodbath with +1D.
+const MARKERS = 3;
+export function compare({ kind, base, mod, shift, deadly = false }) {
   const first = Math.max(-MAX_MOD, Math.min(MAX_MOD - 3, mod - 1));
   const line = (dice, by) => ({ base: dice, mod: by, shares: shares(forecast({ kind, base: dice, mod: by, shift })) });
   const lines = [0, 1, 2, 3].map((i) => ({ ...line(base, first + i), now: first + i === mod }));
-  return { lines, more: kind === 'injury' && base < 4 ? line(base + 1, 0) : null };
+  if (kind !== 'injury') return { lines, other: null };
+  const bloodbath = base > (deadly ? 3 : 2);
+  const other = bloodbath ? line(base - 1, Math.min(MAX_MOD, mod + MARKERS)) : line(base + 1, mod < 0 ? mod : Math.max(0, mod - MARKERS));
+  return { lines, other: { ...other, bloodbath: !bloodbath } };
 }
 
 // The two figures over them: how often it goes well at all, and how often as well as it can.
 export function goals({ kind, chances, plain }) {
-  const [good, best] = kind === 'hit' ? [['Success', 7], ['of which critical', 12]] : [['Down or worse', 7], ['Out of Action', 9]];
+  const [good, best] = kind === 'hit' ? [['Success', 7], ['of which critical', 12]] : [['Down or OoA', 7], ['Out of Action', 9]];
   return [[...good, 'good'], [...best, 'best']].map(([name, from, tone]) => ({
     name, tone, p: atLeast(chances, from), gain: plain ? Math.round((atLeast(chances, from) - atLeast(plain, from)) * 100) : 0,
   }));

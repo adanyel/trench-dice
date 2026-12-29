@@ -43,7 +43,7 @@ function paintBars({ left, right, top, floor }, { kind, chances, plain }, picked
       const mark = `${t === picked ? ' picked' : ''}${t === rolled ? ' rolled' : ''}`;
       const worth = rarity(p);
       const next = !mark && step < 17 && [picked, rolled].some((m) => m !== null && Math.abs(m - t) === 1);
-      return (p > 0 ? `<path class="${tone}${mark}" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="shine" d="${body(x, Math.max(1, floor - y(p)))}"/>` : '')
+      return (p > 0 ? `<path class="${tone}${mark}" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="shine" d="${body(x, Math.max(1, floor - y(p)))}"/><path class="worn" d="${body(x, Math.max(1, floor - y(p)))}"/>` : '')
         + (usual ? `<path class="usual" d="${body(x, floor - y(usual))}"/>` : '')
         + (worth && !next && (mark || step >= 15.5) ? `<text class="worth${mark}" x="${f(x)}" y="${f(y(p) - 6 - size * 0.95)}" text-anchor="middle" style="font-size:${f(worth.length > 3 ? size * 0.85 : size)}px"><tspan style="font-size:${f(small)}px">1 in</tspan><tspan x="${f(x)}" dy="${f(size * 0.95)}">${worth}</tspan></text>` : '')
         + (mark || !crowd || i % 2 === 0 ? `<text class="total-label${mark}" x="${f(x)}" y="${f(floor + 17)}" text-anchor="middle">${minus(t)}</text>` : '');
