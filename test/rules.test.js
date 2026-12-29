@@ -108,8 +108,7 @@ test('a Bloodbath costs three Blood Markers on a target that is Down, six on any
     assert.deepEqual(others({ base: 2, mod }), [[3, 3, three, mod < 3], [6, 3, six, mod < 6]]);
     assert.deepEqual(others({ base: 3, mod, deadly: true }), [[3, 4, three, mod < 3], [6, 4, six, mod < 6]]); // a DEADLY weapon keeps its own die
   }
-  assert.deepEqual(others({ base: 3, mod: 1 }), [[3, 2, 4, false], [6, 2, 7, false]]);
-  assert.deepEqual(others({ base: 4, mod: 0, deadly: true }), [[3, 3, 3, false], [6, 3, 6, false]]);
-  assert.deepEqual(others({ base: 3, mod: 7 }), [[3, 2, 8, false], [6, 2, 8, false]]); // the counter stops at +8D
+  assert.deepEqual(others({ base: 3, mod: 4 }), []); // a Bloodbath already
+  assert.deepEqual(others({ base: 4, mod: 4, deadly: true }), []);
   assert.deepEqual(compare({ kind: 'hit', base: 2, mod: 3, shift: 0 }).others, []);
 });

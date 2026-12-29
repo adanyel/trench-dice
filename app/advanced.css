@@ -5,12 +5,13 @@
   --floor: #0e0a09;
   --sheet: #110c0a;
   /* What a result means keeps its colour, whatever the dice: red matters most, then amber, then dull earth. */
-  --best: #e2321d;
+  --best: #d9541f;
+  --best-ink: #ff8240;
   --tone: #dc9a45;
   --miss: #6a5c50;
   --none: #3d342e;
 }
-[data-theme="advanced"] .bloodbath { --glow: #d0301a; --best: #ff4326; --tone: #f0b055; --miss: #7a4a40; --none: #4c2a24; }
+[data-theme="advanced"] .bloodbath { --glow: #d0301a; --best: #ee6426; --tone: #f0b055; --miss: #7a4a40; --none: #4c2a24; }
 [data-theme="advanced"] main { background: radial-gradient(120% 55% at 50% 100%, color-mix(in srgb, var(--glow) 9%, transparent), transparent), linear-gradient(#14100e, #0a0807 60%, #060404); }
 [data-theme="advanced"] main.bloodbath { background: radial-gradient(130% 60% at 50% 0, #4a0905, transparent), linear-gradient(#1c0503, #0b0202); }
 [data-theme="advanced"] .scene { inset: 0; }
@@ -101,7 +102,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .shares .none, .chances .none dd::before { filter: grayscale(1) brightness(calc(0.5 * var(--light))); }
 .shares .miss, .chances .miss dd::before { filter: grayscale(0.85) brightness(calc(1.3 * var(--light))); }
 .shares .good, .chances .good dd::before { filter: hue-rotate(34deg) brightness(calc(2.5 * var(--light))) saturate(0.85); }
-.shares .best, .chances .best dd::before { filter: brightness(calc(1.8 * var(--light))) saturate(1.25); }
+.shares .best, .chances .best dd::before { filter: hue-rotate(14deg) brightness(calc(2 * var(--light))) saturate(1.2); }
 .shares i:not(.lit) { --light: 0.55; }
 
 .chances { flex: none; display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; text-align: left; line-height: 1.15; }
@@ -131,7 +132,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 #backdrop.worth .head .name { font-weight: 400; }
 #backdrop.worth .head .better { fill: #a9c983; }
 #backdrop.worth .head .worse { fill: #ec8b6c; }
-#backdrop.worth .of-best .share { fill: #ff6a50; }
+#backdrop.worth .of-best .share { fill: var(--best-ink); }
 #backdrop.worth .of-good .share { fill: #f0b055; }
 #backdrop.worth .of-miss .share { fill: #c9bdaf; }
 #backdrop.worth .of-none .share { fill: #a59a8d; }
@@ -155,7 +156,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .compare dt { font-size: 0.9375rem; line-height: 1.2; color: #cbbca3; }
 .compare dd { margin: 0; font-size: 1.875rem; font-weight: 600; line-height: 1.05; white-space: nowrap; }
 .compare .good dd { color: #f0b055; }
-.compare .best dd { color: #ff6a50; }
+.compare .best dd { color: var(--best-ink); }
 .compare .change { margin-left: 5px; font-size: 0.8125rem; color: #cbbca3; }
 .compare .better { color: #a9c983; }
 .compare .worse { color: #ec8b6c; }
@@ -170,7 +171,7 @@ main:has(.result:not(.idle)) #backdrop .bell { opacity: 0.35; }
 .compare .none::before { filter: grayscale(1) brightness(0.5); }
 .compare .miss::before { filter: grayscale(0.85) brightness(1.3); }
 .compare .good::before { filter: hue-rotate(34deg) brightness(2.1) saturate(0.85); }
-.compare .best::before { filter: brightness(1.8) saturate(1.25); }
+.compare .best::before { filter: hue-rotate(14deg) brightness(2) saturate(1.2); }
 .compare .now > span:first-child { font-size: 1.1875rem; font-weight: 600; color: #fff6e2; }
 .compare li:not(.now) i::before { opacity: 0.66; } /* the figures keep their full light */
 .compare .now > div { height: 36px; box-shadow: 0 0 0 2px #0a0605, 0 0 0 4px #dcb070; }

@@ -74,14 +74,9 @@ export function compare({ kind, base, mod, shift, deadly = false }) {
   const first = Math.max(-MAX_MOD, Math.min(MAX_MOD - 3, mod - 1));
   const line = (dice, by) => ({ base: dice, mod: by, shares: shares(forecast({ kind, base: dice, mod: by, shift })) });
   const lines = Array.from({ length: 4 }, (_, i) => ({ ...line(base, first + i), now: first + i === mod }));
-  if (kind !== 'injury') return { lines, others: [], bloodbath: false };
-  const bloodbath = base > (deadly ? 3 : 2); // already chosen: the others are the dice it would have been
-  const others = COSTS.map((cost) => ({
-    cost,
-    short: !bloodbath && mod < cost,
-    ...(bloodbath ? line(base - 1, Math.min(MAX_MOD, mod + cost)) : line(base + 1, mod < 0 ? mod : Math.max(0, mod - cost))),
-  }));
-  return { lines, others, bloodbath };
+  if (kind !== 'injury' || base > (deadly ? 3 : 2)) return { lines, others: [] }; // a Bloodbath already
+  const others = COSTS.map((cost) => ({ cost, short: mod < cost, ...line(base + 1, mod < 0 ? mod : Math.max(0, mod - cost)) }));
+  return { lines, others };
 }
 
 // The two figures over them: how often it goes well at all, and how often as well as it can.

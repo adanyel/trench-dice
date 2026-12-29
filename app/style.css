@@ -430,7 +430,7 @@ dialog { border: 0; color: var(--bone); background: var(--sheet, var(--earth)); 
 .chart .grid path { stroke: #3a302a; stroke-width: 1; }
 /* The same meaning as in the advanced mode: amber for a success or Down, red only for the best. */
 .chart .good { fill: #dc9a45; }
-.chart .best { fill: #e2321d; }
+.chart .best { fill: #d9541f; }
 .chart .miss { fill: #75685b; }
 .chart .none { fill: #51453d; }
 .chart path.picked { fill: var(--bone); }
